@@ -34,6 +34,9 @@ def test_metre_ondalikla_birlikte_okunur():
     assert soylenis("a $5m deal") == "a 5 million dollars deal"
     assert soylenis("£3m and €40m") == "3 million pounds and 40 million euros"
     assert soylenis("$1.2bn") == "one point two billion dollars"
+    assert soylenis("by 0.259 seconds") == "by zero point two five nine seconds"
+    assert fark("by 0.259 seconds", "by 0.259 seconds") == 0
+    assert fark("by 0.259 seconds", "by zero point two five nine seconds") == 0  # Whisper sözle yazarsa
     assert fark("he was only 1.29 m tall", "he was only 1.29 metres tall") < 0.12
 
 

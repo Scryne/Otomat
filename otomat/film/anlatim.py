@@ -113,7 +113,8 @@ def soylenis(metin: str) -> str:
     # birim kısaltması harf harf okunuyordu ("35 lbs" → "L-B-S", Ming 11-26); ondalıktan önce: "1.29 m" ondalık
     # yazıya dönünce rakam kalmıyor, birim "m" diye okunuyordu (11-30 Márquez)
     metin = birim_ac(metin)
-    metin = re.sub(r"(?<![\d.,])(\d{1,2})\.(\d{1,2})(?![\d.])", _ondalik_yaziya, metin)
+    # küsurat 3 haneye kadar: "0.259 seconds" (11-30 Márquez) rakam rakam okunur
+    metin = re.sub(r"(?<![\d.,])(\d{1,2})\.(\d{1,3})(?![\d.])", _ondalik_yaziya, metin)
     metin = re.sub(r"\b007\b", "double-oh-seven", metin)
     metin = re.sub(r"(?<=[a-z\d])%", " percent", metin)
     metin = re.sub(r"(?<![\d.])(?<!\d,)1[1-9]\d\d(?!\d|,\d)", yil_yaziya, metin)  # 1,066 gibi sayıya dokunmaz
@@ -176,6 +177,10 @@ def kelimeler(s: str) -> list[str]:
     # ondalık: "12.5" ve "twelve and a half" → "12p5" (nokta sayıyı ikiye bölüp yanlış alarm veriyordu, Lowell)
     s = re.sub(r"(\d+)\.(\d+)", r"\1p\2", s)
     s = re.sub(r"\band a half\b", "p5", s)
+    # "point two five nine" küsurat rakam rakamdır: toplanınca 16 oluyordu (11-30)
+    rakam = "|".join(BIRLER[:10])
+    s = re.sub(rf"\bpoint((?:\s+(?:{rakam})\b)+)",
+               lambda m: "point " + "".join(str(BIRLER.index(w)) for w in m[1].split()), s)  # fmt: skip
     cikti: list[str] = []
     toplam = simdiki = None
     onceki = ""
