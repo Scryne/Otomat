@@ -29,6 +29,29 @@ ENTROPI = b"kokpit-usta"
 VARSAYILAN = "kimi-k3"  # senaryo ve editörlük; yedekleri sırayla denenir
 YEDEKLER = ("glm-5.3", "qwen4-max")
 
+# Arka uç: "go" (OpenCode Go, yukarıdaki uç) ya da "claude" (`claude -p`, Scryne'ın Claude aboneliği). Çağıranlar Go model
+# adıyla ister; Claude'da rol eşlemesiyle karşılığı seçilir: kimi-k3 (iskelet, editör, kanca) yazım kalitesi için Opus,
+# geri kalanı Sonnet. 11-30: Scryne "kalite için Claude'a geçelim, Go da aynıysa geçmeyelim" dedi; seçim A/B ölçümüyle.
+ARKA_DOSYA = Path(__file__).resolve().parents[2] / "config" / "trend_llm.json"
+CLAUDE_ESLE = {"kimi-k3": "claude-opus-5-5"}
+CLAUDE_DIGER = "claude-sonnet-5-5"
+CLAUDE_SURE = 1200  # sn; tek çağrı
+
+
+def arka() -> str:
+    if a := os.environ.get("OTOMAT_LLM_ARKA"):
+        return a
+    try:
+        return json.loads(ARKA_DOSYA.read_text(encoding="utf-8")).get("arka", "go")
+    except (OSError, ValueError):
+        return "go"
+
+
+def claude_modeli(go_modeli: str) -> str:
+    if m := os.environ.get("OTOMAT_CLAUDE_MODEL"):
+        return m
+    return CLAUDE_ESLE.get(go_modeli, CLAUDE_DIGER)
+
 
 class LLMHatasi(RuntimeError):
     pass
@@ -87,13 +110,14 @@ class Oturum:
                  "messages": [{"role": "user", "content": mesaj}]}  # fmt: skip
         if not dusun:
             govde["thinking"] = {"type": "disabled"}
-        modeller = [model, *[m for m in YEDEKLER if m != model]]
+        claude = arka() == "claude"
+        modeller = [model] if claude else [model, *[m for m in YEDEKLER if m != model]]
         son = None
         for m in modeller:
             govde["model"] = m
             for d in range(deneme):
                 try:
-                    r = self._akis(govde)
+                    r = self._claude(govde) if claude else self._akis(govde)
                 except LLMHatasi as e:
                     son = e
                     print(f"llm {m} deneme {d + 1}: {str(e)[:160]}", flush=True)
@@ -104,8 +128,9 @@ class Oturum:
                     continue
                 metin = "".join(c.get("text", "") for c in r.get("content", []) if c.get("type") == "text").strip()
                 u = r.get("usage", {})
-                self.kullanim.append({"model": m, "girdi": u.get("input_tokens"), "cikti": u.get("output_tokens"),
-                                      "pay": (u.get("opencode") or {}).get("allowance")})  # fmt: skip
+                self.kullanim.append({"model": r.get("model", m), "girdi": u.get("input_tokens"),
+                                      "cikti": u.get("output_tokens"), "pay": (u.get("opencode") or {}).get("allowance"),
+                                      "usd": u.get("usd")})  # fmt: skip
                 if metin:
                     return metin
                 son = LLMHatasi(f"{m}: boş yanıt (stop={r.get('stop_reason')})")
@@ -174,11 +199,62 @@ class Oturum:
         )
         return {"content": [{"type": "text", "text": "".join(parcalar)}], "usage": usage, "stop_reason": dur}
 
+    def _claude(self, govde: dict, sure: float = CLAUDE_SURE) -> dict:
+        """`claude -p` ile tek tur: araç yok, ayar kaynağı yok (CLAUDE.md, hook, MCP yüklenmez), oturum diske yazılmaz.
+        İleti stream-json ile gider, böylece görsel blokları (eleştirmen, görsel seçici) olduğu gibi taşınır. Sıcaklık ve
+        max_tokens CLI'da yok; `thinking: disabled` düşük efor olur. Dönüş Go yanıtıyla aynı biçimde."""
+        import subprocess
+        import tempfile
+
+        model = claude_modeli(govde["model"])
+        icerik = govde["messages"][-1]["content"]
+        satir = json.dumps({"type": "user", "message": {"role": "user", "content": icerik}})
+        efor = "low" if govde.get("thinking", {}).get("type") == "disabled" else "high"
+        komut = ["claude", "-p", "--model", model, "--effort", efor, "--setting-sources", "", "--tools", "",
+                 "--strict-mcp-config", "--no-session-persistence", "--input-format", "stream-json",
+                 "--output-format", "stream-json", "--verbose", "--system-prompt", govde.get("system") or ""]  # fmt: skip
+        bas = time.time()
+        with tempfile.TemporaryDirectory(prefix="otomat-claude-") as notr:  # proje kökünden değil: CLAUDE.md aranmasın
+            try:
+                p = subprocess.run(komut, input=satir + "\n", capture_output=True, text=True, encoding="utf-8",
+                                   errors="replace", timeout=sure, cwd=notr)  # fmt: skip
+            except subprocess.TimeoutExpired:
+                raise LLMHatasi(f"5xx bağlantı: claude {sure:.0f} sn'de yanıt vermedi") from None
+            except FileNotFoundError:
+                raise LLMHatasi("claude CLI bulunamadı (PATH)") from None
+        sonuc = None
+        for ham in p.stdout.splitlines():
+            try:
+                o = json.loads(ham)
+            except ValueError:
+                continue
+            if o.get("type") == "result":
+                sonuc = o
+        if sonuc is None or sonuc.get("is_error"):
+            neden = (sonuc or {}).get("result") or p.stderr[-300:] or f"çıkış {p.returncode}"
+            # abonelik limiti ya da aşırı yük: Go'daki 429 gibi beklenip yeniden denenir
+            on = "429" if re.search(r"limit|overload|rate", str(neden), re.I) else "5xx"
+            raise LLMHatasi(f"{on} claude: {str(neden)[:300]}")
+        u = sonuc.get("usage") or {}
+        girdi = sum(u.get(k) or 0 for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"))
+        print(f"llm {model}: {u.get('output_tokens')} token, {time.time() - bas:.0f} sn, "
+              f"{sonuc.get('stop_reason')}, ${sonuc.get('total_cost_usd')}", flush=True)  # fmt: skip
+        return {"content": [{"type": "text", "text": sonuc.get("result") or ""}], "model": model,
+                "usage": {"input_tokens": girdi, "output_tokens": u.get("output_tokens"),
+                          "usd": sonuc.get("total_cost_usd")}, "stop_reason": sonuc.get("stop_reason")}  # fmt: skip
+
     def _istek(self, govde: dict, toplam_sure: float = 900) -> dict:
         """Tek istek; `toplam_sure` sonunda yanıt gelmemişse vazgeçilir. 11-26: eleştirmen çağrısı 25 dk yanıtsız
         kaldı; urlopen zaman aşımı okuma başına işlediği için bağlantı açık kaldıkça koşu bekliyordu. İstek bir
         artalan iş parçacığında koşar; süre dolunca iş parçacığı bırakılır (süreç çıkışını tutmaz)."""
         import threading
+
+        if arka() == "claude":
+            r = self._claude(govde, sure=max(toplam_sure, 300))
+            u = r["usage"]
+            self.kullanim.append({"model": r["model"], "girdi": u["input_tokens"], "cikti": u["output_tokens"],
+                                  "pay": None, "usd": u["usd"]})  # fmt: skip
+            return r
 
         istek = urllib.request.Request(UC, json.dumps(govde).encode("utf-8"), {
             "content-type": "application/json", "x-api-key": anahtar(), "anthropic-version": "2023-06-01",
