@@ -128,6 +128,19 @@ def test_dikey_foto_baski_duzeni(tmp_path):
     assert acik > 3000
 
 
+def test_shorts_yatay_foto_tam_genislik(tmp_path, monkeypatch):
+    monkeypatch.setattr(medya, "konu_merkezi", lambda im: 0.5)
+    a = _foto(tmp_path / "yatay.jpg", (1500, 1000), (30, 160, 60), sekil=False)
+    im = Image.open(medya.hazirla(a, tmp_path / "dikey.jpg", (1080, 1920))).convert("RGB")
+    assert im.size == (1080, 1920)
+    yuk = round(1080 / medya.DIKEY_ORAN)
+    y = round(1920 * medya.DIKEY_MERKEZ - yuk / 2)
+    orta = im.getpixel((540, y + yuk // 2))
+    kenar = im.getpixel((3, y + yuk // 2))  # kenarsız: fotoğraf sol kenara kadar
+    assert orta[1] > 120 and kenar[1] > 120
+    assert im.getpixel((540, 40))[1] < orta[1] - 40  # üst bant koyu bulanık
+
+
 def test_renk_derecelendirmesi_siyahi_kaldirir_beyazi_yumusatir():
     im = Image.new("RGB", (4, 1))
     im.putdata([(0, 0, 0), (255, 255, 255), (128, 128, 128), (60, 60, 60)])

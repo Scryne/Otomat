@@ -27,6 +27,8 @@ def hazirla(kaynak: Path, hedef: Path, boyut: tuple[int, int] = (1920, 1080), ka
     oran_hedef, oran = gw / gh, im.width / im.height
     if abs(oran - oran_hedef) / oran_hedef < 0.28:  # yakın oran: doldurarak kırp (hafif üst ağırlıklı; yüzler üstte)
         cikti = ImageOps.fit(im, boyut, Image.LANCZOS, centering=(0.5, 0.4))
+    elif gh > gw and oran > 1.0:
+        cikti = dikey_genis(im, boyut, ham)
     else:
         cikti = baski(im, boyut, kaynak.name)
     cikti.save(hedef, "JPEG", quality=kalite, optimize=True)
@@ -133,6 +135,58 @@ def baski(im: Image.Image, boyut: tuple[int, int], ad: str) -> Image.Image:
     zemin.alpha_composite(golge, (max(0, x - 60 + 18), max(0, y - 60 + 26)))
     zemin.alpha_composite(kart, (max(0, x), max(0, y)))
     return zemin.convert("RGB")
+
+
+DIKEY_ORAN = 1.25  # yatay fotoğraf dikey kadrajda 5:4 kırpılır (3:2'nin %83'ü kalır). Kare (1:1) denendi: konu
+# merkezi motosikleti seçip yanındaki insanı kadrajdan atıyordu (11-30 Márquez havuzu)
+DIKEY_MERKEZ = 0.47  # kare kadrajın dikey merkezi (kanca paneli üstte, altyazı ~0,6'da fotoğrafın üstünde)
+
+
+def konu_merkezi(im: Image.Image) -> float:
+    """Fotoğraftaki konunun yatay merkezi (0-1): derinlik haritasında en yakın %15'lik bölgenin ağırlık merkezi.
+    Model yoksa ya da düşerse 0,5."""
+    try:
+        import numpy as np
+
+        from otomat.trend import derinlik
+
+        if not derinlik.MODEL.exists():
+            return 0.5
+        k = im.convert("RGB").resize((derinlik.GIRDI, derinlik.GIRDI), Image.Resampling.BICUBIC)
+        x = (np.asarray(k, dtype=np.float32) / 255.0 - derinlik.ORT) / derinlik.SAP
+        s = derinlik._oturum()
+        d = s.run(None, {s.get_inputs()[0].name: x.transpose(2, 0, 1)[None]})[0].squeeze().astype(np.float32)
+        yakin = d >= np.percentile(d, 85)
+        sutun = yakin.sum(axis=0).astype(np.float64)
+        if sutun.sum() <= 0:
+            return 0.5
+        return float((sutun * (np.arange(len(sutun)) + 0.5)).sum() / sutun.sum() / len(sutun))
+    except Exception:  # noqa: BLE001 — merkez bulunamazsa ortadan kırpılır
+        return 0.5
+
+
+def dikey_genis(im: Image.Image, boyut: tuple[int, int], ham: Image.Image | None = None) -> Image.Image:
+    """Dikey kadrajda (Shorts) yatay fotoğraf: kenarsız, tam genişlikte kare; kırpma penceresi konunun üstünde
+    (derinlik). Üst ve alt ince bantta aynı fotoğrafın koyu bulanığı. 11-30: baskı düzeninde 3:2 fotoğraf karenin üst
+    üçte birinde küçük kart kalıyor, altındaki yarıdan fazlası bulanık dolguydu (11-28 bilinen kusur)."""
+    gw, gh = boyut
+    kw = min(im.width, round(im.height * DIKEY_ORAN))
+    merkez = (0.5 + konu_merkezi(ham or im)) / 2 * im.width  # derinlik yalnız yarı ağırlıkla kaydırır
+    sol = int(max(0, min(im.width - kw, merkez - kw / 2)))
+    kare = im.crop((sol, 0, sol + kw, im.height)).resize((gw, round(gw / DIKEY_ORAN)), Image.LANCZOS)
+    zemin = ImageOps.fit(im, boyut, Image.LANCZOS).filter(ImageFilter.GaussianBlur(22))
+    zemin = Image.blend(zemin, Image.new("RGB", boyut, (12, 10, 9)), 0.55)
+    y = max(0, min(gh - kare.height, round(gh * DIKEY_MERKEZ - kare.height / 2)))
+    zemin.paste(kare, (0, y))
+    # kenar geçişi: fotoğrafın üst/alt kenarı bulanığa 60 px'te erir (keskin bant çizgisi olmasın)
+    for kenar, yon in ((y, 1), (y + kare.height, -1)):
+        for i in range(60):
+            yy = kenar + (i if yon == 1 else -i - 1)
+            if 0 <= yy < gh:
+                satir = zemin.crop((0, yy, gw, yy + 1))
+                koyu = Image.new("RGB", (gw, 1), (12, 10, 9))
+                zemin.paste(Image.blend(satir, koyu, 0.45 * (1 - i / 60)), (0, yy))
+    return zemin
 
 
 def dolgulu(kaynak: Path, boyut: tuple[int, int] = (1920, 1080)) -> bool:
