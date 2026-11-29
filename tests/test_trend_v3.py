@@ -26,6 +26,38 @@ def test_blok_arasi_metne_gore_degisir():
     assert blok_arasi("a.", "b.", 0.38) == blok_arasi("a.", "b.", 0.38)  # tekrarlanabilir
 
 
+def test_cumle_arasi_kurallari(monkeypatch):
+    from otomat.film import anlatim
+
+    monkeypatch.setattr(anlatim, "_oynama", lambda a, b: 0.5)
+    uzun = "He crossed the line in first place after twenty two laps of rain."
+    duz = anlatim.cumle_arasi(uzun, "The team ran out to meet him.")
+    assert anlatim.cumle_arasi(uzun, "Then he quit.") > duz  # vurucu kısa cümle öncesi durak
+    assert anlatim.cumle_arasi(uzun + "?", "The team ran out to meet him.") > duz  # soru
+    assert anlatim.cumle_arasi(uzun, "And the team ran out to meet him.") < duz  # bağlaçla süren
+    assert anlatim.cumle_arasi("Short one.", "The team ran out to meet him.") < duz  # kısa cümleden sonra kısa nefes
+    sonra = "The team ran out."
+    assert anlatim.cumle_arasi(uzun, sonra, sahne_siniri=True) > anlatim.cumle_arasi(uzun, sonra)
+    assert anlatim.cumle_arasi("a,", "and b.") >= 0.14
+
+
+def test_cumle_arasi_insan_ritmi():
+    from statistics import mean, pstdev
+
+    from otomat.film.anlatim import cumle_arasi, parcala
+
+    assert cumle_arasi("a.", "b.") == cumle_arasi("a.", "b.")  # tekrarlanabilir
+    metin = ("The rappers on Detroit's stage got their deal only because one label let them sign solo. Wu-Tang Clan "
+             "are headlining. Behind them sits a rock drummer. The clip went viral, which is how a lot of the country "
+             "found out. A rock drummer backing a rap group feels like a weird booking, and honestly, it is. But Chad "
+             "Smith is the clue. The reason he slots in starts with a deal from 1992. Nobody wanted to sign it. "
+             "Why would they? The cousins came back with new names and a new plan.")  # fmt: skip
+    c = parcala(metin, 1)
+    araliklar = [cumle_arasi(a, b) for a, b in zip(c, c[1:], strict=False)]
+    assert 0.35 <= mean(araliklar) <= 0.9
+    assert pstdev(araliklar) >= 0.15  # sabit ritim değil (Ming'in kendi araları ~0,13 sn sapma)
+
+
 def test_kalip_ifadeler_yasak():
     for k in ("here's the thing", "hold that thought", "nobody saw it coming", "the real story"):
         assert k in senaryo.YASAK_IFADE

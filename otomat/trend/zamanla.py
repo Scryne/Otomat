@@ -19,6 +19,28 @@ from otomat.film.anlatim import SR, kelimeler, seslendir, wav_oku
 
 MOTOR = "ming"
 KONUSMACI = "UK_George"  # Ming İngilizce hazır sesleri: UK_George, US_Emma, UK_Charlotte
+# Anlatıcı seçimi `config/trend_ses.json`: {"motor": "eleven", "ses": "<ElevenLabs voice_id>"}. Yoksa Ming/UK_George.
+# Eleven seçili ama anahtar yoksa koşu düşmez, Ming'le sürer ve bunu yazar.
+SES_AYAR = Path(__file__).resolve().parents[2] / "config" / "trend_ses.json"
+
+
+def anlatici() -> tuple[str, str]:
+    """(motor, ses)."""
+    import json
+
+    try:
+        a = json.loads(SES_AYAR.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return MOTOR, KONUSMACI
+    if a.get("motor") == "eleven" and a.get("ses"):
+        from otomat.film import eleven
+
+        if eleven.anahtar():
+            return "eleven", a["ses"]
+        print("anlatıcı: ElevenLabs seçili ama anahtar yok; Ming/UK_George ile sürüyor", flush=True)
+    return MOTOR, KONUSMACI
+
+
 TON_TABAN = "Natural, engaging documentary storyteller, conversational and confident."
 ARALAR = (0.22, 0.38, 0.85)  # parça, sahne, bölüm arası sessizlik (film: 0.30 / 0.65 / 1.40)
 ONCE = 0.12  # görüntü sesten biraz önce keser (J-kesme hissi)
@@ -98,7 +120,7 @@ def ton_talimati(sh: dict) -> str:
     return f"{TON_TABAN} {ton}".strip()
 
 
-def seslendir_ve_zamanla(sahneler: list[dict], dizin: Path, ses: str = KONUSMACI) -> dict:
+def seslendir_ve_zamanla(sahneler: list[dict], dizin: Path, ses: str | None = None) -> dict:
     """Her sahnenin `anlatim`ı bir blok; `bolum` sahnesi bölüm sınırıdır (uzun duraklama).
     Dönüş: {"wav", "sure", "sahneler": [{bas, sure, kelimeler}], "denetim"} — sahne zamanı videonun saatidir."""
     bolum, bloklar = 0, []
@@ -107,7 +129,8 @@ def seslendir_ve_zamanla(sahneler: list[dict], dizin: Path, ses: str = KONUSMACI
             bolum += 1
         bloklar.append((bolum, sh["anlatim"]))
     tonlar = [ton_talimati(sh) for sh in sahneler]
-    wav, araliklar, denetim = seslendir(bloklar, ses, dizin, aralar=ARALAR, motor=MOTOR, tonlar=tonlar)
+    motor, varsayilan = anlatici()
+    wav, araliklar, denetim = seslendir(bloklar, ses or varsayilan, dizin, aralar=ARALAR, motor=motor, tonlar=tonlar)
     toplam_ses = len(wav_oku(wav)) / SR
     wk = whisper_kelimeleri(wav)
     out = []

@@ -31,7 +31,11 @@ QWEN_PY = Path(os.environ.get("OTOMAT_QWEN_PY", Path.home() / "tts-qwen3/.venv/S
 QWEN_MODEL = "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice"
 QWEN_PARCA_KELIME = 60  # Qwen sahne boyu metni (≤ 40 kelime) tek parçada okur; bölmek tonlamayı kırar
 MING_PY = Path(os.environ.get("OTOMAT_MING_PY", Path.home() / "tts-ming/.venv/Scripts/python.exe"))
-MING_PARCA_KELIME = 90  # Ming metni noktalama sınırında kendisi böler; sahne tek iş olarak gider
+# Ming cümle cümle okur (sınır 1 = her cümle ayrı iş): Ming kendi böldüğü parçaların sonundaki sessizliği sabit boya
+# kırpıyor, bu da her cümle arasını aynı uzunlukta yapıyordu (11-30 ölçümü: duraklama sapması 0,13-0,15 sn; LibriVox
+# insan okumaları 0,33-0,56). Cümle arası sessizliği `cumle_arasi` metne göre koyar.
+MING_PARCA_KELIME = 1
+ELEVEN_PARCA_KELIME = 400  # Eleven v4 sahneyi tek istekte okur; tonlamayı kendi kurar
 BIRIMLER = {"lbs": "pounds", "lb": "pounds", "kg": "kilograms", "km": "kilometres", "mph": "miles per hour",
             "km/h": "kilometres per hour", "ft": "feet"}  # fmt: skip
 REFERANS_METNI = (
@@ -312,6 +316,32 @@ def blok_arasi(onceki: str, sonraki: str, temel: float) -> float:
     return round(max(0.12, ara + (iz - 0.5) * 0.12), 3)
 
 
+def cumle_arasi(onceki: str, sonraki: str, sahne_siniri: bool = False) -> float:
+    """İnsan anlatıcı gibi cümle arası nefes: uzun cümleden sonra daha uzun, sorudan sonra bekler, kısa vurucu cümleden
+    önce dramatik durak, "and/but/so" ile süren ya da iki nokta/virgülle biten cümlede kısa; sahne geçişinde biraz
+    fazla. Üstüne tekrarlanabilir ±0,18 sn oynama. 11-30 ölçümü (Wu-Tang açılışı): duraklama sapması 0,13 → 0,23 sn,
+    ortalama 0,48 sn (LibriVox insan okumaları: sapma 0,33-0,56, ortalama 0,44-0,88)."""
+    n_on, n_son = len(onceki.split()), len(sonraki.split())
+    baglac = re.match(r"(?i)(and|but|so|or)\b", sonraki.strip())
+    ara = 0.30 + min(n_on, 30) * 0.012
+    if onceki.rstrip().endswith("?"):
+        ara += 0.25
+    if onceki.rstrip().endswith((":", ",")):
+        ara -= 0.15
+    if baglac:
+        ara -= 0.15
+    elif n_son <= 5:
+        ara += 0.22
+    if sahne_siniri:
+        ara += 0.12
+    return round(max(0.14, ara + (_oynama(onceki, sonraki) - 0.5) * 0.36), 3)
+
+
+def _oynama(onceki: str, sonraki: str) -> float:
+    """0-1 arası, metinden türeyen (tekrarlanabilir) oynama."""
+    return int(hashlib.sha1((onceki + "|" + sonraki).encode()).hexdigest()[:4], 16) / 0xFFFF
+
+
 def _uret(isler: list[dict], ref: Path, dizin: Path) -> None:
     bekleyen = [i for i in isler if not Path(i["hedef"]).exists()]
     if not bekleyen:
@@ -341,7 +371,8 @@ def seslendir(
     ara_parca, ara_blok, ara_bolum = aralar or (ARA_PARCA, ARA_BLOK, ARA_BOLUM)
     dizin.mkdir(parents=True, exist_ok=True)
     ref = referans(ses, dizin) if motor == "chatterbox" else None
-    sinir = {"qwen": QWEN_PARCA_KELIME, "ming": MING_PARCA_KELIME}.get(motor, PARCA_KELIME)
+    sinirlar = {"qwen": QWEN_PARCA_KELIME, "ming": MING_PARCA_KELIME, "eleven": ELEVEN_PARCA_KELIME}
+    sinir = sinirlar.get(motor, PARCA_KELIME)
     parcalar = [(bi, pi, p) for bi, (_, metin) in enumerate(bloklar) for pi, p in enumerate(parcala(metin, sinir))]
     secim: dict[tuple[int, int], tuple[float, Path]] = {}
     kayit: list[dict] = []
@@ -353,7 +384,7 @@ def seslendir(
             metin = soylenis(p)
             ton = (tonlar[bi] if tonlar and bi < len(tonlar) else "") if motor == "qwen" else ""
             # metin ya da ton değişince eski ses kullanılmasın
-            anahtar = f"{motor}|{ses}|{metin}|{ton}" if motor in ("qwen", "ming") else metin
+            anahtar = f"{motor}|{ses}|{metin}|{ton}" if motor in ("qwen", "ming", "eleven") else metin
             iz = hashlib.sha1(anahtar.encode()).hexdigest()[:8]
             isler.append({"metin": metin, "hedef": str(dizin / f"p{bi:03d}_{pi}_{deneme}_{iz}.wav"), "tohum": deneme,
                           "ton": ton})  # fmt: skip
@@ -361,6 +392,10 @@ def seslendir(
             _uret_qwen(isler, ses, dizin)
         elif motor == "ming":
             _uret_ming(isler, ses, dizin)
+        elif motor == "eleven":
+            from otomat.film import eleven
+
+            eleven.uret(isler, ses)
         else:
             _uret(isler, ref, dizin)  # type: ignore[arg-type]
         kalan = []
@@ -378,12 +413,15 @@ def seslendir(
             break
     if yanlis := [(bi, pi) for (bi, pi), (f, _) in secim.items() if f >= 1.0]:
         raise AnlatimHatasi(f"{DENEME} denemede sayısı doğru okunmayan parça: {yanlis} (ses/denetim.json)", kayit)
+    metinler = {(bi, pi): p for bi, pi, p in parcalar}
     toplam, zamanlar, an = [], [], 0.0
     for bi, (bolum, _) in enumerate(bloklar):
         if bi:
             ara = ara_bolum if bolum != bloklar[bi - 1][0] else ara_blok
-            if motor == "ming" and bolum == bloklar[bi - 1][0]:
-                ara = blok_arasi(bloklar[bi - 1][1], bloklar[bi][1], ara_blok)
+            if motor in ("ming", "eleven") and bolum == bloklar[bi - 1][0]:
+                son_cumle = parcala(bloklar[bi - 1][1], 1)[-1:] or [""]
+                ilk_cumle = parcala(bloklar[bi][1], 1)[:1] or [""]
+                ara = cumle_arasi(son_cumle[0], ilk_cumle[0], sahne_siniri=True)
             toplam.append(np.zeros(int(ara * SR), np.float32))
             an += ara
         bas = an
@@ -393,8 +431,11 @@ def seslendir(
             toplam.append(x)
             an += len(x) / SR
             if j < len(pis) - 1:
-                toplam.append(np.zeros(int(ara_parca * SR), np.float32))
-                an += ara_parca
+                ara_p = ara_parca
+                if motor in ("ming", "eleven"):
+                    ara_p = cumle_arasi(metinler[(bi, pi)], metinler[(bi, pis[j + 1])])
+                toplam.append(np.zeros(int(ara_p * SR), np.float32))
+                an += ara_p
         zamanlar.append(Zaman(round(bas, 3), round(an, 3)))
     yol = dizin / "anlatim.wav"
     wav_yaz(yol, np.concatenate(toplam))
