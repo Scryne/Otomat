@@ -210,7 +210,12 @@ class Oturum:
         icerik = govde["messages"][-1]["content"]
         satir = json.dumps({"type": "user", "message": {"role": "user", "content": icerik}})
         efor = "low" if govde.get("thinking", {}).get("type") == "disabled" else "high"
-        komut = ["claude", "-p", "--model", model, "--effort", efor, "--setting-sources", "", "--tools", "",
+        import shutil
+
+        cli = shutil.which("claude") or str(
+            Path.home() / ".local" / "bin" / "claude.exe"
+        )  # görevde PATH eksik olabilir
+        komut = [cli, "-p", "--model", model, "--effort", efor, "--setting-sources", "", "--tools", "",
                  "--strict-mcp-config", "--no-session-persistence", "--input-format", "stream-json",
                  "--output-format", "stream-json", "--verbose", "--system-prompt", govde.get("system") or ""]  # fmt: skip
         bas = time.time()

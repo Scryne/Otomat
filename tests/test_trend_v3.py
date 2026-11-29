@@ -26,6 +26,17 @@ def test_blok_arasi_metne_gore_degisir():
     assert blok_arasi("a.", "b.", 0.38) == blok_arasi("a.", "b.", 0.38)  # tekrarlanabilir
 
 
+def test_metre_ondalikla_birlikte_okunur():
+    assert soylenis("he was only 1.29 m tall") == "he was only one point two nine metres tall"
+    assert soylenis("ran 100 m in") == "ran 100 metres in"
+    assert soylenis("a 30 cm gap") == "a 30 centimetres gap"
+    assert soylenis("5 m euros") == "5 m euros"  # milyon olabilir: dokunmaz
+    assert soylenis("a $5m deal") == "a 5 million dollars deal"
+    assert soylenis("£3m and €40m") == "3 million pounds and 40 million euros"
+    assert soylenis("$1.2bn") == "one point two billion dollars"
+    assert fark("he was only 1.29 m tall", "he was only 1.29 metres tall") < 0.12
+
+
 def test_cumle_arasi_kurallari(monkeypatch):
     from otomat.film import anlatim
 

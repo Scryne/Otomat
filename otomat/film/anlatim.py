@@ -103,16 +103,32 @@ def soylenis(metin: str) -> str:
     metin = metin.replace(" — ", ", ").replace("—", ", ")  # ascii'ye inmeden önce: tire yoksa düşer
     # Ming 11-26 (her biçim 3 tohum): "$3.3 billion" 1/3 doğru ("3 billion dollars"), "three point three billion
     # dollars" 3/3; "007" bir koşuda anlaşılmaz, "double-oh-seven" 3/3. Para önce birimin arkasına alınır.
+    # 11-30: "$5m", "$1.2bn", "£3m" harf harf ya da bozuk okunuyordu; £/€ ascii'ye inerken düşüp "pounds" kayboluyordu
+    kisa = {"m": " million", "bn": " billion", "b": " billion", "k": " thousand", "tn": " trillion"}
+    metin = re.sub(r"([$£€])(\d+(?:\.\d+)?)(m|bn|b|k|tn)\b", lambda m: f"{m[1]}{m[2]}{kisa[m[3]]}", metin)
     buyukluk = r"(\s?(?:million|billion|trillion|thousand))"
-    metin = re.sub(rf"\$(\d+\.\d+){buyukluk}?\b|\$(\d+){buyukluk}\b",
-                   lambda m: f"{m[1] or m[3]}{m[2] or m[4] or ''} dollars", metin)  # fmt: skip
+    ad = {"$": "dollars", "£": "pounds", "€": "euros"}
+    metin = re.sub(rf"([$£€])(\d+\.\d+){buyukluk}?\b|([$£€])(\d+){buyukluk}\b",
+                   lambda m: f"{m[2] or m[5]}{m[3] or m[6] or ''} {ad[m[1] or m[4]]}", metin)  # fmt: skip
+    # birim kısaltması harf harf okunuyordu ("35 lbs" → "L-B-S", Ming 11-26); ondalıktan önce: "1.29 m" ondalık
+    # yazıya dönünce rakam kalmıyor, birim "m" diye okunuyordu (11-30 Márquez)
+    metin = birim_ac(metin)
     metin = re.sub(r"(?<![\d.,])(\d{1,2})\.(\d{1,2})(?![\d.])", _ondalik_yaziya, metin)
     metin = re.sub(r"\b007\b", "double-oh-seven", metin)
     metin = re.sub(r"(?<=[a-z\d])%", " percent", metin)
     metin = re.sub(r"(?<![\d.])(?<!\d,)1[1-9]\d\d(?!\d|,\d)", yil_yaziya, metin)  # 1,066 gibi sayıya dokunmaz
-    # birim kısaltması harf harf okunuyordu ("35 lbs" → "L-B-S", Ming 11-26)
-    metin = re.sub(r"(?<=\d)\s?(lbs|lb|kg|km/h|km|mph|ft)\b", lambda m: " " + BIRIMLER[m[1]], metin)
     return unicodedata.normalize("NFKD", metin).encode("ascii", "ignore").decode()
+
+
+def birim_ac(metin: str) -> str:
+    """Sayıdan sonraki birim kısaltması söze açılır. "m"/"cm" yalnız boşlukla ayrıksa ve ardından para ya da sayılan
+    bir şey gelmiyorsa ("5 m euros" milyon olabilir)."""
+    metin = re.sub(r"(?<=\d)\s?(lbs|lb|kg|km/h|km|mph|ft)\b", lambda m: " " + BIRIMLER[m[1]], metin)
+    return re.sub(
+        r"(?<=\d)\s(c?m)\b(?!\s*(?:euros?|dollars?|pounds?|people|views|fans|users|viewers))",
+        lambda m: " centimetres" if m[1].lower() == "cm" else " metres",
+        metin,
+    )
 
 
 def _soz(k: str) -> int | None:
@@ -139,7 +155,7 @@ def kelimeler(s: str) -> list[str]:
     # reddedildi ve otomatik koşu durdu (11-28 Márquez)
     s = re.sub(r"(?<=[a-z])(?=\d)", " ", s)
     # senaryo "35 lbs", ses "35 pounds" der (soylenis açar): iki taraf aynı birime iner
-    s = re.sub(r"(?<=\d)\s?(lbs|lb|kg|km/h|km|mph|ft)\b", lambda m: " " + BIRIMLER[m[1]], s)
+    s = birim_ac(s)
     s = re.sub(r"\bdouble oh seven\b|\b00 7\b", "007", s)
     s = s.replace("%", " percent").replace("per cent", "percent")
     # "every one" sayı değil: Whisper "everyone" yazınca sayı farkı 1,0 verip doğru parçayı düşürüyordu (11-26 Riemann)
