@@ -77,6 +77,10 @@ videosunu uçtan uca üretti) · Ön yüz ⚪ (arayüz yok; `site/` yalnız gizl
   Okunuş: "1.29 m", "$5m/£3m/€40m", "0.259" düzeldi. Yerelde Ming'den iyi ticari açık model yok; **ElevenLabs v4 motoru
   hazır** (`otomat/film/eleven.py`), anahtar ve ses kimliği bekliyor.
 - **Shorts:** yatay fotoğraf dikeyde kenarsız tam genişlik 5:4 (`64f95c4`); küçük kart + bulanık alt yarı kusuru kapandı.
+- **Yüklendi:** Márquez (`calisma/trend/2026-11-30-ab-claude`, Claude senaryosu + yeni ses ritmi, 7:32, -14,0 LUFS; kareler
+  ve Short'lar elle incelendi) `66X0FHMmsrA` 2026-11-30 21:50 UTC; Short'lar `bbjonuDASs4` (12-01 00:50), `FYi3IYeT6-c`
+  (12-01 21:50), `kbiR3qHQV6s` (12-02 21:50). 8 dil + altyazı + kapak tamam. 09:00 koşusu Çarşamba slotunu alır.
+- `yukle son` adayları artık video üretim zamanına göre sıralı (`c8c404d`).
 
 ### Scryne'da
 
