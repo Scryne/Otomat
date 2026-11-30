@@ -98,6 +98,32 @@ LibriVox kamu malı okumalar (yalnız ölçüm için, klon için değil), 75 sn.
 3. Her videoda açık tez + "neden şimdi" (senaryo zaten `tez` alanı taşıyor): YPP incelemesinde "inauthentic" riskine karşı.
 4. Ses: insan gibi anlatıcı (ElevenLabs) YPP incelemesi ve izlenme süresi için en büyük tek adım.
 
-## 4. A/B sonucu
+## 4. A/B sonucu (11-30) [Ö]
 
-(aşağıda, ölçüm bitince)
+Aynı taban (`2026-11-30-ab-taban`: Márquez, 77 bin karakter wiki, 20 haber, 37 görsel), senaryo aşaması iki arka uçla.
+
+| | İlk taslak kod / olgu | Son | Süre | Bedel |
+|---|---|---|---|---|
+| Claude (iskelet/editör Opus, bölüm Sonnet) | 0 / 12 | 0 bulgu, 0 sahne çıkarıldı | 477 sn | $1,86 API karşılığı (abonelik) |
+| Go (kimi-k3, glm-5.3, gemini) | 4 / 16 | 1 bulgu, 9 sahne çıkarıldı | 346 sn | pay 1,55 |
+
+Kör yargı (A/B adları gizli, iki sıra, `scratchpad/ab/yargi.py`): dört yargının dördü Claude.
+
+| Yargıç | Sıra | Claude (kanca/doğallık/anlaşılırlık/hikâye/içgörü) | Go |
+|---|---|---|---|
+| kimi-k3 | C-G | 9/7/8/8/7 | 8/5/6/6/7 |
+| kimi-k3 | G-C | 8/7/8/8/7 | 9/6/6/8/8 |
+| Opus | C-G | 7/6/7/6/5 | 7/5/4/5/6 |
+| Opus | G-C | 7/6/7/7/5 | 7/4/4/5/5 |
+
+İki yargıcın ortak gerekçesi: Go senaryosu kronoloji atlıyor (kırık kol, Gresini yılı; "sekizinci şampiyonluk" sayısı
+tutmuyor), tekrar ediyor, "you can hear the gap in Jorge Martín's face" gibi bozuk cümleler taşıyor. Go'nun kancası
+ve tezi ("free, not sad") daha keskin bulundu. Olgu çaprazı karışık: Go denetçisi Claude 2 / Go 1, Claude denetçisi
+Claude 0 / Go 20.
+
+**Karar (`483bed7`):** senaryo yazımı Claude (`config/trend_llm.json` "senaryo": "claude"), seçim, görsel süzgeç,
+stok, eleştirmen ve çeviri Go'da. Claude abonelik limiti dolarsa oturumun kalanı Go'ya düşer (koşu durmaz).
+
+**Güncelleme (11-30 05:37):** aynı gece OpenCode Go'nun **aylık** limiti doldu ("resets in 19d 14h", ~12-19). Çeviri
+çağrısı 429 ile düştü. Go olmadan günlük koşu konu seçiminde düşeceği için hattın tamamı Claude'a alındı
+(`"arka": "claude"`). Go yenilenince karma düzene dönüş Scryne'ın kararı: Claude aboneliği onun işiyle paylaşılıyor.

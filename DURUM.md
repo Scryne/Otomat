@@ -65,3 +65,24 @@ videosunu uçtan uca üretti) · Ön yüz ⚪ (arayüz yok; `site/` yalnız gizl
 - Kalan bilinen kusurlar: Short'ta fotoğraf kartı küçük, alt yarı bulanık dolgu; Ford Field ve aynı konser kareleri
   videoda 3-4 kez; kapak varyantları aynı metni taşıyor (alternatif metin yeni senaryolarda gelir).
 - Ölçüm: ~30 video / 8 hafta dolmadan format değişmez (2027-01-23). Short hedefi "izlemeye devam" ≥ %70.
+
+## 2026-11-30 gece: Claude senaryo, ses ritmi, ElevenLabs yolu (araştırma 16)
+
+- Kanal 11-29 öğlen: uzun video 7 izlenme / 1 yorum, Short 1 0 izlenme, 0 abone.
+- **Senaryo Claude'da** (`483bed7`): A/B'de dört kör yargının dördü Claude senaryosunu seçti; toplu/görsel işler Go'da;
+  Claude abonelik limiti dolarsa oturum Go'ya düşer (gece 5 saatlik limit doldu, koşu düşmüştü).
+- **OpenCode Go aylık limiti doldu (11-30 05:37, ~12-19'a kadar):** hattın tamamı Claude'da (`config/trend_llm.json`).
+  Günlük koşu Scryne'ın Claude limitini kullanır; ikisi aynı anda yoğunsa koşu düşebilir.
+- **Ses:** Ming cümle cümle + metne bağlı cümle arası durak (`00507ee`; durak sapması 0,13 → 0,23 sn, insan 0,33-0,56).
+  Okunuş: "1.29 m", "$5m/£3m/€40m", "0.259" düzeldi. Yerelde Ming'den iyi ticari açık model yok; **ElevenLabs v4 motoru
+  hazır** (`otomat/film/eleven.py`), anahtar ve ses kimliği bekliyor.
+- **Shorts:** yatay fotoğraf dikeyde kenarsız tam genişlik 5:4 (`64f95c4`); küçük kart + bulanık alt yarı kusuru kapandı.
+
+### Scryne'da
+
+1. ElevenLabs: video başına ~7.000 karakter (Márquez 1.163 kelime); karakter başına 1 kredi varsayımıyla Creator ($22/ay,
+   Professional klon, 121k kredi) ~17 video, Starter ($6, 30k) ~4 video: haftada 3 video için Creator. v4'ün karakter
+   başına kredisi doğrulanmadı, ilk videoda `character-cost` başlığından ölçülür. Voice Library'den belgesel tonunda gerçek insan sesi seç (sahibi izinli paylaşıyor). Sonra:
+   `sirlar/elevenlabs.json` = {"anahtar": "..."} ve `config/trend_ses.json` = {"motor": "eleven", "ses": "<voice_id>"}.
+2. Niş kararı: konular dağınık (Wu-Tang, MotoGP, Miss Universe, Riemann). Tek açık vaka (Kapwing) büyümeyi niş daraltmaya
+   bağlıyor; öneri spor hikâyeleri, karar Scryne'ın.
