@@ -26,6 +26,7 @@ from __future__ import annotations
 import html
 import json
 import math
+import os
 import re
 import shutil
 import subprocess
@@ -963,6 +964,38 @@ def inceleme_sayfalari(dizin: Path) -> list[Path]:
     return sorted(son.glob("*.jpg")) + sorted(son.glob("*sheet*.png"))
 
 
+def bos_bellek_gb() -> float | None:
+    """Kullanılabilir fiziksel bellek (GB); okunamazsa None."""
+    try:
+        if os.name == "nt":
+            import ctypes
+
+            class _Durum(ctypes.Structure):
+                _fields_ = [("dwLength", ctypes.c_ulong), ("dwMemoryLoad", ctypes.c_ulong),
+                            *[(a, ctypes.c_ulonglong) for a in ("toplam", "bos", "tsayfa", "bsayfa", "tsanal",
+                                                                 "bsanal", "bgenis")]]  # fmt: skip
+
+            d = _Durum()
+            d.dwLength = ctypes.sizeof(_Durum)
+            if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(d)):
+                return None
+            return d.bos / 1024**3
+        for satir in Path("/proc/meminfo").read_text().splitlines():
+            if satir.startswith("MemAvailable:"):
+                return int(satir.split()[1]) / 1024**2
+    except (OSError, ValueError, AttributeError):
+        return None
+    return None
+
+
+def bellege_gore_isci(isci: int, bos_gb: float | None) -> int:
+    """11-30 Archaic smile: 4 işçili render (her işçi bir headless Chrome, ~1 GB) + ffmpeg, başka projelerin süreçleri
+    açıkken belleği bitirdi ve render öldürüldü. Taban ~2,5 GB (node, ffmpeg, sistem payı), işçi başına ~1,5 GB."""
+    if bos_gb is None:
+        return isci
+    return max(1, min(isci, int((bos_gb - 2.5) / 1.5)))
+
+
 def render(dizin: Path, cikti: Path, kalite: str = "standard", isci: int = 4) -> Path:
     import shutil as _sh
 
@@ -973,6 +1006,9 @@ def render(dizin: Path, cikti: Path, kalite: str = "standard", isci: int = 4) ->
     if isci > 1 and _sh.disk_usage(Path.home()).free < 20 * 1024**3:
         print("render: disk dar, tek işçiyle akış", flush=True)
         isci = 1
+    if (yeni := bellege_gore_isci(isci, bos := bos_bellek_gb())) < isci:
+        print(f"render: boş bellek {bos:.1f} GB, {yeni} işçi", flush=True)
+        isci = yeni
     r = _hf(["render", "-o", str(cikti), "-q", kalite, "-w", str(isci), "-f", str(FPS)], dizin, 8 * 3600)
     hata = (r.stderr or "") + (r.stdout or "")
     if (r.returncode or not cikti.exists()) and isci > 1 and ("temporary frame storage" in hata or "ENOSPC" in hata):
