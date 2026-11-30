@@ -82,11 +82,30 @@ videosunu uçtan uca üretti) · Ön yüz ⚪ (arayüz yok; `site/` yalnız gizl
   (12-01 21:50), `kbiR3qHQV6s` (12-02 21:50). 8 dil + altyazı + kapak tamam. 09:00 koşusu Çarşamba slotunu alır.
 - `yukle son` adayları artık video üretim zamanına göre sıralı (`c8c404d`).
 
+### 11-30 öğleden sonra
+
+- 09:00 koşusu tamamen Claude'la sorunsuz: Archaic smile (7:03), Çarşamba 21:50 UTC'ye zamanlı, 3 Short.
+- **Scryne: ses için ödeme yok.** ElevenLabs yolu kapandı (kod durur, varsayılan Ming). Niş ve geri kalan kararlar bende:
+  niş daraltılmaz, format 2027-01-23 ölçümüne kadar sabit (3 video bir sinyal vermez; kanal adı trend açıklayıcı).
+- Uzun videolar zamanlama sonrası `embeddable=false`, `publicStatsViewable=false` kalıyordu (status update'i verilmeyen
+  alanı varsayılana çeker); düzeltildi, mevcut üç video API'de doğrulandı.
+- Görsel havuzu: anlatımda adı geçen eser/kişi/yerin Wikipedia ana görseli havuzda yoksa eklenir (Archaic smile'da
+  "Sarcophagus of the Spouses" anlatılırken bronz kouros ve sfenks gösteriliyordu).
+- Archaic smile yeniden render'ı (lahit görseli G29 sahne 13-14'e, ilgili P0'lar `elestiri.json`'dan düştü) bellek
+  yetersizliğinden durduruldu (aynı anda Undercurrent, TradeBot, Yankı, Matbaa süreçleri açık). Eski `video.mp4` sağlam
+  ve 12-02 için zamanlı. Yeniden: `uv run --extra ses python -m otomat.trend.uretim --id 2026-11-30-0900-gunun-konusu`,
+  sonra scratchpad `yeniden_yukle.py` (eski private videoyu siler, yenisini aynı slota yükler, Short linklerini çevirir).
+- Disk %99'du (9 GB): uv önbelleği, eski Temp, harita kare dökümleri (artık render sonrası silinir), eski Qwen modeli
+  temizlendi → 31 GB. Büyükler Scryne'ın kararı: Yankı ACE-Step 35 GB, Docker WSL 60 GB, Undercurrent 15 GB.
+- Short'lar 0 izlenme (Wu-Tang'in iki Short'u ~1,5 gündür public): format doğru (1080×1920, /shorts/ açılıyor,
+  kısıt yok); API'de dağıtım verisi yok. Márquez Short'ları (12-01) yayına girince yeniden bakılır; hâlâ 0 ise Studio'da
+  "Restrictions" ve "Shown in feed".
+
 ### Scryne'da
 
-1. ElevenLabs: video başına ~7.000 karakter (Márquez 1.163 kelime); karakter başına 1 kredi varsayımıyla Creator ($22/ay,
+1. ~~ElevenLabs~~ (11-30 öğleden sonra: ödeme yok, kapandı): video başına ~7.000 karakter (Márquez 1.163 kelime); karakter başına 1 kredi varsayımıyla Creator ($22/ay,
    Professional klon, 121k kredi) ~17 video, Starter ($6, 30k) ~4 video: haftada 3 video için Creator. v4'ün karakter
    başına kredisi doğrulanmadı, ilk videoda `character-cost` başlığından ölçülür. Voice Library'den belgesel tonunda gerçek insan sesi seç (sahibi izinli paylaşıyor). Sonra:
    `sirlar/elevenlabs.json` = {"anahtar": "..."} ve `config/trend_ses.json` = {"motor": "eleven", "ses": "<voice_id>"}.
-2. Niş kararı: konular dağınık (Wu-Tang, MotoGP, Miss Universe, Riemann). Tek açık vaka (Kapwing) büyümeyi niş daraltmaya
+2. ~~Niş kararı~~ (11-30: Scryne bana bıraktı; 2027-01-23 ölçümüne kadar format sabit): konular dağınık (Wu-Tang, MotoGP, Miss Universe, Riemann). Tek açık vaka (Kapwing) büyümeyi niş daraltmaya
    bağlıyor; öneri spor hikâyeleri, karar Scryne'ın.
