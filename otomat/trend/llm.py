@@ -38,13 +38,28 @@ CLAUDE_DIGER = "claude-sonnet-5-5"
 CLAUDE_SURE = 1200  # sn; tek çağrı
 
 
+ABONELIK_LIMITI = re.compile(r"hit your .*limit|usage limit|limit reached|resets \d", re.I)
+
+
+def _ayar() -> dict:
+    try:
+        return json.loads(ARKA_DOSYA.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
 def arka() -> str:
     if a := os.environ.get("OTOMAT_LLM_ARKA"):
         return a
-    try:
-        return json.loads(ARKA_DOSYA.read_text(encoding="utf-8")).get("arka", "go")
-    except (OSError, ValueError):
-        return "go"
+    return _ayar().get("arka", "go")
+
+
+def senaryo_arka() -> str:
+    """Senaryo yazımının arka ucu. 11-30 A/B: dört kör yargının dördü Claude senaryosunu seçti (Go'nun kendi yargıcı
+    dahil); toplu ve görsel işler (stok, eleştirmen, çeviri) Go'da kalır, Claude aboneliği Scryne'ın işiyle paylaşılıyor."""
+    if a := os.environ.get("OTOMAT_LLM_ARKA"):
+        return a
+    return _ayar().get("senaryo") or arka()
 
 
 def claude_modeli(go_modeli: str) -> str:
@@ -101,6 +116,12 @@ class Oturum:
     def __init__(self, ad: str = ""):
         self.kimlik = f"otomat-{ad or 'trend'}-{uuid.uuid4().hex[:12]}"
         self.kullanim: list[dict] = []
+        self.zorla: str | None = None  # bir aşama için arka uç (ör. senaryo Claude'da); None = genel ayar
+        self.claude_bitti = False  # abonelik limiti doldu: bu oturumun kalanı Go'da
+
+    def _arka(self) -> str:
+        a = self.zorla or arka()
+        return "go" if a == "claude" and self.claude_bitti else a
 
     def sor(self, sistem: str, mesaj: str, model: str = VARSAYILAN, en_cok: int = 8000, sicaklik: float = 0.7,
             deneme: int = 3, dusun: bool = True) -> str:  # fmt: skip
@@ -110,7 +131,7 @@ class Oturum:
                  "messages": [{"role": "user", "content": mesaj}]}  # fmt: skip
         if not dusun:
             govde["thinking"] = {"type": "disabled"}
-        claude = arka() == "claude"
+        claude = self._arka() == "claude"
         modeller = [model] if claude else [model, *[m for m in YEDEKLER if m != model]]
         son = None
         for m in modeller:
@@ -121,6 +142,14 @@ class Oturum:
                 except LLMHatasi as e:
                     son = e
                     print(f"llm {m} deneme {d + 1}: {str(e)[:160]}", flush=True)
+                    if claude and ABONELIK_LIMITI.search(str(e)):
+                        # 11-30: 5 saatlik abonelik limiti dolunca koşu stok aşamasında düştü. Beklemek saatler
+                        # sürer: bu oturumun kalanı Go'ya geçer, soru Go'da yeniden sorulur.
+                        print("llm: Claude abonelik limiti doldu, oturumun kalanı Go'da", flush=True)
+                        self.claude_bitti = True
+                        govde["model"] = model
+                        return self.sor(sistem, mesaj, model=model, en_cok=en_cok, sicaklik=sicaklik, deneme=deneme,
+                                        dusun=dusun)  # fmt: skip
                     if "429" in str(e) or "5" == str(e)[:1]:
                         time.sleep(8 * (d + 1))
                     else:
@@ -254,8 +283,15 @@ class Oturum:
         artalan iş parçacığında koşar; süre dolunca iş parçacığı bırakılır (süreç çıkışını tutmaz)."""
         import threading
 
-        if arka() == "claude":
-            r = self._claude(govde, sure=max(toplam_sure, 300))
+        if self._arka() == "claude":
+            try:
+                r = self._claude(govde, sure=max(toplam_sure, 300))
+            except LLMHatasi as e:
+                if not ABONELIK_LIMITI.search(str(e)):
+                    raise
+                print("llm: Claude abonelik limiti doldu, oturumun kalanı Go'da", flush=True)
+                self.claude_bitti = True
+                return self._istek(govde, toplam_sure)
             u = r["usage"]
             self.kullanim.append({"model": r["model"], "girdi": u["input_tokens"], "cikti": u["output_tokens"],
                                   "pay": None, "usd": u["usd"]})  # fmt: skip

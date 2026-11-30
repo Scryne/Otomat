@@ -252,8 +252,15 @@ def asama_senaryo(d: Path, oturum: Oturum, secim: dict, kay: dict) -> dict:
     gmetin = senaryo.gorsel_listesi(gorsel)
     s = secim["secim"]
     kayit: list = []
-    sen = senaryo.uret(oturum, {"ad": s["hikaye"], "neden": s.get("neden", ""), "aci": s.get("aci", "")}, metin, gmetin,
-                       len(gorsel), kayit=kayit, dizin=d, butce=kay.get("suzgec_kalan"))  # fmt: skip
+    from otomat.trend.llm import senaryo_arka
+
+    oturum.zorla = senaryo_arka()  # 11-30 A/B: senaryo Claude'da, toplu işler Go'da (config/trend_llm.json)
+    print(f"senaryo arka ucu: {oturum.zorla}", flush=True)
+    try:
+        sen = senaryo.uret(oturum, {"ad": s["hikaye"], "neden": s.get("neden", ""), "aci": s.get("aci", "")}, metin,
+                           gmetin, len(gorsel), kayit=kayit, dizin=d, butce=kay.get("suzgec_kalan"))  # fmt: skip
+    finally:
+        oturum.zorla = None
     _yaz(d / "senaryo_kayit.json", {"kayit": kayit, "kaynak_bag": bag, "kullanim": oturum.kullanim})
     (d / "kaynak_paketi.txt").write_text(metin + "\n\n" + gmetin, encoding="utf-8")
     son = kayit[-1] if kayit else {}

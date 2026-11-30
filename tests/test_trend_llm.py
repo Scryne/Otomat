@@ -68,9 +68,37 @@ def test_claude_gorsel_blogu_tasinir(monkeypatch):
     assert json.loads(kayit[0][1]["input"])["message"]["content"] == blok
 
 
+def test_senaryo_arka_ayari(tmp_path, monkeypatch):
+    dosya = tmp_path / "trend_llm.json"
+    monkeypatch.setattr(llm, "ARKA_DOSYA", dosya)
+    monkeypatch.delenv("OTOMAT_LLM_ARKA", raising=False)
+    assert llm.senaryo_arka() == "go"
+    dosya.write_text(json.dumps({"arka": "go", "senaryo": "claude"}), encoding="utf-8")
+    assert llm.arka() == "go" and llm.senaryo_arka() == "claude"
+
+
+def test_abonelik_limiti_dolunca_goya_duser(monkeypatch):
+    monkeypatch.delenv("OTOMAT_LLM_ARKA", raising=False)
+    cikti = [{"type": "result", "is_error": True, "result": "You've hit your 5-hour limit · resets 5am"}]
+    monkeypatch.setattr(subprocess, "run", _sahte_calistir(cikti, []))
+    go_cagri = []
+
+    def akis(self, govde):
+        go_cagri.append(govde["model"])
+        return {"content": [{"type": "text", "text": "tamam"}], "usage": {}, "stop_reason": "end_turn"}
+
+    monkeypatch.setattr(llm.Oturum, "_akis", akis)
+    monkeypatch.setattr(llm.time, "sleep", lambda s: None)
+    o = llm.Oturum("t")
+    o.zorla = "claude"
+    assert o.sor("s", "m", model="kimi-k3") == "tamam"
+    assert o.claude_bitti and go_cagri == ["kimi-k3"]
+    assert o.sor("s", "m2") == "tamam" and len(go_cagri) == 2  # kalanı doğrudan Go
+
+
 def test_claude_limit_hatasi_429_sayilir(monkeypatch):
     monkeypatch.setenv("OTOMAT_LLM_ARKA", "claude")
-    cikti = [{"type": "result", "is_error": True, "result": "Claude usage limit reached"}]
+    cikti = [{"type": "result", "is_error": True, "result": "API Error: 529 overloaded_error"}]  # geçici: bekler
     monkeypatch.setattr(subprocess, "run", _sahte_calistir(cikti, []))
     monkeypatch.setattr(llm.time, "sleep", lambda s: None)
     with pytest.raises(llm.LLMHatasi, match="429"):
