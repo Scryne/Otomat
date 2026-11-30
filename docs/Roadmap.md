@@ -868,6 +868,11 @@ bağlar. Aradaki fazlar projeye özeldir. Kararların gerekçesi `docs/Final-Dok
   silindi, günlük görev kapatıldı. Süre görsel havuzuna göre, stok klip görüntüyle seçilir, zayıf havuzlu konu yedeğe
   bırakılır, benzer görsel grubu sınırı, yazım ritmi kapısı, büyük kapak metni, Shorts kanca düzeni, anlatımı gören
   eleştirmen. A/B (MU): 9:14 → 5:28, eleştirmen 174 → 93. Ayrıntı: araştırma 14, bölüm 10.
+- **Yayında (2026-11-28…11-30):** günlük görev Pzt/Çar/Cmt 09:00 (yayın 21:50 UTC). Wu-Tang (11-28) ve Márquez (11-30)
+  yayında/zamanlı, Archaic smile 12-02'ye zamanlı; her birine 3 Short. Senaryo Claude'da (A/B 4/4, OpenCode Go aylık
+  limiti doldu). Ses ücretsiz kalır (Scryne: ses için ödeme yok), anlatıcı Ming. Format 2027-01-23'e kadar sabit, niş
+  daraltılmaz; karar o gün veriyle. 11-30 düzeltmeleri: uzun videolarda embeddable/publicStatsViewable, anlatımda adı
+  geçen eserin Wikipedia ana görseli havuza, render işçi sayısı boş belleğe göre. Gün gün kayıt: `DURUM.md`.
 - **Bitti Kriteri:** tablodaki gibi.
 
 ### Faz 18: Film ölçümü ve biçim kararı (2026-10-23)
