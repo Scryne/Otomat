@@ -284,10 +284,13 @@ def kaynak_paketi(wiki, haberler: list, ek_metinler: list[tuple[str, str]] | Non
     return "\n".join(parcalar), bag
 
 
-def gorsel_listesi(gorseller: list) -> str:
+def gorsel_listesi(gorseller: list, adlar: dict[int, str] | None = None) -> str:
+    """`adlar`: dosya adı yabancı dilde olabilen sayfa görselinin neyi gösterdiği (G no - 1 → ad)."""
     satirlar = []
     for i, g in enumerate(gorseller):
         ad = g.dosya.removeprefix("File:").rsplit(".", 1)[0]
+        if adlar and adlar.get(i):
+            ad = f"{adlar[i]} (Wikipedia lead image: {ad})"
         yon = "landscape" if g.genislik >= g.yukseklik * 1.15 else ("portrait" if g.yukseklik > g.genislik * 1.15
                                                                      else "square")  # fmt: skip
         satirlar.append(f"G{i + 1}: {ad} ({yon})")

@@ -26,6 +26,10 @@ WIKI_METIN_URL = (
     "https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2"
     "&prop=extracts|revisions|images&explaintext=1&rvprop=ids|timestamp&imlimit=50&redirects=1&titles={baslik}"
 )
+WIKI_SAYFA_GORSEL_URL = (
+    "https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2"
+    "&prop=pageimages|pageprops&piprop=name&ppprop=disambiguation&redirects=1&titles={basliklar}"
+)
 GNEWS_URL = "https://news.google.com/rss/search?q={q}+when:{gun}d&hl=en-US&gl=US&ceid=US:en"
 COMMONS_URL = "https://commons.wikimedia.org/w/api.php"
 COMMONS_SAYFA_URL = "https://commons.wikimedia.org/wiki/"
@@ -285,6 +289,35 @@ def commons_dosyalar(dosyalar: list[str]) -> list[Gorsel]:
         if i + 40 < len(dosyalar):
             time.sleep(1)  # art arda istekler arasında bekleme
     return sonuc
+
+
+def sayfa_gorseli_ayristir(json_metin: str) -> dict[str, str]:
+    """pageimages yanıtı → {istenen başlık: "File:..."}. Yönlendirme ve normalleştirme istenen başlığa geri bağlanır;
+    olmayan, anlam ayrımı ya da görselsiz sayfa düşer."""
+    q = json.loads(json_metin).get("query", {})
+    geri: dict[str, str] = {}
+    for eslem in (q.get("normalized") or []) + (q.get("redirects") or []):
+        kok = eslem["from"]
+        while kok in geri:
+            kok = geri[kok]
+        geri[eslem["to"]] = kok
+    sonuc = {}
+    for s in q.get("pages") or []:
+        if s.get("missing") or "disambiguation" in (s.get("pageprops") or {}) or not s.get("pageimage"):
+            continue
+        baslik = s["title"]
+        while baslik in geri:
+            baslik = geri[baslik]
+        sonuc[baslik] = "File:" + s["pageimage"].replace("_", " ")
+    return sonuc
+
+
+def sayfa_gorselleri(basliklar: list[str]) -> dict[str, str]:
+    """Wikipedia sayfalarının ana görseli (en çok 20 başlık, tek istek)."""
+    if not basliklar:
+        return {}
+    kodlu = urllib.parse.quote("|".join(basliklar[:20]), safe="")
+    return sayfa_gorseli_ayristir(_cagir(WIKI_SAYFA_GORSEL_URL.format(basliklar=kodlu)))
 
 
 def gorsel_indir(g: Gorsel, dizin: Path) -> Path:

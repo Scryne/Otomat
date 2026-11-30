@@ -333,6 +333,72 @@ def ad_sozcukleri(dosya: str) -> set[str]:
     return {w.lower() for w in re.findall(r"[A-ZÀ-Þ][\w']{2,}", ad)} - _AD_DISI  # "Smith-Rio" → smith, rio
 
 
+AD_GORSEL_EN_COK = 8  # anlatımdaki adlar için en çok bu kadar sayfa görseli eklenir
+_CUMLE_BASI = frozenset(
+    "a an the if so but and or nor yet in on at by for from with as when while after before then now this that these "
+    "those his her its their our your my what which who how why where picture imagine alongside over under into one "
+    "today later much even still just there here it he she they we you i".split()
+)
+_AD_KALIBI = re.compile(
+    r"[A-ZÀ-Þ][\w'’-]+(?:\s+(?:of the|of|de|del|la|von|van|the)\s+[A-ZÀ-Þ][\w'’-]+|\s+[A-ZÀ-Þ][\w'’-]+)+"
+)
+
+
+def anlatim_adlari(sen: dict, konu: str = "") -> list[str]:
+    """Anlatımda geçen çok sözcüklü özel adlar ("Sarcophagus of the Spouses", "Peplos Kore"), sıklığa göre.
+    Cümle başındaki sıradan sözcük ("Alongside Kroisos") metinde küçük harfle de geçiyorsa düşer."""
+    metinler = [str(sh.get("anlatim") or "") for sh in sen.get("sahneler") or []]
+    kucuk = {w for m in metinler for w in re.findall(r"\b[a-z][\w'-]*", m)}
+    sayac: dict[str, int] = {}
+    for m in metinler:
+        for bul in _AD_KALIBI.finditer(m):
+            parca = re.sub(r"['’]s$", "", bul.group(0)).split()
+            while parca and (parca[0].lower() in kucuk or parca[0].lower() in _CUMLE_BASI):
+                parca = parca[1:]
+            while parca and parca[-1].lower() in {"of", "the", "de", "la"}:
+                parca = parca[:-1]
+            if len(parca) < 2:
+                continue
+            ad = " ".join(parca)
+            if ad.lower() != konu.lower():
+                sayac[ad] = sayac.get(ad, 0) + 1
+    return sorted(sayac, key=lambda a: (-sayac[a], a))
+
+
+def ad_gorselleri_ekle(d: Path, sen: dict, kay: dict, konu: str = "") -> list[str]:
+    """Anlatımda adı geçen ama havuzda fotoğrafı olmayan eser/kişi/yerin Wikipedia ana görselini havuzun SONUNA ekler
+    (G numaraları kaymaz; sonraki anlamla eşleştirme kullanır). 11-30 Archaic smile: anlatım "Sarcophagus of the
+    Spouses"u anlatırken havuzda yoktu, ekranda bronz kouros ve sfenks vardı (eleştirmen 4 P0). Bir kez, kayıtlı."""
+    if "ad_gorselleri" in kay:
+        return kay["ad_gorselleri"]
+    from otomat.trend import kaynak
+
+    havuz = [ad_sozcukleri(g.get("dosya", "")) | set(re.findall(r"[a-z]+", g.get("dosya", "").lower()))
+             for g in kay["gorseller"]]  # fmt: skip
+    adlar = [a for a in anlatim_adlari(sen, konu)
+             if not any(ad_sozcukleri("File:" + a) <= h for h in havuz)][:AD_GORSEL_EN_COK]  # fmt: skip
+    eklenen = []
+    try:
+        dosyalar = kaynak.sayfa_gorselleri(adlar)
+        gorulen = {g.get("dosya") for g in kay["gorseller"]}
+        yeni = [f for f in dict.fromkeys(dosyalar.values()) if f not in gorulen]
+        bilgi = {g.dosya: g for g in kaynak.commons_dosyalar(yeni)} if yeni else {}
+        for ad, f in dosyalar.items():
+            g = bilgi.get(f)
+            if g is None or not kaynak.gorsel_uygun(g) or f in gorulen:
+                continue
+            gorulen.add(f)
+            yol = kaynak.gorsel_indir(g, d / "gorsel_ham")
+            kay["gorseller"].append({**g.__dict__, "yerel": str(yol), "ad": ad})
+            eklenen.append(f"{ad} → {f}")
+    except Exception as e:  # noqa: BLE001 - ağ düşerse havuz olduğu gibi kalır
+        print(f"ad görselleri atlandı: {e}", flush=True)
+        return []
+    kay["ad_gorselleri"] = eklenen
+    _yaz(d / "kaynak.json", kay)
+    return eklenen
+
+
 def _plan_gorsel_no(p: dict) -> int:
     g = str(p.get("gorsel") or "")
     return int(g.rsplit("/g", 1)[-1][:2]) - 1 if "/g" in g and not p.get("klip") else -1
@@ -613,7 +679,11 @@ def calistir(konu: str | None = None, is_id: str | None = None, render_yap: bool
     if not sen.get("gorsel_eslendi"):  # anlamla görsel ataması (yanlış kişiyi göstermesin); bir kez, kayıtlı
         from otomat.trend import senaryo as senaryo_m
 
-        gmetin = senaryo_m.gorsel_listesi([_gorsel_nesne(g) for g in kay["gorseller"]])
+        if eklenen := ad_gorselleri_ekle(d, sen, kay, secim["secim"].get("wiki_baslik", "")):
+            gorselleri_hazirla(d, kay)
+            print(f"ad görselleri: {len(eklenen)} ({'; '.join(eklenen)})", flush=True)
+        adlar = {i: g["ad"] for i, g in enumerate(kay["gorseller"]) if g.get("ad")}
+        gmetin = senaryo_m.gorsel_listesi([_gorsel_nesne(g) for g in kay["gorseller"]], adlar)
         degisen = senaryo_m.gorsel_eslestir(
             oturum, sen, gmetin, len(kay["gorseller"]), konu=secim["secim"].get("wiki_baslik", "")
         )
