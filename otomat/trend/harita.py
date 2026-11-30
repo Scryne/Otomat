@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 import urllib.parse
 from pathlib import Path
@@ -49,6 +50,7 @@ def pisir(lng: float, lat: float, yakinlik: str, sure: float, dizin: Path) -> Pa
              "HOLD": "0.6", "FPS": "30", "OUT": str(dizin)}  # fmt: skip
     r = subprocess.run(["node", str(BETIK)], cwd=MOTOR_DIZIN, env=ortam, capture_output=True, text=True,
                        encoding="utf-8", errors="replace", timeout=1800)  # fmt: skip
+    shutil.rmtree(dizin / f"frames-{hedef.stem}", ignore_errors=True)  # kare dökümü yüzlerce MB; mp4 yeterli
     if r.returncode or not hedef.exists():
         raise RuntimeError(f"harita pişmedi: {(r.stderr or r.stdout)[-800:]}")
     return hedef
