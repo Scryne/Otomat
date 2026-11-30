@@ -295,7 +295,9 @@ def yuklenebilir(kok: Path, simdi: dt.datetime | None = None) -> list[Path]:
         yuklu = (d / "yukleme.json").exists()
         if yuklu or simdi - dt.datetime.fromtimestamp(v.stat().st_mtime, dt.UTC) <= TAZE:
             out.append(d)
-    return out
+    # 11-30: ada göre sıra elle açılan işi ("…-ab-claude") günlük koşunun "…-0900-…" işinden sonraya koyuyordu; en yeni
+    # üretilen video sonda olsun
+    return sorted(out, key=lambda d: (d / "video.mp4").stat().st_mtime)
 
 
 def bekleyenler() -> list[Path]:

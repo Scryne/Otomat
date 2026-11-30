@@ -290,7 +290,24 @@ def test_yukle_son_bayat_ve_isaretli_isi_almaz(tmp_path):
             (d / "yuklenmez").write_text("x")
         if yuklu:
             (d / "yukleme.json").write_text("{}")
-    assert [d.name for d in yukle.yuklenebilir(tmp_path, simdi)] == ["a-taze", "d-bayat-yuklu"]
+    # üretim zamanına göre (en yeni sonda): `yukle son` en yeni videoyu alır
+    assert [d.name for d in yukle.yuklenebilir(tmp_path, simdi)] == ["d-bayat-yuklu", "a-taze"]
+
+
+def test_yukle_son_ada_degil_uretim_zamanina_bakar(tmp_path):
+    import datetime as dt
+    import os
+
+    from otomat.trend import yukle
+
+    simdi = dt.datetime(2026, 11, 30, 9, 40, tzinfo=dt.UTC)
+    for ad, saat in [("2026-11-30-ab-claude", 4), ("2026-11-30-0900-gunun-konusu", 0.2)]:
+        d = tmp_path / ad
+        d.mkdir()
+        (d / "video.mp4").write_bytes(b"x")
+        t = (simdi - dt.timedelta(hours=saat)).timestamp()
+        os.utime(d / "video.mp4", (t, t))
+    assert yukle.yuklenebilir(tmp_path, simdi)[-1].name == "2026-11-30-0900-gunun-konusu"
 
 
 def test_grup_siniri_uyumu_dusuk_olani_bosaltir():
