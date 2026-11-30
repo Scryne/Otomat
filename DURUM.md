@@ -91,12 +91,14 @@ videosunu uçtan uca üretti) · Ön yüz ⚪ (arayüz yok; `site/` yalnız gizl
   alanı varsayılana çeker); düzeltildi, mevcut üç video API'de doğrulandı.
 - Görsel havuzu: anlatımda adı geçen eser/kişi/yerin Wikipedia ana görseli havuzda yoksa eklenir (Archaic smile'da
   "Sarcophagus of the Spouses" anlatılırken bronz kouros ve sfenks gösteriliyordu).
-- Archaic smile yeniden render'ı (lahit görseli G29 sahne 13-14'e, ilgili P0'lar `elestiri.json`'dan düştü) bellek
-  yetersizliğinden durduruldu (aynı anda Undercurrent, TradeBot, Yankı, Matbaa süreçleri açık). Eski `video.mp4` sağlam
-  ve 12-02 için zamanlı. Yeniden: `uv run --extra ses python -m otomat.trend.uretim --id 2026-11-30-0900-gunun-konusu`,
-  sonra scratchpad `yeniden_yukle.py` (eski private videoyu siler, yenisini aynı slota yükler, Short linklerini çevirir).
+- Archaic smile yeniden render'ı (lahit görseli G29 sahne 13-14'e, ilgili P0'lar `elestiri.json`'dan düştü) ilk denemede
+  bellek bitince öldürüldü (4 işçi + Undercurrent, TradeBot, Yankı, Matbaa). Render artık işçi sayısını boş belleğe göre
+  düşürür (`kurgu.bellege_gore_isci`: (boş − 2,5) / 1,5). İkinci deneme 5,5 GB boşla 2 işçiyle bitti: 7:03, -14,0 LUFS,
+  1:37-1:55 lahit kareyle doğrulandı. Eski private `xTute1W5cYs` silindi, yeni **`cFOuUAM09IY`** 12-02 21:50 UTC'ye
+  zamanlı (kapak, 9 dil, en altyazı, embeddable doğrulandı); üç Short'un açıklaması yeni linke çevrildi.
 - Disk %99'du (9 GB): uv önbelleği, eski Temp, harita kare dökümleri (artık render sonrası silinir), eski Qwen modeli
-  temizlendi → 31 GB. Büyükler Scryne'ın kararı: Yankı ACE-Step 35 GB, Docker WSL 60 GB, Undercurrent 15 GB.
+  temizlendi → 31 GB. Akşam Scryne Yankı ve Matbaa'yı sildirdi (önce GitHub güncellendi, sırlar/db
+  `Documents\Arsiv\2026-11-30-proje-kapanis`'te) → 54 GB boş. Kalan büyükler: Docker WSL 60 GB, Undercurrent 15 GB.
 - Short'lar 0 izlenme (Wu-Tang'in iki Short'u ~1,5 gündür public): format doğru (1080×1920, /shorts/ açılıyor,
   kısıt yok); API'de dağıtım verisi yok. Márquez Short'ları (12-01) yayına girince yeniden bakılır; hâlâ 0 ise Studio'da
   "Restrictions" ve "Shown in feed".
