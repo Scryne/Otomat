@@ -81,10 +81,17 @@ def govde(baslik: str, aciklama: str, etiketler: list[str], yayin: dt.datetime) 
         "snippet": {"title": youtube.temiz(baslik)[:100], "description": youtube.temiz(aciklama)[:5000],
                     "tags": etiketler[:15], "categoryId": KATEGORI, "defaultLanguage": "en",
                     "defaultAudioLanguage": "en"},
-        "status": {"privacyStatus": "private", "publishAt": _zaman(yayin), "selfDeclaredMadeForKids": False,
-                   # gerçek fotoğraflar + grafik; gerçekçi AI görüntü yok (support 14328491). Sentetik ses açıklamada.
-                   "containsSyntheticMedia": False},
+        "status": _durum(yayin),
     }  # fmt: skip
+
+
+def _durum(yayin: dt.datetime) -> dict:
+    """`status` gövdesi bütün alanlarıyla: update'te verilmeyen alan varsayılana döner (11-30: zamanlama sonrası uzun
+    videolar embeddable=false kalıyordu)."""
+    return {"privacyStatus": "private", "publishAt": _zaman(yayin), "selfDeclaredMadeForKids": False,
+            # gerçek fotoğraflar + grafik; gerçekçi AI görüntü yok (support 14328491). Sentetik ses açıklamada.
+            "containsSyntheticMedia": False, "embeddable": True, "publicStatsViewable": True,
+            "license": "youtube"}  # fmt: skip
 
 
 def _gonder(yt, govde_: dict, video: Path) -> dict:
@@ -129,9 +136,7 @@ def dolu_gunler(haric: Path | None = None) -> set[str]:
 
 
 def _zamanla(yt, video_id: str, t: dt.datetime) -> None:
-    yt.videos().update(part="status", body={"id": video_id, "status": {
-        "privacyStatus": "private", "publishAt": _zaman(t), "selfDeclaredMadeForKids": False,
-        "containsSyntheticMedia": False}}).execute()  # fmt: skip
+    yt.videos().update(part="status", body={"id": video_id, "status": _durum(t)}).execute()
 
 
 def yukle(d: Path, simdi: dt.datetime | None = None, yt=None) -> dict:

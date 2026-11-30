@@ -71,6 +71,9 @@ def test_kapak_yoksa_zamanlanmaz_sonra_tamamlanir(is_klasoru):
     k2 = yukle.yukle(is_klasoru, simdi, yt2)
     assert k2["kapak"] == "tamam" and k2["yayin"] == "2026-11-28T21:50:00.000Z" and "durum" not in k2
     assert yt2.guncellemeler[0]["status"]["publishAt"] == "2026-11-28T21:50:00.000Z"
+    # status update'i verilmeyen alanı varsayılana çeker: zamanlama gömülebilirliği kapatmamalı
+    assert yt2.guncellemeler[0]["status"]["embeddable"] is True
+    assert yt2.guncellemeler[0]["status"]["publicStatsViewable"] is True
 
 
 class _Durum:
