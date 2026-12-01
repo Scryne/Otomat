@@ -108,7 +108,8 @@ videosunu uçtan uca üretti) · Ön yüz ⚪ (arayüz yok; `site/` yalnız gizl
 - İlk dağıtım alan Short: Márquez "29 Kilos" (`bbjonuDASs4`) akşam 949 izlenme, 18 beğeni; ilk abone. Uzun Márquez
   videosu 1 izlenme: Short izleyicisi uzun videoya geçmiyor. Wu-Tang Short'ları hâlâ 0 (gündemdeki isimli konu farkı).
 - Short'a "İlgili video" bağlantısı gelişmiş özellik ister; Scryne 22:11'de kimlik doğrulamasını gönderdi (~24 sa
-  inceleme). Onay gelince Studio'da Márquez Short'una uzun Márquez videosu bağlanır; sonra yeni Short'lara da.
+  inceleme). Onay aynı akşam geldi; Scryne Márquez "29 Kilos" Short'una uzun Márquez videosunu bağladı. Etki uzun
+  Márquez videosunun izlenmesinden okunur (12-01 akşam: 1). Bağlantı API'de yok, her yeni Short için Studio'da elle.
 
 ### Scryne'da
 
