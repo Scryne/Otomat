@@ -103,6 +103,13 @@ videosunu uçtan uca üretti) · Ön yüz ⚪ (arayüz yok; `site/` yalnız gizl
   kısıt yok); API'de dağıtım verisi yok. Márquez Short'ları (12-01) yayına girince yeniden bakılır; hâlâ 0 ise Studio'da
   "Restrictions" ve "Shown in feed".
 
+### 12-01
+
+- İlk dağıtım alan Short: Márquez "29 Kilos" (`bbjonuDASs4`) akşam 949 izlenme, 18 beğeni; ilk abone. Uzun Márquez
+  videosu 1 izlenme: Short izleyicisi uzun videoya geçmiyor. Wu-Tang Short'ları hâlâ 0 (gündemdeki isimli konu farkı).
+- Short'a "İlgili video" bağlantısı gelişmiş özellik ister; Scryne 22:11'de kimlik doğrulamasını gönderdi (~24 sa
+  inceleme). Onay gelince Studio'da Márquez Short'una uzun Márquez videosu bağlanır; sonra yeni Short'lara da.
+
 ### Scryne'da
 
 1. ~~ElevenLabs~~ (11-30 öğleden sonra: ödeme yok, kapandı): video başına ~7.000 karakter (Márquez 1.163 kelime); karakter başına 1 kredi varsayımıyla Creator ($22/ay,
