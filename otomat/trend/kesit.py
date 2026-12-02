@@ -127,7 +127,10 @@ def d_sayi(sh: dict, gecis: str, tohum: int) -> str:
     sid, sure = sh["id"], sh["sure"]
     perde, giris = _giris_js(gecis if gecis != "perde" else "sel", sid)
     deger, son = kurgu.kisalt(float(sh["deger"]), sh.get("son") or "")
-    ondalik = 0 if float(deger).is_integer() else 1
+    # uzun videoyla aynı biçim: tek haneye yuvarlama "$1.25M"yi "$1.3M" yapıyordu, anlatım 1.25 diyordu (12-02)
+    ondalik, _ = kurgu._sayi_bicim(deger)
+    on = sh.get("on") or ""
+    grup = "false" if kurgu.yil_mi(deger, on, son) else "true"
     uzun = len(f"{deger:,.{ondalik}f}") + len(sh.get("on") or "") + len(son)
     boy = 300 if uzun <= 5 else (240 if uzun <= 8 else 180)
     z_html, z_js = _z(sh, tohum, "karart")
@@ -153,8 +156,8 @@ def d_sayi(sh: dict, gecis: str, tohum: int) -> str:
     sayac = max(1.0, min(1.4, sure * 0.3))
     js = [giris, z_js, "const d = S('.deger'); const p = {v:0};",
           f"const yaz = () => {{ d.textContent = p.v.toLocaleString('en-US', {{minimumFractionDigits:{ondalik}, "
-          f"maximumFractionDigits:{ondalik}}}); }};",
-          f"tl.fromTo(p, {{v:{_sayac_bas(deger, son)}}}, {{v:{deger}, duration:{sayac:.2f}, ease:'power3.out', onUpdate: yaz}}, {t0:.3f});",
+          f"maximumFractionDigits:{ondalik}, useGrouping:{grup}}}); }};",
+          f"tl.fromTo(p, {{v:{_sayac_bas(deger, son, on)}}}, {{v:{deger}, duration:{sayac:.2f}, ease:'power3.out', onUpdate: yaz}}, {t0:.3f});",
           f"tl.fromTo(S('.cizgi'), {{scaleX:0}}, {{scaleX:1, duration:.45, ease:'expo.out'}}, {t0 + 0.2:.3f});",
           _kelime_girisi(f"#{sid}-etk", min(t0 + sayac * 0.6, 0.35), 0.06)]  # fmt: skip
     return _sahne_html(sid, sure, govde, css, "\n".join(js))
@@ -449,7 +452,9 @@ def proje_yaz(plan: dict, kesit: dict, dizin: Path, varlik: dict[str, Path], dik
                 sh.pop("derinlik")
         if i == 0 and sh["tur"] == "foto":
             sh.pop("baslik", None)  # kanca satırı üst bandı tutuyor
-        elif i == 0 and sh["tur"] in ("ifade", "bolum"):
+        elif i == 0 and sh["tur"] in ("ifade", "bolum", "sayi", "alinti"):
+            # ilk sahne panelin altından KANCA_KAYMA aşağıda başlar: sayının etiketi altyazı bandına iniyordu
+            # (12-02 John Wayne kesiti: "Cost of The Big Trail" ile altyazı üst üste)
             sh = {**sh, "tur": "foto"} if sh.get("gorsel") else sh
         (dizin / "compositions" / f"{sh['id']}.html").write_text(DIKEY[sh["tur"]](sh, g, i * 5 + 1), encoding="utf-8")
         kelimeler += [{"w": k["w"], "s": round(sh["bas"] + k["s"], 3), "e": round(sh["bas"] + k["e"], 3)}

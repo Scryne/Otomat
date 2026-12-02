@@ -272,6 +272,25 @@ def test_kesit_ilk_sahne_kanca_panelinin_altindan_baslar(tmp_path):
     assert 0 < kesit.KANCA_KAYMA < kesit.KANCA_PANEL
 
 
+def test_kesit_sayi_ile_acilirsa_fotografa_doner(tmp_path):
+    """12-02 John Wayne: ilk sahne sayıydı, kaydırılınca etiketi altyazıyla üst üste bindi."""
+    from otomat.trend import kesit
+
+    wav = tmp_path / "a.wav"
+    wav.write_bytes(b"RIFF")
+    kel = [{"w": "Hello", "s": 0.1, "e": 0.5}]
+    g = "assets/img/g01.jpg"
+    plan = {"sahneler": [{"id": "s01", "tur": "sayi", "deger": 1.25, "on": "$", "son": "M", "etiket": "Cost",
+                          "gorsel": g, "bas": 0.0, "sure": 4.0, "anlatim": "Hello", "kelimeler": kel},
+                         {"id": "s02", "tur": "sayi", "deger": 7, "etiket": "Cost", "gorsel": g,
+                          "bas": 4.0, "sure": 4.0, "anlatim": "Hi", "kelimeler": kel}],
+            "sure": 8.0}  # fmt: skip
+    d = kesit.proje_yaz(plan, {"sahneler": [0, 1], "kanca": "A HOOK"}, tmp_path / "p", {"assets/ses/anlatim.wav": wav},
+                        {})  # fmt: skip
+    assert "Cost" not in (d / "compositions" / "k01.html").read_text(encoding="utf-8")
+    assert "Cost" in (d / "compositions" / "k02.html").read_text(encoding="utf-8")  # sonraki sayı sahnesi kalır
+
+
 def test_yukle_son_bayat_ve_isaretli_isi_almaz(tmp_path):
     import datetime as dt
     import os
@@ -581,3 +600,19 @@ def test_on_kontrol_eksik_araci_bildirir(tmp_path, monkeypatch):
     assert any(e.startswith("ACE-Step") for e in eksik)
     with pytest.raises(SystemExit, match="ACE-Step"):
         uretim.calistir(is_id="x", render_yap=False)
+
+
+def test_kesit_sayisi_uzun_videoyla_ayni_bicimde():
+    """12-02 John Wayne: Short "$1.3M" gösterdi, anlatım "$1.25 million" dedi; yıl binlik ayırıcı almaz."""
+    import re
+
+    from otomat.trend import kesit
+
+    def bicim(deger, on="", son=""):
+        sh = {"id": "s1", "sure": 5, "deger": deger, "on": on, "son": son, "etiket": "x", "anlatim": "x",
+              "kelimeler": [{"w": "x", "s": 0, "e": 0.3}]}  # fmt: skip
+        return re.search(r"maximumFractionDigits:(\d+), useGrouping:(\w+)", kesit.d_sayi(sh, "kes", 1)).groups()
+
+    assert bicim("1.25", "$", "M") == ("2", "true")
+    assert bicim(1930) == ("0", "false")
+    assert bicim(179) == ("0", "true")
