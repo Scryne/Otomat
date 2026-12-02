@@ -28,7 +28,7 @@ def test_blok_arasi_metne_gore_degisir():
 
 def test_metre_ondalikla_birlikte_okunur():
     assert soylenis("he was only 1.29 m tall") == "he was only one point two nine metres tall"
-    assert soylenis("ran 100 m in") == "ran 100 metres in"
+    assert soylenis("ran 100 m in") == "ran one hundred metres in"  # 12-02: üç haneli sayı söze açılır
     assert soylenis("a 30 cm gap") == "a 30 centimetres gap"
     assert soylenis("5 m euros") == "5 m euros"  # milyon olabilir: dokunmaz
     assert soylenis("a $5m deal") == "a 5 million dollars deal"

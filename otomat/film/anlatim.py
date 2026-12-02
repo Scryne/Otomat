@@ -91,6 +91,12 @@ def yil_yaziya(m: re.Match) -> str:
     return f"{_iki_hane(bas)} {'oh ' + BIRLER[son] if son < 10 else _iki_hane(son)}"
 
 
+def _uc_hane(m: re.Match) -> str:
+    """179 → "one hundred and seventy-nine", 300 → "three hundred"."""
+    yuz, kalan = divmod(int(m.group(0)), 100)
+    return f"{BIRLER[yuz]} hundred" + (f" and {_iki_hane(kalan)}" if kalan else "")
+
+
 def _ondalik_yaziya(m: re.Match) -> str:
     """3.3 → "three point three", 12.5 → "twelve point five" (tam kısım < 100 ise sözle; küsurat rakam rakam)."""
     tam, kusur = m[1], m[2]
@@ -118,6 +124,9 @@ def soylenis(metin: str) -> str:
     metin = re.sub(r"\b007\b", "double-oh-seven", metin)
     metin = re.sub(r"(?<=[a-z\d])%", " percent", metin)
     metin = re.sub(r"(?<![\d.])(?<!\d,)1[1-9]\d\d(?!\d|,\d)", yil_yaziya, metin)  # 1,066 gibi sayıya dokunmaz
+    # 12-02 John Wayne: Ming "179"u üç tohumda da "79" okudu; üç haneli sayı söze açılır (1,066'nın parçası,
+    # "179th", "$179", "747-400" gibi bitişik biçimlere dokunulmaz)
+    metin = re.sub(r"(?<![\w.,$£€-])[1-9]\d\d(?![\w-]|[.,]\d)", _uc_hane, metin)
     return unicodedata.normalize("NFKD", metin).encode("ascii", "ignore").decode()
 
 
@@ -155,6 +164,9 @@ def kelimeler(s: str) -> list[str]:
     # harfe yapışık rakam ayrılır: senaryo "Moto2", Whisper "Moto 2" yazıyor; doğru okunmuş parça üç denemede de
     # reddedildi ve otomatik koşu durdu (11-28 Márquez)
     s = re.sub(r"(?<=[a-z])(?=\d)", " ", s)
+    # rakama yapışık tek harf de ayrılır: senaryo "3-A" (tire boşluğa döner), Whisper "3A" yazıyor (12-02 John Wayne);
+    # k/m/s birim ya da çoğul olabilir ("5k", "5m", "1990s"), dokunulmaz
+    s = re.sub(r"(?<=\d)(?=[abcdefghijlnopqrtuvwxyz]\b)", " ", s)
     # senaryo "35 lbs", ses "35 pounds" der (soylenis açar): iki taraf aynı birime iner
     s = birim_ac(s)
     s = re.sub(r"\bdouble oh seven\b|\b00 7\b", "007", s)
@@ -169,7 +181,8 @@ def kelimeler(s: str) -> list[str]:
     s = re.sub(r"\b(cent|theat|met|lit|fib)re\b", r"\1er", s)
     s = re.sub(r"(?<=\d),(?=\d{3})", "", s)
     # Whisper "three dollars and fifty-five cents" → "$3.55" yazıyor: ondalık sayıya dönmeden söze açılır (Zeppelin)
-    s = re.sub(r"\$(\d+)\.(\d\d)\b", r"\1 dollars and \2 cents", s)
+    # ardından büyüklük geliyorsa sent değil: "$1.25 million" "1 dollars and 25 cents million" oluyordu (12-02)
+    s = re.sub(r"\$(\d+)\.(\d\d)\b(?!\s*(?:thousand|million|billion|trillion)\b)", r"\1 dollars and \2 cents", s)
     s = re.sub(r"\b(\d+)(st|nd|rd|th)\b", r"\1", s)
     # Whisper "a dollar" → "$1", "three dollars" → "$3" yazıyor ($ düşer): kelime karşılaştırmadan çıkar (Klondike)
     s = re.sub(r"\ban? dollar\b", "1", s)
@@ -198,6 +211,13 @@ def kelimeler(s: str) -> list[str]:
             onceki = k
             continue
         son_kelime, onceki = onceki, k
+        if k in ("thousand", "million") and simdiki is None and cikti and "p" in cikti[-1] and cikti[-1][0].isdigit():
+            cikti[-1] += k[0]  # "1.25 million" → 1p25m (çarpınca küsurat kayıyordu, 12-02)
+            continue
+        if (k in ("thousand", "million") and simdiki is None and len(cikti) >= 3 and cikti[-1].isdigit()
+                and cikti[-2] == "point" and cikti[-3].isdigit()):  # fmt: skip
+            cikti[-3:] = [f"{cikti[-3]}p{cikti[-1]}{k[0]}"]  # "one point two five million" → 1p25m
+            continue
         if k in ("thousand", "million") and simdiki is None and cikti and cikti[-1].isdigit():
             cikti[-1] = str(int(cikti[-1]) * (1000 if k == "thousand" else 1_000_000))  # Whisper "25 million"
             continue
@@ -238,7 +258,7 @@ def kelimeler(s: str) -> list[str]:
 
 
 def sayilar(s: str) -> list[str]:
-    return sorted(k for k in kelimeler(s) if re.fullmatch(r"\d+(p\d+)?", k))
+    return sorted(k for k in kelimeler(s) if re.fullmatch(r"\d+(p\d+[tm]?)?", k))
 
 
 def fark(metin: str, duyulan: str) -> float:

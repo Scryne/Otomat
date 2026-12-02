@@ -284,9 +284,14 @@ def asama_ses(d: Path, sen: dict) -> dict:
     yol = d / "zaman.json"
     if yol.exists():
         return _oku(yol)
+    from otomat.film.anlatim import AnlatimHatasi
     from otomat.trend import zamanla
 
-    z = zamanla.seslendir_ve_zamanla(sen["sahneler"], d / "ses")
+    try:
+        z = zamanla.seslendir_ve_zamanla(sen["sahneler"], d / "ses")
+    except AnlatimHatasi as e:  # hata mesajı bu dosyayı gösteriyor; yazılmıyordu (12-02 teşhisi elle Whisper'la)
+        _yaz(d / "ses" / "denetim.json", e.kayit)
+        raise
     _yaz(yol, z)
     return z
 

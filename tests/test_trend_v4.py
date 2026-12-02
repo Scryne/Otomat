@@ -509,6 +509,40 @@ def test_sayi_kapisi_harfe_yapisik_rakam():
     assert anlatim.sayilar("He won 21st place in 1999.") == ["1999", "21"]
 
 
+def test_sayi_kapisi_john_wayne_yanlis_alarmlari():
+    """12-02: üç parçanın ikisi doğru okunduğu hâlde reddedildi, otomatik koşu durdu (Whisper'ın gerçek yazdıkları)."""
+    from otomat.film import anlatim
+
+    para = "Only a handful of theaters could show it, on a film that had cost $1.25 million, and it was a failure."
+    duyulanlar = (
+        "Only a handful of theatres could show it on a film that had cost 1.25 million dollars and it was a failure.",
+        "Only a handful of theaters could show it on a film that had cost one point two five million dollars And it "
+        "was a failure.",
+    )
+    for duyulan in duyulanlar:
+        assert anlatim.fark(para, duyulan) < anlatim.HATA_ESIGI
+    sinif = "When Pearl Harbor happened he was 34 and classified 3-A for his family."
+    assert anlatim.fark(sinif, "When Pearl Harbor happened, he was 34 and classified 3A for his family.") < 0.1
+    assert anlatim.fark(para, para.replace("1.25", "1.5")) == 1.0  # yanlış küsurat hâlâ yakalanır
+    assert anlatim.fark("Wayne appeared in 179 films.", "Wayne appeared in 79 films.") == 1.0
+    assert anlatim.sayilar("It cost $3.55 in stamps.") == ["3", "55"]  # sent kuralı bozulmadı
+    assert anlatim.sayilar("5k fans, 5m views, the 1990s") == anlatim.sayilar("5k fans, 5m views, the 1990s")
+
+
+def test_soylenis_uc_haneli_sayiyi_soze_acar():
+    from otomat.film import anlatim
+
+    assert anlatim.soylenis("Wayne appeared in 179 film and 300 TV roles.") == (
+        "Wayne appeared in one hundred and seventy-nine film and three hundred TV roles."
+    )
+    # yıl, binlik parçası, ondalık, sıra sayısı, para ve model numarasına dokunulmaz
+    assert anlatim.soylenis("In 1906, 1,066 people, 179th, $179, a 747-400.") == (
+        "In nineteen oh six, 1,066 people, 179th, $179, a 747-400."
+    )
+    duyulan = "Wayne appeared in one hundred and seventy-nine film"
+    assert anlatim.sayilar(duyulan) == anlatim.sayilar("Wayne appeared in 179 film") == ["179"]
+
+
 def test_yasak_kalip_ters_cevirme_ve_butun_hikaye():
     for m in ("It's the other way round.", "He's the whole story in one seat.", "it was actually the other way around"):
         assert any(r.search(m.lower()) for r in senaryo.YASAK_KALIP), m
