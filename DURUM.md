@@ -111,6 +111,16 @@ videosunu uçtan uca üretti) · Ön yüz ⚪ (arayüz yok; `site/` yalnız gizl
   inceleme). Onay aynı akşam geldi; Scryne Márquez "29 Kilos" Short'una uzun Márquez videosunu bağladı. Etki uzun
   Márquez videosunun izlenmesinden okunur (12-01 akşam: 1). Bağlantı API'de yok, her yeni Short için Studio'da elle.
 
+### 12-02
+
+- 09:00 koşusu (John Wayne havalimanı adı) ses aşamasında düştü: sayı kapısı 3 parçayı reddetti. İkisi yanlış alarm
+  ("$1.25 million" sent kuralına düşüyordu; "3-A" / Whisper "3A"), biri gerçek (Ming "179"u 3 tohumda "79" okudu).
+  Düzeltme: iki alarm giderildi, üç haneli sayı TTS'e sözle gider, düşen ses aşaması `ses/denetim.json` yazar.
+- Elle son kontrolde iki Short kusuru: sayı tek ondalığa yuvarlanıyordu ("$1.3M", anlatım 1.25), sayıyla açılan
+  Short'ta etiket altyazıyla üst üste biniyordu. İkisi düzeldi, kesit 3 yeniden render edildi.
+- Yüklendi: `5ozW60g9aVA` (7:44, -14,0 LUFS) 12-05 21:50 UTC; Short'lar `tMMeVxIEDPA` 12-06 00:50, `1IWYnJaaOok`
+  12-06 21:50, `GnZ8d8X4fDo` 12-07 21:50. Kapak, 9 dil, en altyazı, embeddable API'de doğrulandı.
+
 ### Scryne'da
 
 1. ~~ElevenLabs~~ (11-30 öğleden sonra: ödeme yok, kapandı): video başına ~7.000 karakter (Márquez 1.163 kelime); karakter başına 1 kredi varsayımıyla Creator ($22/ay,
