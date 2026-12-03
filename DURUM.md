@@ -121,6 +121,16 @@ videosunu uçtan uca üretti) · Ön yüz ⚪ (arayüz yok; `site/` yalnız gizl
 - Yüklendi: `5ozW60g9aVA` (7:44, -14,0 LUFS) 12-05 21:50 UTC; Short'lar `tMMeVxIEDPA` 12-06 00:50, `1IWYnJaaOok`
   12-06 21:50, `GnZ8d8X4fDo` 12-07 21:50. Kapak, 9 dil, en altyazı, embeddable API'de doğrulandı.
 
+### 12-03 (12:50 UTC ölçüm)
+
+- Short'lar izleniyor, uzun videolar izlenmiyor. Short: Márquez `bbjonuDASs4` 1.235, `FYi3IYeT6-c` 781,
+  `kbiR3qHQV6s` 102; Archaic `-09F1iwJlyc` yayından ~9 saat sonra 224; Wu-Tang Short'ları 0-5. Uzun video: Wu-Tang 22,
+  Márquez 3, Archaic 0 (15 saatte). Abone 1.
+- Analytics (11-20…, ~3 gün gecikmeli): kanal trafiğinin %89'u Shorts akışı; `bbjonuDASs4` ortalama izlenme oranı %247
+  (döngü), abone kazandırmadı. Uzun videolara gelen trafik arama (Wu-Tang 16/20).
+- Short'tan uzun videoya geçiş yok denecek kadar az. "İlgili video" bağlantısı (Studio, elle) bu köprünün tek aracı;
+  etkisi Archaic ve John Wayne'de ölçülecek. Format kararı ~10 video ya da 2027-01-23.
+
 ### Scryne'da
 
 1. ~~ElevenLabs~~ (11-30 öğleden sonra: ödeme yok, kapandı): video başına ~7.000 karakter (Márquez 1.163 kelime); karakter başına 1 kredi varsayımıyla Creator ($22/ay,
