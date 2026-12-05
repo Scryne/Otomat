@@ -73,6 +73,21 @@ YASAK_KALIP = (
     re.compile(r"\b(?:it's|it is|it was|actually)\s+(?:\w+\s+)?the other way (?:round|around)\b"),
     re.compile(r"\bthe (?:whole|entire) story\b"),
 )
+# 12-05 Dune: "the headlines we're working from don't spell out the words, and I'm not going to invent them for you".
+# İzleyici kaynak paketini bilmez; anlatıcı araştırmasının sınırını değil, bildiğini söyler. Bilinmeyen ayrıntı atlanır.
+META_KALIP = (
+    re.compile(
+        r"\b(?:headlines?|sources?|reports?|articles?|coverage|material)\s+(?:that\s+)?(?:we|i)(?:'re|'m| are| am"
+        r"| have)?\s+(?:working|going|drawing)\s+(?:from|off|on|with)\b"
+    ),  # fmt: skip
+    re.compile(r"\b(?:source pack|source material|our sources|my sources|the sources we have)\b"),
+    re.compile(r"\b(?:i'm|i am|we're|we are) not (?:going to|gonna) (?:invent|make up|guess|speculate)\b"),
+    re.compile(r"\b(?:i|we) (?:won't|will not|can't|cannot) (?:invent|make up|guess at|speculate about)\b"),
+    re.compile(
+        r"\b(?:headlines?|sources?|reports?)\s+(?:we\s+(?:have|saw)\s+)?(?:don't|doesn't|do not|does not)\s+"
+        r"(?:spell|say|tell|reveal|specify)\b"
+    ),  # fmt: skip
+)
 BAGLAC_BAS = re.compile(r"^\s*(?:so|and|but|because|which)\b", re.I)
 BAGLAC_PAY = 0.22  # sahnelerin en çok ~beşte biri bağlaçla başlar (11-27 A/B: 43 sahnenin 17'si)
 
@@ -588,6 +603,12 @@ def yapi_kapisi(senaryo: dict, gorsel_sayisi: int, butce: int | None = None) -> 
                 hata.append(
                     f"kalıp: sahne {i}: karşıtlık kalıbı '{m.group(0)[:60]}' (düz söyle: asıl iddiayı doğrudan yaz)"
                 )
+        for k in META_KALIP:
+            if m := k.search(metin):
+                hata.append(
+                    f"sahne {i}: kaynaklardan söz ediyor '{m.group(0)[:60]}' (izleyici kaynak paketini bilmez; "
+                    "bilinmeyen ayrıntıyı anlatımdan çıkar, ona söz verme)"
+                )
     for g, n in gorsel_kullanim.items():
         if n > GORSEL_EN_COK:  # süre havuza göre ayarlandığı için son çare 4. kullanım kalktı (11-27)
             hata.append(f"görsel {g} {n} kez kullanılmış (en çok {GORSEL_EN_COK})")
@@ -940,7 +961,24 @@ def _kisi_uygun(kisi: str | None, metin: str, konu: str) -> bool:
     if not kisi:
         return True
     hedef = f"{metin} {konu}".lower()
-    return any(len(p) >= 3 and p in hedef for p in re.findall(r"[a-zà-ÿ]+", kisi.lower()))  # "RZA" üç harf
+    # tam sözcük: 12-05 Dune'da "Denis" (Villeneuve) "Denise" (Huxtable) içinde bulundu, Lisa Bonet'nin sahnelerine
+    # Villeneuve'ün fotoğrafı düştü. Bağlaç ad değil: aynı gün "Timothée Chalamet and Saoirse Ronan"ın "and"i her
+    # cümleyle eşleşti, Mickey Rourke satırına onların fotoğrafı geldi
+    return any(len(p) >= 3 and p not in _AD_BAGLAC and re.search(rf"(?<![a-zà-ÿ]){re.escape(p)}(?![a-zà-ÿ])", hedef)
+               for p in re.findall(r"[a-zà-ÿ]+", kisi.lower()))  # "RZA" üç harf  # fmt: skip
+
+
+_AD_BAGLAC = frozenset({"and", "the", "with", "von", "van", "der", "den", "del", "des", "les", "his", "her", "their",
+                        "family", "band", "group", "team", "jr", "sr"})  # fmt: skip
+
+
+def kisi_baglami(sh: dict, konu: str) -> tuple[str, str]:
+    """Bir sahnede kimin fotoğrafının gösterilebileceğini belirleyen (metin, konu). Alıntı kartı fotoğrafı konuşanın
+    fotoğrafı olarak sunar (kurgu.sahne_alinti): orada yalnız konuşan ya da kişisiz bir görsel durur, videonun konusu
+    olan kişi bile değil (12-05 Dune: Lisa Bonet'nin sözü Jason Momoa'nın fotoğrafıyla "— Lisa Bonet" imzası taşıdı)."""
+    if sh.get("tur") == "alinti" and sh.get("kim"):
+        return str(sh["kim"]), ""
+    return " ".join(str(sh.get(k) or "") for k in ("anlatim", "baslik", "metin", "etiket", "kim")), konu
 
 
 def _altyazili(sh: dict) -> bool:
@@ -993,8 +1031,8 @@ def gorsel_eslestir(oturum: Oturum, senaryo: dict, gorsel_metni: str, gorsel_say
         g = sh.get("gorsel")
         if not g or sh.get("tur") == "harita":
             continue
-        metin = " ".join(str(sh.get(k) or "") for k in ("anlatim", "baslik", "metin", "etiket", "kim"))
-        if not _kisi_uygun(kisiler.get(str(g)), metin, konu):
+        metin, k_konu = kisi_baglami(sh, konu)
+        if not _kisi_uygun(kisiler.get(str(g)), metin, k_konu):
             komsu = {str(s[j].get("gorsel")) for j in (i - 1, i + 1) if 0 <= j < len(s)}
             say = _gorsel_say(s)
             aday = [k for k in kisisiz if k not in komsu and say[k] < GORSEL_EN_COK]
@@ -1011,11 +1049,11 @@ def gorsel_eslestir(oturum: Oturum, senaryo: dict, gorsel_metni: str, gorsel_say
         if _altyazili(sh):  # alt yazılı fotoğraf yerinde kalır; sınır diğer sahnelerden çözülür
             continue
         if komsu or _gorsel_say(s[: i + 1])[str(g)] > GORSEL_EN_COK:
-            metin = " ".join(str(sh.get(k) or "") for k in ("anlatim", "baslik", "metin", "etiket", "kim"))
+            metin, k_konu = kisi_baglami(sh, konu)
             say = _gorsel_say(s)
             yasak = {str(s[j].get("gorsel")) for j in (i - 1, i + 1) if 0 <= j < len(s)}
             aday = [f"G{k}" for k in range(1, gorsel_sayisi + 1) if f"G{k}" not in yasak and say[f"G{k}"] < GORSEL_EN_COK
-                    and _kisi_uygun(kisiler.get(f"G{k}"), metin, konu)]  # fmt: skip
+                    and _kisi_uygun(kisiler.get(f"G{k}"), metin, k_konu)]  # fmt: skip
             yeni = min(aday, key=lambda k: (say[k], int(k[1:]))) if aday else None
             if yeni:
                 yapilan.append(f"sahne {i}: sınır {g} → {yeni}")

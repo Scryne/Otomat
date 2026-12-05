@@ -588,7 +588,7 @@ def test_yedek_gorsel_adi_gecmeyen_kisiyi_gostermez():
                           "anlatim": "In April 2001 he was sentenced."}]}  # fmt: skip
     havuz = [{"dosya": f"File:x{i}.jpg", "hazir": str(i), "kredi_satiri": "k"} for i in range(4)]
     y = uretim.gorsel_onar(plan, [{"tur": "anlamsiz_gorsel", "siddet": "P0", "sahne": "s01"}], havuz, {},
-                           lambda m: uretim.kisi_izni(sen, m, "Wu-Tang Clan", 4))  # fmt: skip
+                           lambda sh: uretim.kisi_izni(sen, sh["anlatim"], "Wu-Tang Clan", 4))  # fmt: skip
     assert y and plan["sahneler"][0]["gorsel"] == "assets/img/g03.jpg"
 
 
@@ -616,3 +616,49 @@ def test_kesit_sayisi_uzun_videoyla_ayni_bicimde():
     assert bicim("1.25", "$", "M") == ("2", "true")
     assert bicim(1930) == ("0", "false")
     assert bicim(179) == ("0", "true")
+
+
+def test_kisi_adi_tam_sozcukle_eslesir():
+    # 12-05 Dune: "Denis" (Villeneuve) "Denise" (Huxtable) içinde bulunuyordu
+    assert not senaryo._kisi_uygun("Denis Villeneuve", "People loved Denise, and by 1986", "Jason Momoa")
+    assert senaryo._kisi_uygun("Jason Momoa", "Momoa's son made his debut", "")
+    assert senaryo._kisi_uygun("RZA", "RZA took the producer's chair.", "")
+    ikili = "Timothee Chalamet and Saoirse Ronan"  # bağlaç ad değil
+    assert not senaryo._kisi_uygun(ikili, "She filmed a scene with him and the press seized on it.", "")
+    assert senaryo._kisi_uygun(ikili, "Chalamet gave Momoa a superkick.", "")
+
+
+def test_alinti_kartinda_yalniz_konusanin_fotografi():
+    # 12-05 Dune: Lisa Bonet'nin sözü Jason Momoa'nın (videonun konusu) fotoğrafıyla imzalandı
+    sh = {"tur": "alinti", "kim": "Lisa Bonet, actress", "metin": "The whole scandal is ridiculous.",
+          "anlatim": "Her take on Momoa's world was blunt."}  # fmt: skip
+    assert senaryo.kisi_baglami(sh, "Jason Momoa") == ("Lisa Bonet, actress", "")
+    sen = {"gorsel_kisiler": {"G1": "Jason Momoa", "G2": "Denis Villeneuve"}}
+    plan = {"sahneler": [{"id": "s01", "gorsel": "assets/img/g01.jpg", **sh}]}
+    havuz = [{"dosya": f"File:x{i}.jpg", "hazir": str(i), "kredi_satiri": "k"} for i in range(3)]
+    y = uretim.gorsel_onar(plan, [{"tur": "anlamsiz_gorsel", "siddet": "P0", "sahne": "s01"}], havuz, {},
+                           lambda s: uretim.onar_izni(sen, s, 3))  # fmt: skip
+    assert y and plan["sahneler"][0]["gorsel"] == "assets/img/g03.jpg"  # kişisiz; Momoa da Villeneuve de değil
+    foto = {"tur": "foto", "anlatim": "She grew up in Reseda."}
+    assert 0 in uretim.kisi_izni(
+        sen, *senaryo.kisi_baglami(foto, "Jason Momoa"), 3
+    )  # boş sahne dolgusunda konu serbest
+
+
+def test_reddedilen_gorselin_yerine_konu_kisisi_gelmez():
+    # 12-05 Dune: Bonet'nin "explicit scene with him" (Mickey Rourke) satırına Momoa'nın fotoğrafı geldi
+    sen = {"gorsel_kisiler": {"G1": "Jason Momoa"}}
+    assert uretim.onar_izni(sen, {"tur": "foto", "anlatim": "She'd filmed an explicit scene with him at 18."}, 2) == {1}
+    assert 0 in uretim.onar_izni(sen, {"tur": "foto", "anlatim": "Momoa directed Road to Paloma."}, 2)
+
+
+def test_anlatici_kaynaklardan_soz_etmez():
+    def bul(cumle):
+        s = {"tez": "t", "sahneler": [{"tur": "foto", "anlatim": cumle}]}
+        return [h for h in senaryo.yapi_kapisi(s, 10) if "kaynaklardan söz ediyor" in h]
+
+    assert bul("One agency called that advice unexpected, though the headlines we’re working from don't spell "
+               "out the words, and I'm not going to invent them for you.")  # fmt: skip
+    assert bul("Our sources stop there.")
+    assert not bul("You can't make up a story like this, and the reports came fast.")
+    assert not bul("The headlines that week were all about the divorce.")

@@ -328,6 +328,16 @@ def kisi_izni(sen: dict, metin: str, konu: str, n: int) -> set[int]:
     return {k for k in range(n) if senaryo_m._kisi_uygun(kisiler.get(f"G{k + 1}"), metin, konu)}
 
 
+def onar_izni(sen: dict, sh: dict, n: int) -> set[int]:
+    """Eleştirmenin reddettiği görselin yerine geçebilecekler: kişisiz ya da kişisi sahnenin kendi metninde adıyla
+    geçen.
+    Videonun konusu olan kişi burada serbest değil: 12-05 Dune'da Bonet'nin "explicit scene with him" (Mickey Rourke)
+    satırına Jason Momoa'nın fotoğrafı geldi. İlgisiz bir manzara yanlış kişiden iyidir."""
+    from otomat.trend import senaryo as senaryo_m
+
+    return kisi_izni(sen, senaryo_m.kisi_baglami(sh, "")[0], "", n)
+
+
 _AD_DISI = frozenset({"file", "the", "and", "new", "with", "from", "for", "jpg", "png", "jpeg", "copie", "dsc"})
 ILGILI_EN_COK = 3  # ad eşleşmesiyle seçilen yedek fotoğraf en çok bu kadar sahnede
 
@@ -448,9 +458,10 @@ def gorsel_onar(plan: dict, bulgular: list[dict], gorsel: list[dict], varlik: di
             if (k := _plan_gorsel_no(p)) >= 0:
                 kullanim[k] = kullanim.get(k, 0) + 1
         yasak = {_plan_gorsel_no(s[j]) for j in (i - 1, i, i + 1) if 0 <= j < len(s)}
-        gi = ilgili_gorsel(sh.get("anlatim", ""), gorsel, kullanim, yasak)
+        ad_metni = sh["kim"] if sh.get("tur") == "alinti" and sh.get("kim") else sh.get("anlatim", "")
+        gi = ilgili_gorsel(ad_metni, gorsel, kullanim, yasak)
         if gi < 0 and izin_bul is not None:  # ad eşleşmesi yoksa: kişisi uygun, en az kullanılan fotoğraf
-            izin = [k for k in izin_bul(sh.get("anlatim", "")) if k not in yasak]
+            izin = [k for k in izin_bul(sh) if k not in yasak]
             gi = min(izin, key=lambda k: (kullanim.get(k, 0), k)) if izin else -1
         if gi < 0:
             continue
@@ -524,12 +535,14 @@ def plan_kur(sen: dict, kay: dict, z: dict, secim: dict, kategori: str) -> tuple
             yasak = {_plan_gorsel_no(sahneler[-1])} if sahneler else set()
             if (g := str((sen["sahneler"][i + 1 :] or [{}])[0].get("gorsel") or ""))[1:].isdigit():
                 yasak.add(int(g[1:]) - 1)
-            metin = " ".join(str(sh.get(k) or "") for k in ("anlatim", "baslik", "metin", "etiket", "kim"))
+            from otomat.trend import senaryo as senaryo_m
+
+            konu = str(secim["secim"].get("wiki_baslik") or "").replace("_", " ")
+            metin, k_konu = senaryo_m.kisi_baglami(sh, konu)  # alıntıda yalnız konuşan
             gi = ilgili_gorsel(metin, gorsel, kullanim, yasak)  # önce anlatımda adı geçeni gösteren fotoğraf
             ilgili = gi >= 0
             if not ilgili:
-                konu = str(secim["secim"].get("wiki_baslik") or "").replace("_", " ")
-                izin = kisi_izni(sen, metin, konu, len(gorsel))
+                izin = kisi_izni(sen, metin, k_konu, len(gorsel))
                 gi = _en_az_gorsel(sahneler, sen["sahneler"][i + 1 :], len(gorsel), izin)
             if gi >= 0:
                 varlik[f"assets/img/g{gi + 1:02d}.jpg"] = Path(gorsel[gi]["hazir"])
@@ -714,10 +727,9 @@ def calistir(konu: str | None = None, is_id: str | None = None, render_yap: bool
             if a.get("wiki") and a["wiki"].replace("_", " ") == secim["secim"]["wiki_baslik"]:
                 kategori = (a.get("ts") or {}).get("kategori", "other")
     plan, varlik = plan_kur(sen, kay, z, secim, kategori)
-    konu_adi = str(secim["secim"].get("wiki_baslik") or "").replace("_", " ")
 
-    def izin_bul(metin: str) -> set[int]:
-        return kisi_izni(sen, metin, konu_adi, len(kay["gorseller"]))
+    def izin_bul(sh: dict) -> set[int]:
+        return onar_izni(sen, sh, len(kay["gorseller"]))
 
     varlik["assets/ses/anlatim.wav"] = asama_muzik(d, sen, plan, z)
     if (d / "elestiri.json").exists():  # önceki eleştirinin düzeltmeleri her koşuda yeniden uygulanır
