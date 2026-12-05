@@ -131,6 +131,19 @@ videosunu uçtan uca üretti) · Ön yüz ⚪ (arayüz yok; `site/` yalnız gizl
 - Short'tan uzun videoya geçiş yok denecek kadar az. "İlgili video" bağlantısı (Studio, elle) bu köprünün tek aracı;
   etkisi Archaic ve John Wayne'de ölçülecek. Format kararı ~10 video ya da 2027-01-23.
 
+### 12-05
+
+- 09:00 koşusu (Dune: Part Three galası, Momoa-Bonet ailesi) düşmeden üretti ve yükledi. Elle kontrolde: Lisa Bonet
+  bölümünde Villeneuve'ün fotoğrafı ("Denis" "Denise" içinde eşleşti), Bonet'nin sözü Momoa fotoğrafıyla imzalı,
+  anlatıcı "the headlines we're working from don't spell out the words" diyor ve tavsiyeyi anlatma sözü tutulmuyordu.
+  Düzeltilirken iki hata daha çıktı (reddedilen görselin yerine konu kişisi; "Chalamet and Ronan"ın "and"i). Beşi de
+  hatta düzeldi (`d00892c`), iki cümle yeniden yazıldı, video yeniden render edildi.
+- Eski `ZeC-m_j_Tt4` ve Short `6KDdKv2jazE` silindi (private, 0 izlenme). Yeni: `5jh0-v4A-bw` 12-07 21:50 UTC;
+  Short'lar `bc1I8P6KzGM` 12-08 00:50, `IaP3A3itbKM` 12-09 21:50 (açıklama linkleri yeni videoda). Bonet Short'u
+  yüklenmedi: Bonet'nin ücretsiz fotoğrafı yok, Short baştan sona çöl manzarasıydı.
+- Ders: konunun ikinci kişisinin fotoğrafı yoksa o bölüm ~100 sn manzara kalıyor. Konu seçicide "ilgili kişinin
+  görseli var mı" ölçütü düşünülecek (bir örnek; tekrar ederse).
+
 ### Scryne'da
 
 1. ~~ElevenLabs~~ (11-30 öğleden sonra: ödeme yok, kapandı): video başına ~7.000 karakter (Márquez 1.163 kelime); karakter başına 1 kredi varsayımıyla Creator ($22/ay,
