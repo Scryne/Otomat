@@ -17,11 +17,14 @@ import os
 import sys
 from pathlib import Path
 
+from otomat.trend import profil
 from otomat.yayin import youtube
 
-KANAL_AD = "Why It's Everywhere"
-TOKEN = youtube.SIRLAR / "token_trend.json"
-TOKEN_DEGISKENI = "YT_TOKEN_JSON_TREND"
+PROFIL = profil.aktif()  # trend ya da tarih kanalı (OTOMAT_TREND_KANAL)
+KANAL_AD = PROFIL.ad
+TOKEN = PROFIL.token
+TOKEN_DEGISKENI = PROFIL.token_degiskeni
+CALISMA = PROFIL.calisma
 KATEGORI = "27"  # Education
 ISLENME_PAYI = dt.timedelta(minutes=45)
 KESIT_GECIKME = (dt.timedelta(hours=3), dt.timedelta(days=1), dt.timedelta(days=2))
@@ -126,7 +129,7 @@ def siradaki_slot(simdi: dt.datetime, dolu: set[str]) -> dt.datetime:
 
 def dolu_gunler(haric: Path | None = None) -> set[str]:
     """Zamanlanmış ya da yayınlanmış uzun videoların günleri (her iş klasörünün yukleme.json'undan)."""
-    kok = Path(__file__).resolve().parents[2] / "calisma" / "trend"
+    kok = CALISMA
     gunler = set()
     for y in kok.glob("*/yukleme.json"):
         if haric is not None and y.parent.resolve() == haric.resolve():
@@ -286,7 +289,7 @@ def temizle_hepsi(kok: Path, yt=None) -> dict[str, int]:
     return out
 
 
-TAZE = dt.timedelta(hours=48)  # trend videosu bundan eskiyse günlük koşu onu yüklemez
+TAZE = dt.timedelta(hours=PROFIL.taze_saat) if PROFIL.taze_saat else None  # bundan eski video yüklenmez; tarih eskimez
 
 
 def yuklenebilir(kok: Path, simdi: dt.datetime | None = None) -> list[Path]:
@@ -300,7 +303,7 @@ def yuklenebilir(kok: Path, simdi: dt.datetime | None = None) -> list[Path]:
         if not v.exists() or (d / "yuklenmez").exists():
             continue
         yuklu = (d / "yukleme.json").exists()
-        if yuklu or simdi - dt.datetime.fromtimestamp(v.stat().st_mtime, dt.UTC) <= TAZE:
+        if yuklu or TAZE is None or simdi - dt.datetime.fromtimestamp(v.stat().st_mtime, dt.UTC) <= TAZE:
             out.append(d)
     # 11-30: ada göre sıra elle açılan işi ("…-ab-claude") günlük koşunun "…-0900-…" işinden sonraya koyuyordu; en yeni
     # üretilen video sonda olsun
@@ -309,9 +312,8 @@ def yuklenebilir(kok: Path, simdi: dt.datetime | None = None) -> list[Path]:
 
 def bekleyenler() -> list[Path]:
     """Yüklenmiş ama zamanlanmamış (kapak bekleyen) işler, eskiden yeniye."""
-    kok = Path(__file__).resolve().parents[2] / "calisma" / "trend"
     out = []
-    for y in sorted(kok.glob("*/yukleme.json")):
+    for y in sorted(CALISMA.glob("*/yukleme.json")):
         k = json.loads(y.read_text(encoding="utf-8"))
         if k.get("video_id") and not k.get("yayin"):
             out.append(y.parent)
@@ -327,7 +329,7 @@ def kimlik_uygula(yt=None) -> dict:
 
     from otomat.ayarlar import KOK
 
-    with open(KOK / "kanallar" / "trend" / "marka.toml", "rb") as f:
+    with open(PROFIL.marka, "rb") as f:
         m = tomllib.load(f)
     yt = yt or servis()
     oge = yt.channels().list(part="id,brandingSettings", mine=True).execute()["items"][0]
@@ -347,14 +349,18 @@ def main() -> None:
     elif a == ["kimlik"]:
         print(kimlik_uygula())
     elif a == ["son"]:  # günlük koşu: video.mp4'ü olan en yeni iş (kesitleri eksikse onları tamamlar)
-        kok = Path(__file__).resolve().parents[2] / "calisma" / "trend"
+        kok = CALISMA
         isler = yuklenebilir(kok)
         if not isler:
             print("yüklenecek video yok")
             return
         if not TOKEN.exists() and not os.environ.get(TOKEN_DEGISKENI):
-            print("trend kanalının token'ı yok: yükleme atlandı (kanal açılınca `yukle yetki`)")
+            print(f"{PROFIL.id} kanalının token'ı yok: yükleme atlandı (kanal açılınca `yukle yetki`)")
             return
+        if TAZE is None:  # eskimeyen kanal: birikmiş her iş sırayla sonraki boş günlere
+            for d in isler:
+                if not (d / "yukleme.json").exists():
+                    print(json.dumps({"is": d.name, **yukle(d)}, indent=1, ensure_ascii=False))
         # trend tazelik ister: en yeni iş ilk boş yayın gününü alır, kapak bekleyen eskiler sonrakileri
         print(json.dumps({"is": isler[-1].name, **yukle(isler[-1])}, indent=1, ensure_ascii=False))
         for b in reversed(bekleyenler()):
@@ -362,7 +368,7 @@ def main() -> None:
                 print(json.dumps({"is": b.name, **yukle(b)}, indent=1, ensure_ascii=False))
         print("temizlik (MB):", temizle_hepsi(kok))
     elif a == ["temizle"]:
-        print("temizlik (MB):", temizle_hepsi(Path(__file__).resolve().parents[2] / "calisma" / "trend"))
+        print("temizlik (MB):", temizle_hepsi(CALISMA))
     elif a:
         print(json.dumps(yukle(Path(a[0])), indent=1, ensure_ascii=False))
     else:

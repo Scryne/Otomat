@@ -20,12 +20,13 @@ import sys
 from pathlib import Path
 
 from otomat.ayarlar import KOK
-from otomat.trend import kurgu, medya
+from otomat.trend import kurgu, medya, profil
 from otomat.trend.llm import Oturum
 
-CALISMA = KOK / "calisma" / "trend"
-GECMIS = KOK / "durum" / "trend_gecmis.json"
-KANAL_ADI = "Why It's Everywhere"  # çalışma adı (K-38); kanal açılınca kanallar/trend/kanal.toml
+PROFIL = profil.aktif()  # trend ya da tarih kanalı (OTOMAT_TREND_KANAL)
+CALISMA = PROFIL.calisma
+GECMIS = PROFIL.gecmis
+KANAL_ADI = PROFIL.ad
 
 
 def _slug(s: str) -> str:
@@ -55,6 +56,12 @@ def asama_secim(d: Path, oturum: Oturum, konu: str | None) -> dict:
                            "gorsel_aramalari": [konu]}}  # fmt: skip
         _yaz(yol, secim)
         return secim
+    if PROFIL.konu == "havuz":  # tarih kanalı: sabit havuz + editör (tarih.py)
+        from otomat.trend import tarih
+
+        secim = tarih.sec(oturum, gecmis())
+        _yaz(yol, secim)
+        return secim
     from otomat.trend import secici
 
     zengin = secici.adaylar()
@@ -78,8 +85,8 @@ def asama_kaynak(d: Path, secim: dict) -> dict:
             ilgili.append(kaynak.wiki_metin(b))
         except Exception:  # noqa: BLE001
             pass
-    haber = kaynak.haberler(s.get("hikaye") or wiki.baslik, gun=4, en_cok=20)
-    if len(haber) < 5:
+    haber = kaynak.haberler(s.get("hikaye") or wiki.baslik, gun=4, en_cok=20) if PROFIL.haber else []
+    if PROFIL.haber and len(haber) < 5:
         haber += [h for h in kaynak.haberler(wiki.baslik, gun=4, en_cok=20) if h.url not in {x.url for x in haber}]
     # görseller: makalelerdeki serbest dosyalar + editörün aramaları
     dosyalar = list(dict.fromkeys(wiki.dosyalar + [f for w in ilgili for f in w.dosyalar]))

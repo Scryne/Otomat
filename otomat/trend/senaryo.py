@@ -20,6 +20,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
+from otomat.trend import profil
 from otomat.trend.llm import Oturum
 
 TURLER = ("foto", "manset", "sayi", "alinti", "zaman", "bolum", "ikili", "ifade", "kapanis", "harita")
@@ -202,6 +203,13 @@ HARD RULES
 11. Numbers in narration: write them as digits ("750,000", "2013", "$265 million") — the voice engine reads digits.
 
 """
+
+
+def kanala(sistem: str) -> str:
+    """İstemi etkin kanala uyarlar (profil.py): yazarın kanal tanımı ve konunun adı. Trend'de değişiklik yok."""
+    p = profil.aktif()
+    return sistem.replace(profil.TREND_GIRIS, p.yazar_giris).replace("the trending thing", p.konu_adi)
+
 
 SISTEM_ISKELET = (
     SISTEM_YAZAR
@@ -650,7 +658,7 @@ KANCA_KAPANIS = 170  # kanca ~110 + kapanış ~60 kelime
 def iskelet_sistemi(ust: int = KELIME_HEDEF[1]) -> str:
     """Bölümlerin toplam kelimesi süre bütçesinden (`kelime_hedefi`); kısa videoda 3-4 bölüm."""
     b = ust - KANCA_KAPANIS - 30
-    s = SISTEM_ISKELET.replace("chapters together ~950-1150 words", f"chapters together ~{b - 200}-{b} words")
+    s = kanala(SISTEM_ISKELET).replace("chapters together ~950-1150 words", f"chapters together ~{b - 200}-{b} words")
     return s.replace("(3-5 chapters;", "(3-4 chapters;") if ust < 1000 else s
 
 
@@ -703,7 +711,7 @@ def yaz(oturum: Oturum, konu: dict, kaynak_metni: str, gorsel_metni: str, model:
     for ad, hedef, amac in parcalar:
         mesaj = (kaynak + f"=== PLAN ===\n{plan_metni}\n\n=== SCENES SO FAR ===\n{_ozet(sahneler) or '(none)'}\n\n"
                  f"=== WRITE NOW ===\n{ad}. Target: {hedef}. Goal: {amac}")  # fmt: skip
-        y = oturum.json_sor(SISTEM_BOLUM, mesaj, model=bolum_model, en_cok=9000, sicaklik=0.75, dusun=False)
+        y = oturum.json_sor(kanala(SISTEM_BOLUM), mesaj, model=bolum_model, en_cok=9000, sicaklik=0.75, dusun=False)
         yeni = y.get("sahneler") if isinstance(y, dict) else y
         sahneler += [sh for sh in (yeni or []) if isinstance(sh, dict)]
         print(f"senaryo: {ad.split(':')[0].split('(')[0].strip()} -> toplam {len(sahneler)} sahne", flush=True)
@@ -804,7 +812,7 @@ def onar(oturum: Oturum, senaryo: dict, sorunlar: list, kaynak_metni: str, gorse
              + _ozet(sahneler) + "\n\n=== SCENES IN CONTEXT (full objects) ===\n"
              + json.dumps({i: sahneler[i] for i in baglam}, ensure_ascii=False)
              + f"\n\n=== PROBLEMS ===\n{json.dumps(sorunlar, ensure_ascii=False, indent=1)}")  # fmt: skip
-    y = oturum.json_sor(SISTEM_ONARIM, mesaj, model=model, en_cok=9000, sicaklik=0.3, dusun=False)
+    y = oturum.json_sor(kanala(SISTEM_ONARIM), mesaj, model=model, en_cok=9000, sicaklik=0.3, dusun=False)
     duz = (y.get("duzeltmeler") or []) if isinstance(y, dict) else []
     yeni = list(sahneler)
     silinen = set()
@@ -857,7 +865,7 @@ def kanca_sec(oturum: Oturum, senaryo: dict, kaynak_metni: str, model: str = "ki
     mesaj = (f"=== SOURCE PACK ===\n{kaynak_metni}\n\n=== THESIS ===\n{senaryo.get('tez', '')}\n\n"
              f"=== CURRENT FIRST LINE ===\n{ilk.get('anlatim', '')}\n\n=== NEXT LINES ===\n{sonraki}")  # fmt: skip
     try:
-        y = oturum.json_sor(SISTEM_KANCA, mesaj, model=model, en_cok=3000, sicaklik=0.9, dusun=False)
+        y = oturum.json_sor(kanala(SISTEM_KANCA), mesaj, model=model, en_cok=3000, sicaklik=0.9, dusun=False)
     except Exception as e:  # noqa: BLE001 — kanca seçimi düşerse yazarın kancası kalır
         print(f"kanca adayları düştü: {str(e)[:120]}", flush=True)
         return None
