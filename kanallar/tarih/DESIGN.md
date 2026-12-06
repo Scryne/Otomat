@@ -34,8 +34,9 @@ hikâyelerindeki tek tuhaf ayrıntı gibi. Banner'da aynı kırmızı nokta böl
 üstünde `archive-red-screen` #E5533D: markadaki ton koyu zeminde 2,9:1 kalıyor, ekran tonu hem yazı olarak (5,1:1) hem
 #111 yazılı blok olarak (5,1:1) okunuyor (`otomat/trend/profil.py` `vurgu`).
 
-**Video:** trend motorunun grafik dili (League Gothic başlık, Roboto gövde, kelime kelime altyazı) aynen; yalnız vurgu
-rengi kanala göre. Kanal kimliği videoda vurgu rengi, kapanış kartındaki ad ve konu seçimiyle ayrışır.
+**Video:** trend motorunun grafik dili (League Gothic başlık, Roboto gövde, kelime kelime altyazı) aynen; vurgu rengi
+ve bölüm kartı bandı kanala göre: bant sırayla arşiv kırmızısı ve kâğıt, yazı ikisinde de mürekkep (trend'in mavi bandı
+burada yok; ilk videoda kimlik dışı kaldı, 12-06). Stok ve görsel seçiminde dönem kuralı (`profil.TARIH_DONEM`). Kanal kimliği videoda vurgu rengi, kapanış kartındaki ad ve konu seçimiyle ayrışır.
 
 **Dosyalar:** `docs/marka/tarih/uret.py` → `profil-800.png` (Studio'dan yüklenir), `banner-2560x1440.png` (API),
 `filigran-150.png`, `profil-onizleme.png` (88/48/24 px daire testi: 24 px'de "Ch" okunuyor, nokta 48 px'den itibaren).

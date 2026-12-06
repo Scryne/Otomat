@@ -187,6 +187,17 @@ def test_bolum_karti_kesitli_derinlik():
     assert 'class="dev gb"' not in duz
 
 
+def test_bolum_bandi_kanal_renginde(monkeypatch):
+    """12-06 Norton: tarih kanalında mavi bant çıktı (kimlikte yok); orada yalnız vurgu ve kâğıt, yazı mürekkep."""
+    sh = {"id": "s05", "sure": 3.0, "tur": "bolum", "no": "03", "baslik": "A city", "anlatim": "x", "kelimeler": []}
+    monkeypatch.setenv("OTOMAT_TREND_KANAL", "trend")
+    assert kurgu.RENK["mavi"] in "".join(kurgu.sahne_bolum(sh, "kesme", t) for t in range(3))
+    monkeypatch.setenv("OTOMAT_TREND_KANAL", "tarih")
+    tarih = [kurgu.sahne_bolum(sh, "kesme", t) for t in range(4)]
+    assert not any(kurgu.RENK["mavi"] in h or kurgu.RENK["kirmizi"] in h for h in tarih)
+    assert all("color:#111" in h for h in tarih)
+
+
 def test_uzun_sahnede_yakin_plan_kesmesi_kelime_basinda():
     kel = [{"w": "a", "s": 1.0, "e": 1.2}, {"w": "b", "s": 3.4, "e": 3.7}, {"w": "c", "s": 4.5, "e": 4.8}]
     sh = {"id": "s09", "sure": 8.0, "gorsel": "assets/img/g01.jpg", "kelimeler": kel}

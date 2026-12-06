@@ -29,6 +29,7 @@ class Profil:
     vurgu: str  # video, Short ve kapakta vurgu rengi: hem koyu zeminde yazı hem #111 yazılı blok (iki rolde ≥ 4,5:1)
     donem: str = ""  # stok video seçim istemlerine eklenen dönem kuralı (boş: yok)
     donem_gorsel: str = ""  # Commons görsel seçicisine eklenen dar dönem kuralı
+    bolum_renkleri: tuple[str, ...] = ("vurgu", "kirmizi", "mavi")  # bölüm kartı bandı, sırayla (kurgu.RENK adları)
 
     @property
     def calisma(self) -> Path:
@@ -93,6 +94,8 @@ PROFILLER = {
         "#E5533D",
         TARIH_DONEM,
         TARIH_DONEM_GORSEL,
+        # 12-06 Norton: dönüşümlü mavi bölüm kartı kimlikte yoktu; kırmızı ve kâğıt bandı, ikisinde mürekkep yazı
+        bolum_renkleri=("vurgu", "kagit"),
     ),  # arşiv kırmızısının ekran tonu (markadaki #B3261E koyu zeminde 2,9:1 kalıyor)
 }
 
