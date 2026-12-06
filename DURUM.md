@@ -144,6 +144,17 @@ videosunu uçtan uca üretti) · Ön yüz ⚪ (arayüz yok; `site/` yalnız gizl
 - Ders: konunun ikinci kişisinin fotoğrafı yoksa o bölüm ~100 sn manzara kalıyor. Konu seçicide "ilgili kişinin
   görseli var mı" ölçütü düşünülecek (bir örnek; tekrar ederse).
 
+### 12-06: gelir yolu (araştırma 17, K-50)
+
+- Scryne: "herşeyi sana bırakıyorum, hedefimiz para kazanmak." Ölçüm: 3.884 izlenme, 1 abone, trafiğin %93'ü Shorts;
+  Short görüntülemesi izlenme oranıyla gidiyor (%115 → 1.257, %52 → 400-1.000, %39-47 → 130-170); uzun videolar
+  %3-12 izleniyor.
+- Tarih/UFO nişine geçilmedi: Inkwell (tuhaf tarih, Ekim) Short başına ~100, trend ~500.
+- `yukle.siradaki_slot` artık haftanın gününe bakmıyor: video üretildiği gün 21:50 UTC'de (dolu ise ertesi gün).
+  Dune bu kurala göre 12-06 21:50'ye çekildi (Short'lar 12-07 00:50, 12-08 21:50; API'de doğrulandı).
+- Kesit seçicisi: ilk sahne adı geçen kişiye dair somut şaşırtıcı olgu, son sahne onun sonucu. pytest 540.
+- Ölçüt: ~10 videoda (≈12-30) Short medyanı ≥ 1.000 ve izlenme oranı ≥ %60 → günlük koşu; değilse görsel format işi.
+
 ### Scryne'da
 
 1. ~~ElevenLabs~~ (11-30 öğleden sonra: ödeme yok, kapandı): video başına ~7.000 karakter (Márquez 1.163 kelime); karakter başına 1 kredi varsayımıyla Creator ($22/ay,

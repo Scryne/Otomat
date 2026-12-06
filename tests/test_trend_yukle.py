@@ -1,4 +1,4 @@
-"""Trend yükleme: K-49 yayın günleri (Pzt/Çar/Cmt 21:50 UTC, günde bir) ve kapak yüklenmeden zamanlama yok."""
+"""Trend yükleme: K-50 yayın anı (üretildiği günün 21:50 UTC'si, günde bir) ve kapak yüklenmeden zamanlama yok."""
 
 import datetime as dt
 import json
@@ -8,12 +8,19 @@ import pytest
 from otomat.trend import yukle
 
 
-def test_siradaki_slot_pzt_car_cmt_ve_dolu_gun_atlanir():
-    cuma = dt.datetime(2026, 11, 27, 10, 0, tzinfo=dt.UTC)  # Cuma
-    assert yukle.siradaki_slot(cuma, set()) == dt.datetime(2026, 11, 28, 21, 50, tzinfo=dt.UTC)  # Cumartesi
-    assert yukle.siradaki_slot(cuma, {"2026-11-28"}) == dt.datetime(2026, 11, 30, 21, 50, tzinfo=dt.UTC)  # Pazartesi
+def test_siradaki_slot_ayni_gun_ve_dolu_gun_atlanir():
+    cuma = dt.datetime(2026, 11, 27, 10, 0, tzinfo=dt.UTC)  # Cuma: haftanın günü artık önemsiz (K-50, tazelik)
+    assert yukle.siradaki_slot(cuma, set()) == dt.datetime(2026, 11, 27, 21, 50, tzinfo=dt.UTC)
+    assert yukle.siradaki_slot(cuma, {"2026-11-27"}) == dt.datetime(2026, 11, 28, 21, 50, tzinfo=dt.UTC)
     pzt_gec = dt.datetime(2026, 11, 30, 21, 30, tzinfo=dt.UTC)  # işlenme payı (45 dk) sığmaz
-    assert yukle.siradaki_slot(pzt_gec, set()).date() == dt.date(2026, 12, 2)  # Çarşamba
+    assert yukle.siradaki_slot(pzt_gec, set()).date() == dt.date(2026, 12, 1)
+
+
+def test_siradaki_slot_kayma_zinciri_yok():
+    """12-05: Cumartesi koşusunun Dune videosu, Cumartesi'yi tutan John Wayne yüzünden Pazartesi'ye (2 gün) kaydı;
+    John Wayne de Çarşamba koşusuydu ama Cumartesi'ye kaymıştı. Artık her video en geç ertesi gün çıkar."""
+    cmt = dt.datetime(2026, 12, 5, 8, 35, tzinfo=dt.UTC)
+    assert yukle.siradaki_slot(cmt, {"2026-12-05"}).date() == dt.date(2026, 12, 6)
 
 
 class _Istek:
@@ -69,8 +76,8 @@ def test_kapak_yoksa_zamanlanmaz_sonra_tamamlanir(is_klasoru):
     assert yt.guncellemeler == []  # publishAt yazılmadı: private bekler
     yt2 = _SahteYT(kapak_izni=True)
     k2 = yukle.yukle(is_klasoru, simdi, yt2)
-    assert k2["kapak"] == "tamam" and k2["yayin"] == "2026-11-28T21:50:00.000Z" and "durum" not in k2
-    assert yt2.guncellemeler[0]["status"]["publishAt"] == "2026-11-28T21:50:00.000Z"
+    assert k2["kapak"] == "tamam" and k2["yayin"] == "2026-11-27T21:50:00.000Z" and "durum" not in k2
+    assert yt2.guncellemeler[0]["status"]["publishAt"] == "2026-11-27T21:50:00.000Z"
     # status update'i verilmeyen alanı varsayılana çeker: zamanlama gömülebilirliği kapatmamalı
     assert yt2.guncellemeler[0]["status"]["embeddable"] is True
     assert yt2.guncellemeler[0]["status"]["publicStatsViewable"] is True

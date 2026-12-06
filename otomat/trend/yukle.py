@@ -1,8 +1,8 @@
 """Trend videosunu ve kesitlerini kendi kanalına yükler: videos.insert (private + publishAt) + thumbnails.set.
 
 Kanal ayrı Google hesabında (K-38); token `sirlar/token_trend.json` (Actions'ta `YT_TOKEN_JSON_TREND`). Token başka
-kanala aitse hiçbir şey yüklenmez (`kanal_dogrula`). Trend tazelik ister: uzun video işlenme payı kadar sonra
-(varsayılan 45 dk) public olur; kesitler +3 sa, +1 gün, +2 gün. Shorts'tan uzun videoya bağlantı API'de yok
+kanala aitse hiçbir şey yüklenmez (`kanal_dogrula`). Trend tazelik ister: uzun video işlenme payından (45 dk) sonraki
+ilk boş 21:50 UTC'de public olur (K-50); kesitler +3 sa, +1 gün, +2 gün. Shorts'tan uzun videoya bağlantı API'de yok
 (support 14075157): açıklamaya "Full story" bağlantısı yazılır, Studio'daki "ilgili video" elle (haftalık dokunuş).
 
     uv run python -m otomat.trend.yukle yetki                 # bir kez: izin ekranında trend kanalı seçilir
@@ -25,7 +25,6 @@ TOKEN_DEGISKENI = "YT_TOKEN_JSON_TREND"
 KATEGORI = "27"  # Education
 ISLENME_PAYI = dt.timedelta(minutes=45)
 KESIT_GECIKME = (dt.timedelta(hours=3), dt.timedelta(days=1), dt.timedelta(days=2))
-SLOT_GUNLERI = (0, 2, 5)  # K-49 (araştırma 15): Pazartesi, Çarşamba, Cumartesi
 SLOT_SAAT = dt.time(21, 50)  # UTC; resmi kaynak saati önemsiz sayıyor, sabit olsun yeter
 
 
@@ -111,13 +110,16 @@ def etiketler(meta: dict, konu: str) -> list[str]:
 
 
 def siradaki_slot(simdi: dt.datetime, dolu: set[str]) -> dt.datetime:
-    """K-49: uzun video haftada 3 (Pzt/Çar/Cmt) 21:50 UTC, günde en çok bir. `simdi + ISLENME_PAYI`'ndan sonraki,
-    `dolu` (YYYY-MM-DD) olmayan ilk yayın günü."""
+    """21:50 UTC, günde en çok bir uzun video: `simdi + ISLENME_PAYI`'ndan sonraki, `dolu` (YYYY-MM-DD) olmayan ilk gün.
+    Haftada 3 video (K-49) koşu günleriyle sağlanır (Görev Zamanlayıcı Pzt/Çar/Cmt), yayın günüyle değil.
+    K-50 (2026-12-06): yayın günü Pzt/Çar/Cmt'ye bağlıyken bir yeniden yükleme bir slotu doldurunca sonraki her
+    video bir slot kaydı; John Wayne (12-02 koşusu) 12-05'te, Dune (12-05) 12-07'de çıktı. Gündem kanalında bu
+    tazeliği öldürüyordu."""
     gun = simdi.astimezone(dt.UTC).date()
     for i in range(0, 60):
         aday_gun = gun + dt.timedelta(days=i)
         aday = dt.datetime.combine(aday_gun, SLOT_SAAT, tzinfo=dt.UTC)
-        if aday_gun.weekday() in SLOT_GUNLERI and aday >= simdi + ISLENME_PAYI and aday_gun.isoformat() not in dolu:
+        if aday >= simdi + ISLENME_PAYI and aday_gun.isoformat() not in dolu:
             return aday
     raise YuklemeHatasi("60 gün içinde boş yayın günü yok")
 

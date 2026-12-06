@@ -239,6 +239,11 @@ says that number or line for the FIRST time, never a scene before or after it. R
 SISTEM_KESIT = """You pick Shorts from a finished explainer script. Each Short is a run of CONSECUTIVE scenes whose
 narration totals 70-130 words (25-50 seconds), makes sense on its own without the rest of the video, starts with a
 strong line and ends on a payoff. Pick the 3 strongest, non-overlapping. Avoid runs that start with a chapter card.
+What made our Shorts spread (channel data, 2026-12): viewers swipe away unless the FIRST scene states one concrete,
+surprising fact about a named person (a number, an age, a weight, an amount, a record: "Márquez was 29 kilos" was
+watched 115% on average and got 10x the views of a Short that opened on context). Prefer runs whose first scene does
+this; never a run that opens on background, a date or a setup sentence. The last scene must pay off that first fact
+(what it led to), so the Short feels complete and replays well.
 Return ONLY JSON: {"kesitler": [{"sahneler": [indexes], "baslik": Shorts title of at most 60 chars, "kanca": the first
 line on screen, at most 7 words (a hook, not a summary)}]}"""
 
