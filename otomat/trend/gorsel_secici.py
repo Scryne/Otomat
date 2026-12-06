@@ -15,6 +15,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
+from otomat.trend import profil
 from otomat.trend.llm import Oturum, json_cikar
 
 MODEL_GORUNTU = "gemini-4-argon"
@@ -122,14 +123,15 @@ def gruplari(y: object, tut: set[int], n: int) -> list[list[int]]:
 
 def goruntuyle_sec(oturum: Oturum, hikaye: str, liste: str, yollar: list[Path]) -> tuple[set[int], list[list[int]]]:
     """Görüntü modeline kontak sayfaları + başlık listesi. Dönüş: (tutulan sıra numaraları, benzer gruplar)."""
-    cevap = goruntu_sor(oturum, SISTEM, kontak_sayfalari(yollar),
+    cevap = goruntu_sor(oturum, profil.donemli(SISTEM, gorsel=True), kontak_sayfalari(yollar),
                         f"STORY: {hikaye}\n\nIMAGES (id: file title):\n{liste}")  # fmt: skip
     tut = gruplari_kirp(cevap, _kimlikler(cevap, len(yollar)), len(yollar))
     return tut, gruplari(cevap, tut, len(yollar))
 
 
 def basliktan_sec(oturum: Oturum, hikaye: str, liste: str, n: int) -> tuple[set[int], list[list[int]]]:
-    y = oturum.json_sor(SISTEM, f"STORY: {hikaye}\n\nIMAGES (id: file title; no contact sheets this time):\n{liste}",
+    y = oturum.json_sor(profil.donemli(SISTEM, gorsel=True),
+                        f"STORY: {hikaye}\n\nIMAGES (id: file title; no contact sheets this time):\n{liste}",
                         model=MODEL_METIN, en_cok=1500, sicaklik=0.0, dusun=False)  # fmt: skip
     tut = gruplari_kirp(y, _kimlikler(y, n), n)
     return tut, gruplari(y, tut, n)

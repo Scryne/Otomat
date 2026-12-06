@@ -31,6 +31,7 @@ import urllib.request
 from pathlib import Path
 
 from otomat.ayarlar import KOK
+from otomat.trend import profil
 from otomat.trend.llm import Oturum
 
 UC = "https://pixabay.com/api/videos/"
@@ -167,8 +168,8 @@ def broll_sec(oturum: Oturum, sahneler: list[dict]) -> list[dict]:
         satirlar.append(f"{i}. [{sh.get('tur')}]{kilit} {sh.get('anlatim', '')}")
     gorselsiz = sum(1 for sh in sahneler if sh.get("tur") == "foto" and not sh.get("gorsel"))
     n = max(3, int(len(sahneler) * ORAN), gorselsiz)
-    y = oturum.json_sor(SISTEM_SEC.format(n=n), "\n".join(satirlar), model=MODEL, en_cok=4000, sicaklik=0.3,
-                        dusun=False)  # fmt: skip
+    y = oturum.json_sor(profil.donemli(SISTEM_SEC.format(n=n)), "\n".join(satirlar), model=MODEL, en_cok=4000,
+                        sicaklik=0.3, dusun=False)  # fmt: skip
     out, alinan = [], set()
     for s in (y.get("secimler") or []) if isinstance(y, dict) else []:
         try:
@@ -289,7 +290,7 @@ def goruntuyle_sec(oturum: Oturum, sahneler: list[dict], adaylar: dict[int, list
             sahne_metni.append("\n".join(satir))
         metin = f"STORY: {hikaye[:400]}\n\n" + "\n\n".join(sahne_metni)
         try:
-            y = goruntu_sor(oturum, SISTEM_GORUNTU, [sayfa], metin, en_cok=800)
+            y = goruntu_sor(oturum, profil.donemli(SISTEM_GORUNTU), [sayfa], metin, en_cok=800)
         except Exception as e:  # noqa: BLE001
             print(f"stok görüntü seçimi düştü (sahne {grup}): {str(e)[:100]}", flush=True)
             continue
@@ -326,7 +327,7 @@ def aday_sec(oturum: Oturum, sahneler: list[dict], secimler: list[dict], sureler
     )  # fmt: skip
     if not mesaj:
         return {}
-    y = oturum.json_sor(SISTEM_ADAY, mesaj, model=MODEL, en_cok=3000, sicaklik=0.1, dusun=False)
+    y = oturum.json_sor(profil.donemli(SISTEM_ADAY), mesaj, model=MODEL, en_cok=3000, sicaklik=0.1, dusun=False)
     out: dict[int, dict] = {}
     kullanilan: set[int] = set()
     for s in (y.get("secim") or []) if isinstance(y, dict) else []:

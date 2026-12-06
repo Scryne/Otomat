@@ -27,6 +27,8 @@ class Profil:
     yazar_giris: str  # senaryo yazarı isteminin ilk paragrafı (kanalın ne olduğu)
     konu_adi: str  # istemlerde konunun adı ("the trending thing")
     vurgu: str  # video, Short ve kapakta vurgu rengi: hem koyu zeminde yazı hem #111 yazılı blok (iki rolde ≥ 4,5:1)
+    donem: str = ""  # stok video seçim istemlerine eklenen dönem kuralı (boş: yok)
+    donem_gorsel: str = ""  # Commons görsel seçicisine eklenen dar dönem kuralı
 
     @property
     def calisma(self) -> Path:
@@ -63,12 +65,43 @@ maps and documents. Viewers arrive because one odd detail made them think "wait,
 knowing the whole story, the people in it and why it turned out the way it did. Tell it like a story, in order, with
 the strange detail landing early; no history-lecture tone, no list of dates."""
 
+# 12-06 Emperor Norton: stok seçimi 1859 gazetesine modern yazıcı, 1860'ların San Francisco'suna Golden Gate (1937),
+# Commons seçimi 1820'lerin deniz yolculuğuna uçak penceresinden hava fotoğrafı koydu. Tarihte döneme aykırı kare
+# anlatının güvenilirliğini bozar.
+TARIH_DONEM = """PERIOD STORY: this story happens in the past. When a line is about that time, the picture must not show
+anything newer than it: no cars, aircraft or aircraft windows, modern buildings or bridges, electric signs, screens,
+plastic, modern machines or modern clothing. Period images (engravings, old photographs, documents, paintings, maps)
+come first. Stock footage only of timeless subjects that looked the same then: sea and waves, fog, rain on stone,
+fire, candlelight, clouds, forest, fields, horses, old paper, ink and quill, an old empty room. If nothing timeless fits
+a line, leave that scene out."""
+# Commons seçicisi sahne değil hikâye görür: bugünkü yer fotoğrafı (2023 sokak tabelası, mezar) gerekebilir, o yüzden
+# orada yalnız modern olanı açıkça kadrajda taşıyan fotoğraf düşer.
+TARIH_DONEM_GORSEL = """PERIOD STORY: the story happens in the past. Prefer period images (engravings, old photographs,
+documents, paintings, maps). A modern photo of a story place is kept only if the place itself fills the frame; drop
+any photo with aircraft parts, cars, modern signs, modern machines or modern-dressed people clearly in view."""
+
 PROFILLER = {
     "trend": Profil("trend", "Why It's Everywhere", "radar", True, 48, TREND_GIRIS, "the trending thing", "#FFD60A"),
     "tarih": Profil(
-        "tarih", "Odd Chapters", "havuz", False, None, TARIH_GIRIS, "the story's central person or event", "#E5533D"
+        "tarih",
+        "Odd Chapters",
+        "havuz",
+        False,
+        None,
+        TARIH_GIRIS,
+        "the story's central person or event",
+        "#E5533D",
+        TARIH_DONEM,
+        TARIH_DONEM_GORSEL,
     ),  # arşiv kırmızısının ekran tonu (markadaki #B3261E koyu zeminde 2,9:1 kalıyor)
 }
+
+
+def donemli(sistem: str, gorsel: bool = False) -> str:
+    """Seçim istemine etkin kanalın dönem kuralını ekler (trend'de değişmez); `gorsel`: Commons seçicisinin kuralı."""
+    p = aktif()
+    d = p.donem_gorsel if gorsel else p.donem
+    return f"{sistem}\n{d}" if d else sistem
 
 
 def aktif() -> Profil:

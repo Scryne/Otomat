@@ -38,6 +38,19 @@ def test_senaryo_istemi_kanala_uyar(monkeypatch):
     assert "trending thing" not in senaryo.kanala(senaryo.SISTEM_KANCA)
 
 
+def test_donem_kurali_yalniz_tarihte(monkeypatch):
+    """12-06 Norton: 1859 gazetesine modern yazıcı, 1860'lara Golden Gate seçildi; kural yalnız tarih kanalına girer."""
+    from otomat.trend import gorsel_secici, stok
+
+    monkeypatch.setenv("OTOMAT_TREND_KANAL", "trend")
+    assert profil.donemli(stok.SISTEM_GORUNTU) == stok.SISTEM_GORUNTU
+    assert profil.donemli(gorsel_secici.SISTEM, gorsel=True) == gorsel_secici.SISTEM
+    monkeypatch.setenv("OTOMAT_TREND_KANAL", "tarih")
+    assert "timeless" in profil.donemli(stok.SISTEM_SEC) and "aircraft" in profil.donemli(stok.SISTEM_ADAY)
+    g = profil.donemli(gorsel_secici.SISTEM, gorsel=True)
+    assert "aircraft parts" in g and "timeless" not in g
+
+
 def _h(baslik, bolum="History", hikaye=0.8, hassas=0.1, siyaset=0.1, bayt=30_000):
     return {"baslik": baslik, "bolum": bolum, "tanim": "t", "bayt": bayt,
             "ts": {"hikaye": hikaye, "hassas": hassas, "siyaset": siyaset}}  # fmt: skip
