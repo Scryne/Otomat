@@ -1,8 +1,9 @@
 """Görsel eleştirmen: render öncesi inceleme sayfalarını (HyperFrames `snapshot --review`) ayrı bir modele gösterir.
 
 Neden ayrı model: üretici kendi işini iyi görür (motion-video-kit "gauntlet", claude-motion-design: eleştirmen yalnız
-kareleri ve brifi görür). gemini-4-argon (OpenCode Go) görüntü okuyor; spike sayfasında benim gördüğüm kusurların
-aynısını buldu (2026-11-20). Bulgu türleri kapalı küme: kod bunlardan bazılarını kuralla düzeltir, kalanı rapora girer.
+kareleri ve brifi görür). Model görüntüyü okuyor (12-06'dan beri yalnız Claude, K-51); spike sayfasında benim gördüğüm
+kusurların aynısını buldu (2026-11-20). Bulgu türleri kapalı küme: kod bunlardan bazılarını kuralla düzeltir, kalanı
+rapora girer.
 """
 
 from __future__ import annotations

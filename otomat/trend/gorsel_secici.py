@@ -2,9 +2,9 @@
 
 Neden görüntüye bakılır: 11-26 Riemann havuzunda yalnız başlığa bakan süzgeç "University of Gottingen Library" dosyasını
 tuttu; fotoğraf İkinci Dünya Savaşı'nda yıkılmış kütüphanenin kalıntısıydı ve "Endorsed within a day" başlığının
-arkasında göründü. Başlık masum, içerik alakasız. Görsel eleştirmenin modeli (gemini-4-argon, OpenCode Go) görüntü
+arkasında göründü. Başlık masum, içerik alakasız. Görsel eleştirmenin modeli (12-06'dan beri Claude, K-51) görüntü
 okuyor: görseller numaralı kontak sayfalarına dizilir, model başlıkla birlikte görüntüyü de görüp karar verir. Model
-düşerse başlıkla süzme (glm-5.3) yedektir.
+düşerse başlıkla süzme (Sonnet) yedektir.
 """
 
 from __future__ import annotations
