@@ -24,6 +24,7 @@ Durum sütunu session-start hook'u tarafından otomatik okunur — format bozulm
 | 18 | Film ölçümü ve biçim kararı | ✅ Tamamlandı (11-25: ölçülemedi, gösterim yok; yeni film yok, karar Faz 8'de) | İlk üç filmin (Klondike, Violet Jessop, Lowell) yayın + 7 günlük sayıları haftalık film raporunda (görüntüleme, ortalama izlenme %, 30. sn'de kalan, abone, trafik kaynağı; gösterim ve tıklama oranı Studio'dan); biçimler (What if you / kişi) yan yana; Faz 18 detayındaki önceden yazılmış eşiklerle karar yazıldı (biçim, giriş, kapak/başlık, süre); kapak ya da başlık değişecekse planlı filmlere API ile uygulandı; üçüncü ayın dört konusu bu karara göre seçildi |
 | 19 | Spor Shorts kanalı (Arena Lore) | 🔄 Devam Ediyor | Üç seri (futbol, mma, boks) profili, TypeSafe ile süzülmüş havuzlar (seri başına ≥ 120 hikâye) ve `spor` senaryo türü main'de, test + CI yeşil; her seriden ≥ 1 uçtan uca video senaryo, kare (gerçek kişi benzeri, logo, yazı, kan yok) ve ses denetiminden geçti; Scryne kanalı açtı, Buffer'a bağladı ve yetki verdi (ayrı günler); üç seri matriste, ilk planlı videolar public (oturumsuz doğrulandı); 14 gün kesintisiz günde 3 video; Faz 19 detayındaki ölçüm ve devam kuralı yazıldı |
 | 20 | Küresel trend açıklayıcı kanalı (Why It's Everywhere) | 🔄 Devam Ediyor | `otomat/trend` main'de (radar, kaynak, TypeSafe eleme + LLM editör, senaryo + olgu denetimi, Qwen3-TTS anlatıcı + kelime zamanı, ACE-Step müzik, HyperFrames kurgu + 2.5D parallax, görsel eleştirmen, kapak, dikey kesitler), test + CI yeşil; en az iki gerçek trend konusunda uçtan uca video + 3 kesit kare, ses ve olgu denetiminden geçti; Scryne kanalı ayrı Google hesabında açtı ve yetki verdi (ayrı günler); ilk video public; günlük/iki günlük zamanlanmış koşu; Faz 20 detayındaki ölçüm ve devam kuralı yazıldı |
+| 21 | Tarih kanalı (Odd Chapters) | 🔄 Devam Ediyor | Trend motoru kanal profiliyle iki kanala açık (`otomat/trend/profil.py`), tarih havuzu (`kanallar/tarih/havuz.json`, ≥ 300 konu) ve editörü main'de, test + CI yeşil; ilk tarih videosu + 3 kesit kare, ses ve olgu denetiminden geçti; Scryne kanalı ayrı Google hesabında açtı, telefonla doğruladı ve yetki verdi (ayrı günler); kimlik (banner, açıklama, profil) uygulandı; `Otomat-Tarih-gunluk` Sal/Per/Paz 09:00 açık; ilk public videodan ~10 video sonra K-50 ölçütüyle (Short medyanı, izlenme oranı) karar yazıldı |
 | 7 | Gerçek kullanım | ⏳ Bekliyor | Final-Doküman'daki "bitti = kullanıldı" cümlesi film hattıyla gerçekleşti: bir ayın 4 filmi + 12 kesiti planlandığı saatte, kaçan ve çift olmadan yayına çıktı; haftalık film raporu 4 hafta üst üste kendiliğinden düştü; yayın ve rapor tarafında kod müdahalesi yok (sayaç Faz 18 kararından sonraki ilk planlı filmle başlar); Scryne'ın dokunuşu haftada ≤ 10 dk; bulgular roadmap'e işlendi |
 | 8 | Öldürme kriteri değerlendirmesi (tetiklemeli) | ⏳ Bekliyor | One Ticket Back, ilk public filmden (10-24) 8 hafta sonra (12-19): Faz 8 detayındaki eşik ölçüldü; karar (sürdür / biçim değiştir / kapat) yazıldı |
 | 9 | Kesitlerin çapraz yayını (koşullu) | ⏳ Bekliyor | Faz 8 "sürdür" derse: film kesitleri Facebook/Instagram Reels'e, filmin bağlantısıyla; ölçüm haftalık raporda |
@@ -816,6 +817,18 @@ bağlar. Aradaki fazlar projeye özeldir. Kararların gerekçesi `docs/Final-Dok
     futbol ertelenir (11-15'e kadar dolu), boks 11-14'ü üretir. 6.000 neuron'la: eski kuralda yalnız MMA, yeni kuralda
     yalnız boks (en erken boş slot). Ölçülecek: 11-15…11-21 haftasında üç serinin boş slotu (hedef 0).
 - **Bitti Kriteri:** tablodaki gibi.
+
+### Faz 21: Tarih kanalı (2026-12-06, K-51, K-52)
+- **Neden:** Scryne (12-06): "başka bir kanal açsam oraya tarih videoları… ben herşeyi sana bırakıyorum… hedefimiz para
+  kazanmak… OpenCode Go'yu kullanmayalım artık, direkt Claude'dan yap." Gerekçe ve sayılar: `docs/arastirma/17-gelir-yolu.md`.
+  Bu hatta işlenen tek tarih konusu (Archaic Smile) trend ortalaması kadar izlendi (Short 480/291/806); Inkwell'i (aynı
+  konu havuzu) biçim batırdı. Tarih eskimez (arama trafiği birikir) ve uzun videoda RPM'i yüksek nişlerden.
+- **Mimari:** ayrı kod yok; `OTOMAT_TREND_KANAL=tarih` ile trend motoru: konu `tarih.sec` (havuzdan 24 aday, Claude
+  editör: kanca detayı, hikâye, görsel, reklam uygunluğu), haber yok, yazar istemi kanala uyarlanır (`senaryo.kanala`),
+  vurgu rengi kırmızı (`kanallar/tarih/DESIGN.md`), video eskimez (birikmiş işler sırayla sonraki boş günlere).
+- **UFO kanalı açılmadı:** gerçek görsel yok, olgu kapısı iddia ağırlıklı anlatıyı geçirmez. Belgeli vakalar (Gary
+  McKinnon gibi) tarih havuzunda.
+- **Metin modeli (K-51):** yalnız Claude; limit dolunca 5,5 sa'e kadar beklenir, Go'ya düşülmez.
 
 ### Faz 20: Küresel trend açıklayıcı kanalı (2026-11-20, K-38…K-41)
 - **Neden:** Scryne (11-20): "global olarak dünyada trend olan şeylerle alakalı videolar… bir çok insan gündemde olan

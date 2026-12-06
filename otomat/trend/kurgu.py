@@ -32,14 +32,16 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from otomat.trend import profil
+
 GENISLIK, YUKSEKLIK = 1920, 1080
 FPS = 30
 HF_SURUM = "0.9.19"  # sabit (2026-11-06); güncellemek bilinçli bir karar
 HF_ORTAM = {"HYPERFRAMES_NO_TELEMETRY": "1", "DO_NOT_TRACK": "1", "HYPERFRAMES_NO_UPDATE_CHECK": "1",
             "HYPERFRAMES_SKIP_SKILLS": "1"}  # fmt: skip
 
-# Kimlik (kanal DESIGN.md'si gelince oradan okunacak): yayın grafiği; zemin hep içerik ya da doygun renk alanı.
-RENK = {"murekkep": "#0F0F10", "kagit": "#F4F2EC", "vurgu": "#FFD60A", "kirmizi": "#FF3B2F", "mavi": "#1F6FEB",
+# Kimlik: yayın grafiği; vurgu rengi kanala göre (profil.py, kanallar/<id>/DESIGN.md); zemin hep içerik ya da doygun renk alanı.
+RENK = {"murekkep": "#0F0F10", "kagit": "#F4F2EC", "vurgu": profil.aktif().vurgu, "kirmizi": "#FF3B2F", "mavi": "#1F6FEB",
         "gri": "#8A8A8E"}  # fmt: skip
 GOVDE_FONT = "Roboto"
 BASLIK_FONT = "League Gothic"
@@ -337,12 +339,12 @@ def sahne_foto(sh: dict, gecis: str, tohum: int) -> str:
     .baslik { position:absolute; left:110px; right:110px; font-size:124px; color:#fff; line-height:1.02; }
     .baslik .w { background:rgba(15,15,16,.84); padding:4px 14px 0; margin-right:-6px;
                  box-decoration-break:clone; -webkit-box-decoration-break:clone; }
-    .baslik .w.vurgu { background:#FFD60A; color:#111; }
+    .baslik .w.vurgu { background:VURGU; color:#111; }
     .baslik.alt { bottom:120px; } .baslik.ust { top:110px; }
     .etiket { position:absolute; left:110px; bottom:120px; display:flex; align-items:center; gap:22px; }
-    .etiket .cizgi { display:block; width:10px; height:64px; background:#FFD60A; transform-origin: 50% 100%; }
+    .etiket .cizgi { display:block; width:10px; height:64px; background:VURGU; transform-origin: 50% 100%; }
     .etiket .et { font-size:46px; font-weight:700; color:#fff; background:rgba(15,15,16,.86); padding:10px 22px; }
-    """
+    """.replace("VURGU", RENK["vurgu"])
     js = [giris, z_js]
     if baslik:
         js.append(_kelime_girisi(f"#{sid}-baslik", ipucu_zamani(sh, sh.get("ipucu"), min(0.35, sure * 0.1))))
@@ -612,10 +614,10 @@ def sahne_bolum(sh: dict, gecis: str, tohum: int) -> str:
     .no { font-size:250px; line-height:.8; }
     .bb { font-size:136px; margin:0; white-space:nowrap; }
     .dev { position:absolute; left:0; right:0; top:-60px; text-align:center; font-size:760px; line-height:1;
-           color:#FFD60A; letter-spacing:-.02em; opacity:0; }
+           color:VURGU; letter-spacing:-.02em; opacity:0; }
     .sizinti { position:absolute; inset:-20%; background: radial-gradient(ellipse at 30% 40%, rgba(255,170,60,.75) 0%,
                rgba(255,90,40,.35) 30%, rgba(0,0,0,0) 62%); mix-blend-mode:screen; opacity:0; }
-    """
+    """.replace("VURGU", RENK["vurgu"])
     js = [z_js,
           "tl.fromTo(S('.sizinti'), {opacity:0, x:-500}, {opacity:1, x:0, duration:.35, ease:'power2.out'}, 0);",
           "tl.to(S('.sizinti'), {opacity:0, x:500, duration:.9, ease:'power2.in'}, .35);",

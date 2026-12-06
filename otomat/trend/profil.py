@@ -26,6 +26,7 @@ class Profil:
     taze_saat: float | None  # video bundan eskiyse günlük koşu yüklemez; None = eskimez
     yazar_giris: str  # senaryo yazarı isteminin ilk paragrafı (kanalın ne olduğu)
     konu_adi: str  # istemlerde konunun adı ("the trending thing")
+    vurgu: str  # video, Short ve kapakta vurgu rengi: hem koyu zeminde yazı hem #111 yazılı blok (iki rolde ≥ 4,5:1)
 
     @property
     def calisma(self) -> Path:
@@ -63,8 +64,10 @@ knowing the whole story, the people in it and why it turned out the way it did. 
 the strange detail landing early; no history-lecture tone, no list of dates."""
 
 PROFILLER = {
-    "trend": Profil("trend", "Why It's Everywhere", "radar", True, 48, TREND_GIRIS, "the trending thing"),
-    "tarih": Profil("tarih", "Odd Chapters", "havuz", False, None, TARIH_GIRIS, "the story's central person or event"),
+    "trend": Profil("trend", "Why It's Everywhere", "radar", True, 48, TREND_GIRIS, "the trending thing", "#FFD60A"),
+    "tarih": Profil(
+        "tarih", "Odd Chapters", "havuz", False, None, TARIH_GIRIS, "the story's central person or event", "#E5533D"
+    ),  # arşiv kırmızısının ekran tonu (markadaki #B3261E koyu zeminde 2,9:1 kalıyor)
 }
 
 

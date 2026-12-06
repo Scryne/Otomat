@@ -57,3 +57,15 @@ Short'un izlenme oranı (dağıtımı o açıyor). Uzun video bu kanalda izlenmi
    geliştirmeye emek gitmez.
 6. Facebook Reels'e çapraz yayın: gelir beklentisi düşük, Scryne'ın Facebook sayfası açmasını gerektirir; ölçüt 4
    tutarsa açılır.
+
+## 5. Sonra (aynı gün): ikinci kanal ve Claude (K-51, K-52)
+
+- Scryne: "başka bir kanal açsam oraya tarih videoları, başka bir kanala da UFO videoları?" → tarih evet, UFO hayır.
+  Tarih: bu hatta işlenen tek tarih konusu (Archaic Smile) Short'ta trend ortalamasında (480/291/806); konu eskimez,
+  aramadan birikir; tarih/belgesel kazanan faceless kanalların en kalabalık nişi (Profitable, 506 kanal). Inkwell'i
+  konu değil biçim batırdı (YZ suluboya, 37 sn, gpt-oss senaryosu). UFO: gerçek görsel yok (12-05 Bonet dersi:
+  görselsiz bölüm manzara), olgu kapısı iddia ağırlıklı anlatıyı geçirmez; belgeli vakalar tarih havuzunda.
+- **K-51:** "OpenCode Go'yu kullanmayalım, direkt Claude'dan yap." Go arka ucu kaldırıldı; Claude limiti dolunca
+  oturum en çok 5,5 sa bekler. Bedel: iki kanalın koşuları Scryne'ın Claude limitini paylaşır; bu yüzden kanallar aynı
+  gün koşmaz (trend Pzt/Çar/Cmt, tarih Sal/Per/Paz).
+- **K-52:** tarih kanalı "Odd Chapters" (Roadmap Faz 21): trend motoru + kanal profili, havuz 343 konu.

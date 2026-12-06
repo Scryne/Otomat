@@ -155,6 +155,15 @@ videosunu uçtan uca üretti) · Ön yüz ⚪ (arayüz yok; `site/` yalnız gizl
 - Kesit seçicisi: ilk sahne adı geçen kişiye dair somut şaşırtıcı olgu, son sahne onun sonucu. pytest 540.
 - Ölçüt: ~10 videoda (≈12-30) Short medyanı ≥ 1.000 ve izlenme oranı ≥ %60 → günlük koşu; değilse görsel format işi.
 
+### 12-06 akşam: K-51 (yalnız Claude) ve K-52 (tarih kanalı, Faz 21)
+
+- OpenCode Go kaldırıldı (`trend/llm.py` yalnız Claude; limit dolunca ≤ 5,5 sa bekler). `config/trend_llm.json` silindi.
+- Trend motoru kanal profiliyle iki kanala açıldı (`trend/profil.py`, `OTOMAT_TREND_KANAL`). Tarih kanalı "Odd Chapters":
+  havuz 343 konu (`kanallar/tarih/havuz.json`), editör `trend/tarih.py`, kimlik `kanallar/tarih/` + `docs/marka/tarih/`,
+  koşu `araclar/tarih/gunluk.cmd`. Vurgu rengi kanala göre (tarih #E5533D). pytest 546.
+- Kanal henüz yok: Scryne açacak (ayrı Google hesabı, telefon doğrulaması, ayrı gün yetki). Token gelene kadar koşu
+  videoyu üretir, yükleme atlanır.
+
 ### Scryne'da
 
 1. ~~ElevenLabs~~ (11-30 öğleden sonra: ödeme yok, kapandı): video başına ~7.000 karakter (Márquez 1.163 kelime); karakter başına 1 kredi varsayımıyla Creator ($22/ay,

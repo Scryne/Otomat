@@ -4,6 +4,7 @@ rem Günün konusu -> video + kesitler -> yükleme (kapak yüklenmeden hiçbir �
 rem yayın gününe 21:50 UTC). GPU (Ming TTS, ACE-Step) ve ağ ister. Üretim düşse de kapak bekleyen işler denenir.
 cd /d C:\Users\scryn\Documents\Projeler\Otomat
 set PYTHONIOENCODING=utf-8
+set OTOMAT_TREND_KANAL=trend
 if not exist calisma\trend mkdir calisma\trend
 echo ==== %date% %time% basladi >> calisma\trend\gunluk.log
 set URETIM=0

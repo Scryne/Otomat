@@ -70,7 +70,7 @@ class _Oturum:
 
 
 def _havuz_yaz(tmp_path, monkeypatch, havuz):
-    p = profil.Profil("tarih", "T", "havuz", False, None, "", "")
+    p = profil.Profil("tarih", "T", "havuz", False, None, "", "", "#000000")
     monkeypatch.setitem(profil.PROFILLER, "tarih", p)
     monkeypatch.setattr(profil, "KOK", tmp_path)
     monkeypatch.setattr(profil.Profil, "havuz", property(lambda self: tmp_path / "havuz.json"))

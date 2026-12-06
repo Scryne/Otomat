@@ -1,0 +1,12 @@
+# Tarih kanalı (Odd Chapters, K-52) kimliği: banner, açıklama ve anahtar kelimeler API ile uygulanır
+# (`OTOMAT_TREND_KANAL=tarih python -m otomat.trend.yukle kimlik`). Ad, @tanıtıcı ve profil resmi Studio'dan (Scryne).
+# Görseller: docs/marka/tarih/ (uret.py); değerler kanallar/tarih/DESIGN.md.
+banner = "docs/marka/tarih/banner-2560x1440.png"
+anahtar = "\"weird history\" \"true story\" \"strange history\" \"history documentary\" \"history explained\" \"forgotten history\" \"unbelievable true stories\""
+
+[aciklama]
+en = """True history that sounds made up.
+
+A teenager who built a nuclear reactor in his backyard shed. A pilot who landed next to the Kremlin. A horse that held a military rank. A few times a week we take one real story from the margins of history and tell it properly: who the people were, what actually happened, and why it turned out the way it did.
+
+Every script is researched from the sources listed under each video and fact-checked line by line against them. Archive photos and documents from Wikimedia Commons. Narration is AI-generated."""
