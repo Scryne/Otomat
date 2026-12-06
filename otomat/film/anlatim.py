@@ -182,6 +182,8 @@ def kelimeler(s: str) -> list[str]:
     s = re.sub(r"(?<=\d),(?=\d{3})", "", s)
     # Whisper "three dollars and fifty-five cents" → "$3.55" yazıyor: ondalık sayıya dönmeden söze açılır (Zeppelin)
     # ardından büyüklük geliyorsa sent değil: "$1.25 million" "1 dollars and 25 cents million" oluyordu (12-02)
+    # "$0.50" yalnız senttir: "0 dollars and 50 cents" fazladan 0 sayısı verip doğru parçayı düşürdü (12-06 Norton)
+    s = re.sub(r"\$0\.(\d\d)\b(?!\s*(?:thousand|million|billion|trillion)\b)", r"\1 cents", s)
     s = re.sub(r"\$(\d+)\.(\d\d)\b(?!\s*(?:thousand|million|billion|trillion)\b)", r"\1 dollars and \2 cents", s)
     s = re.sub(r"\b(\d+)(st|nd|rd|th)\b", r"\1", s)
     # Whisper "a dollar" → "$1", "three dollars" → "$3" yazıyor ($ düşer): kelime karşılaştırmadan çıkar (Klondike)

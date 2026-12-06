@@ -112,6 +112,9 @@ def test_fark_ve_soylenis():
         # Graf Zeppelin: dolar ve sent ondalık yazılıyor
         ("Even a letter needed three dollars and fifty-five cents in stamps.",
          "Even a letter needed $3.55 in stamps."),
+        # Emperor Norton (12-06): sent "$0.50" yazılıyor; "0 dollars" fazladan 0 sayısı veriyordu
+        ("He printed his own scrip, in notes from fifty cents to ten dollars, and restaurants honored it.",
+         "He printed his own scrip in notes from $0.50 to $10  and restaurants honored it."),
         # Great Stink: sterlin milyon kısaltması
         ("It let the board borrow three million pounds, for forty years.",
          "It let the board borrow £3m, for 40 years."),
