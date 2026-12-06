@@ -15,6 +15,12 @@
       "tur": "gorev",
       "gorev": "\\Otomat-Trend-gunluk",
       "siklik_saat": 72
+    },
+    {
+      "ad": "Tarih kanalı (Odd Chapters) üretim + yükleme (Sal/Per/Paz)",
+      "tur": "gorev",
+      "gorev": "\\Otomat-Tarih-gunluk",
+      "siklik_saat": 72
     }
   ]
 }
