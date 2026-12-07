@@ -198,6 +198,15 @@ def test_bolum_bandi_kanal_renginde(monkeypatch):
     assert all("color:#111" in h for h in tarih)
 
 
+def test_bolum_bandi_numaraya_gore_sirali(monkeypatch):
+    """12-07 Norton: renk sahne tohumundan seçilince 01, 02, 03 üst üste kırmızı çıktı; sıra bölüm numarasından."""
+    monkeypatch.setenv("OTOMAT_TREND_KANAL", "tarih")
+    kagit = f"background:{kurgu.RENK['kagit']}"
+    for no, tohum in [("01", 7), ("02", 7), ("03", 12), ("04", 3)]:
+        sh = {"id": "s05", "sure": 3.0, "tur": "bolum", "no": no, "baslik": "A city", "anlatim": "x", "kelimeler": []}
+        assert (kagit in kurgu.sahne_bolum(sh, "kesme", tohum)) == (int(no) % 2 == 0), no
+
+
 def test_uzun_sahnede_yakin_plan_kesmesi_kelime_basinda():
     kel = [{"w": "a", "s": 1.0, "e": 1.2}, {"w": "b", "s": 3.4, "e": 3.7}, {"w": "c", "s": 4.5, "e": 4.8}]
     sh = {"id": "s09", "sure": 8.0, "gorsel": "assets/img/g01.jpg", "kelimeler": kel}

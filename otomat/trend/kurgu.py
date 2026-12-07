@@ -586,7 +586,10 @@ def sahne_bolum(sh: dict, gecis: str, tohum: int) -> str:
     """Bölüm kartı: tam ekran hareketli görüntü + ışık sızıntısı, numara ve başlık renk bandında."""
     sid, sure = sh["id"], sh["sure"]
     renkler = profil.aktif().bolum_renkleri
-    zemin_renk = renkler[tohum % len(renkler)]
+    # 12-07 Norton: renk sahne sırasından (tohum) seçilince 01-03 üst üste kırmızı çıktı; sıra bölüm numarasından
+    no = str(sh.get("no", ""))
+    sira = int(no) - 1 if no.isdigit() and int(no) > 0 else tohum
+    zemin_renk = renkler[sira % len(renkler)]
     yazi = "#111" if zemin_renk in ("vurgu", "kagit") else "#fff"
     z_html, z_js = zemin(sh, tohum, "hafif")
     if sh.get("kesit") and sh.get("gorsel"):

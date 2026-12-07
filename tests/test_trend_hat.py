@@ -140,7 +140,7 @@ def test_sablonlarda_duz_renk_zemin_yok():
         "ikili": {"sol": {"etiket": "a", "deger": "1"}, "sag": {"etiket": "b", "deger": "2"}},
         "ifade": {"metin": "A big claim"},
         "manset": {"mansetler": [{"kaynak": "BBC", "baslik": "Something happened"}]},
-        "bolum": {"no": "01", "baslik": "Act one"},
+        "bolum": {"no": "03", "baslik": "Act one"},  # 12-07: bant rengi numaradan; 03 trend'de mavi bant
         "kapanis": {"metin": "Remember this", "kanal": "X"},
     }
     for tur, alan in ornek.items():
