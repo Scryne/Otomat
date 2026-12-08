@@ -25,6 +25,9 @@ permissions:
 
 jobs:
   uret:
+    # K-53 (2026-12-08, Scryne onayı): Arena Lore üretimi durdu; emek tek kanala (Odd Chapters uzun belgesel). Geri
+    # açmak için bu satırı sil. Film raporu (aşağıda) sürer.
+    if: false
     # sürüm sabit: ubuntu-latest 2026-10-19'dan itibaren Ubuntu 26'ya geçiyor (ffmpeg/onnxruntime riski; 10-09'da
     # ffprobe eksikliği bir günü yaktı). Yükseltme bilinçli yapılır.
     runs-on: ubuntu-24.04

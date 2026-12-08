@@ -25,6 +25,7 @@ Durum sütunu session-start hook'u tarafından otomatik okunur — format bozulm
 | 19 | Spor Shorts kanalı (Arena Lore) | 🔄 Devam Ediyor | Üç seri (futbol, mma, boks) profili, TypeSafe ile süzülmüş havuzlar (seri başına ≥ 120 hikâye) ve `spor` senaryo türü main'de, test + CI yeşil; her seriden ≥ 1 uçtan uca video senaryo, kare (gerçek kişi benzeri, logo, yazı, kan yok) ve ses denetiminden geçti; Scryne kanalı açtı, Buffer'a bağladı ve yetki verdi (ayrı günler); üç seri matriste, ilk planlı videolar public (oturumsuz doğrulandı); 14 gün kesintisiz günde 3 video; Faz 19 detayındaki ölçüm ve devam kuralı yazıldı |
 | 20 | Küresel trend açıklayıcı kanalı (Why It's Everywhere) | 🔄 Devam Ediyor | `otomat/trend` main'de (radar, kaynak, TypeSafe eleme + LLM editör, senaryo + olgu denetimi, Qwen3-TTS anlatıcı + kelime zamanı, ACE-Step müzik, HyperFrames kurgu + 2.5D parallax, görsel eleştirmen, kapak, dikey kesitler), test + CI yeşil; en az iki gerçek trend konusunda uçtan uca video + 3 kesit kare, ses ve olgu denetiminden geçti; Scryne kanalı ayrı Google hesabında açtı ve yetki verdi (ayrı günler); ilk video public; günlük/iki günlük zamanlanmış koşu; Faz 20 detayındaki ölçüm ve devam kuralı yazıldı |
 | 21 | Tarih kanalı (Odd Chapters) | 🔄 Devam Ediyor | Trend motoru kanal profiliyle iki kanala açık (`otomat/trend/profil.py`), tarih havuzu (`kanallar/tarih/havuz.json`, ≥ 300 konu) ve editörü main'de, test + CI yeşil; ilk tarih videosu + 3 kesit kare, ses ve olgu denetiminden geçti; Scryne kanalı ayrı Google hesabında açtı, telefonla doğruladı ve yetki verdi (ayrı günler); kimlik (banner, açıklama, profil) uygulandı; `Otomat-Tarih-gunluk` Sal/Per/Paz 09:00 açık; ilk public videodan ~10 video sonra K-50 ölçütüyle (Short medyanı, izlenme oranı) karar yazıldı |
+| 23 | Uzun belgesel: tek kanal, tek format (K-53) | 🔄 Devam Ediyor | Spike: bir 30-35 dk "X Was Stranger Than You Think" belgeseli (büyük, bilinen konu) uçtan uca üretildi; süre, render saati, Claude limiti, görsel havuzu, tekrar oranı ve slayt hissi ölçülüp Faz 23 detayına yazıldı; spike geçtiyse hat main'de ve `Otomat-Tarih-gunluk` yeni formatla açık; Odd Chapters'ı Scryne açtı ve yetki verdi; ilk 10 videonun Browse+Suggested payı, TO ve ortalama izlenme süresi Studio'dan okunup karar yazıldı |
 | 22 | Kanal paneli (yerel site) | ⏳ Bekliyor | Plan `docs/Panel-Plani.md`; P0 yönü Scryne seçti ve `panel/DESIGN.md` lint temiz; `python -m otomat.panel` 127.0.0.1'de aktif kanalları, videoları (kapak + izlenme + oran), hat durumunu, 14 günlük takvimi, gelir eşiğini ve video detay çekmecesini gerçek veriyle gösteriyor; token düşme/boş Analytics durumları testli; `gorsel-dogrulama` 4 genişlikte çıkış 0; Kokpit Çalıştır'a kayıtlı |
 | 7 | Gerçek kullanım | ⏳ Bekliyor | Final-Doküman'daki "bitti = kullanıldı" cümlesi film hattıyla gerçekleşti: bir ayın 4 filmi + 12 kesiti planlandığı saatte, kaçan ve çift olmadan yayına çıktı; haftalık film raporu 4 hafta üst üste kendiliğinden düştü; yayın ve rapor tarafında kod müdahalesi yok (sayaç Faz 18 kararından sonraki ilk planlı filmle başlar); Scryne'ın dokunuşu haftada ≤ 10 dk; bulgular roadmap'e işlendi |
 | 8 | Öldürme kriteri değerlendirmesi (tetiklemeli) | ⏳ Bekliyor | One Ticket Back, ilk public filmden (10-24) 8 hafta sonra (12-19): Faz 8 detayındaki eşik ölçüldü; karar (sürdür / biçim değiştir / kapat) yazıldı |
@@ -818,6 +819,18 @@ bağlar. Aradaki fazlar projeye özeldir. Kararların gerekçesi `docs/Final-Dok
     futbol ertelenir (11-15'e kadar dolu), boks 11-14'ü üretir. 6.000 neuron'la: eski kuralda yalnız MMA, yeni kuralda
     yalnız boks (en erken boş slot). Ölçülecek: 11-15…11-21 haftasında üç serinin boş slotu (hedef 0).
 - **Bitti Kriteri:** tablodaki gibi.
+
+### Faz 23: Uzun belgesel, tek kanal (2026-12-08, K-53)
+- **Neden:** Scryne (12-08): "hala bu youtube işini çözemedik… para kazanma hiçbir kanalda açılmadı" → "bizim kanala
+  bakma… başarılı olmuş, izlenme alan, para kazanan kanallara bakman lazım" → "herşeyi sana bırakıyorum". Ölçüm ve
+  gerekçe: `docs/arastirma/18-basarili-kanallar.md`. 2024-06 sonrası açılıp büyüyen yüzsüz tarih/açıklayıcı kanallarının
+  ortak formülü: 30-60+ dk belgesel, büyük ve bilinen konu, tek başlık kalıbı, sık yayın, Shorts yok. YPP eşiği
+  2027-02-01'de yeni başvurularda 8.000 saate çıkıyor; para uzun videonun izlenme saatinde.
+- **Durdu (Scryne onayı, "hepsi dursun"):** Arena Lore üretimi (`gunluk.yml` `uret` işi `if: false`; film raporu sürer),
+  `Otomat-Trend-gunluk`, One Ticket Back (zaten elle). Kısa formatlı `Otomat-Tarih-gunluk` de spike sonucuna kadar
+  kapalı. Kanallar silinmedi; geri açma yolu satırların yanında.
+- **Uyarı:** Arthur Revives the Past (YZ ağırlıklı, 57 dk, 4M izlenmeli video) 2026-12-07'de "unsatisfying or
+  off-putting content" gerekçesiyle gelirden çıkarıldı. Görsel ağırlığı gerçek arşiv/müze/harita/stok; YZ görsel azınlık.
 
 ### Faz 21: Tarih kanalı (2026-12-06, K-51, K-52)
 - **Neden:** Scryne (12-06): "başka bir kanal açsam oraya tarih videoları… ben herşeyi sana bırakıyorum… hedefimiz para

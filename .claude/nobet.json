@@ -1,26 +1,14 @@
 {
   "surum": 1,
-  "aciklama": "Kokpit nöbeti (durum.py --nobet): bu projede kendiliğinden çalışan işler. Yalnız okunur; bkz. ScryneOS/.claude/scripts/nobet.py",
+  "aciklama": "Kokpit nöbeti (durum.py --nobet): bu projede kendiliğinden çalışan işler. Yalnız okunur; bkz. ScryneOS/.claude/scripts/nobet.py. K-53 (2026-12-08): Arena Lore üretimi, Otomat-Trend-gunluk ve Otomat-Tarih-gunluk durdu; uzun belgesel hattı açılınca buraya eklenir.",
   "isler": [
     {
-      "ad": "Günlük üretim",
+      "ad": "Günlük iş akışı (yalnız film raporu; Arena Lore üretimi K-53 ile kapalı)",
       "tur": "actions",
       "repo": "Scryne/Otomat",
       "is_akisi": "Günlük üretim",
       "olay": "schedule",
       "siklik_saat": 8
-    },
-    {
-      "ad": "Trend kanalı üretim + yükleme (Pzt/Çar/Cmt)",
-      "tur": "gorev",
-      "gorev": "\\Otomat-Trend-gunluk",
-      "siklik_saat": 72
-    },
-    {
-      "ad": "Tarih kanalı (Odd Chapters) üretim + yükleme (Sal/Per/Paz)",
-      "tur": "gorev",
-      "gorev": "\\Otomat-Tarih-gunluk",
-      "siklik_saat": 72
     }
   ]
 }
