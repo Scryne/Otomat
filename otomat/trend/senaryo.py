@@ -701,6 +701,13 @@ def uzun_sistem(sistem: str) -> str:
     )
     s = s.replace('no ("01".."05")', f'no ("01".."0{b}")')
     s = s.replace("Use each image at most 3 times, never in two neighbouring scenes.", f"Use each image {UZUN_TEKRAR}.")
+    # kanalın tek başlık kalıbı (K-53, araştırma 18: büyüyen kanallar seri başlıkla tanınıyor)
+    s = s.replace(
+        '"baslik_adaylari": 5 YouTube titles, 45-70 characters,',
+        '"baslik_adaylari": 5 YouTube titles, '
+        'the first two exactly in the channel pattern "<Subject> Was Stranger Than You Think" and "The Strange '
+        'Truth About <Subject>", the other three free, 45-70 characters,',
+    )
     s = s.replace(
         "4. Re-hook every ~90 seconds",
         "4. This is a 30-40 minute documentary: let scenes breathe, give each chapter its own small story "
@@ -899,7 +906,11 @@ def denetle_uzun(oturum: Oturum, senaryo: dict, kaynak_metni: str, gorsel_metni:
             continue
         parca = {"sahneler": [{k: v for k, v in sahneler[i].items() if k != "kaynak"} | {"i": i} for i in range(a, b)]}
         onceki = "\n".join(f"{i}. {sahneler[i].get('anlatim', '')}" for i in range(a))
-        mesaj = (f"=== SOURCE PACK ===\n{kaynak_metni}{gorsel}\n\n=== EARLIER SCENES (already checked; only for the "
+        # bölümün atıf yaptığı kaynaklar (+ giriş): tam paket ~37k token, tur başına 8 bölüm aboneliği bitiriyordu
+        # (12-10 Pompeii: iskelet + yazım + bir denetim turu 5 saatlik pencereyi doldurdu)
+        kimlik = {str(k) for i in range(a, b) for k in (sahneler[i].get("kaynak") or [])}
+        paket = kaynak_alt(kaynak_metni, sorted(kimlik), hep=("W1",))
+        mesaj = (f"=== SOURCE PACK ===\n{paket}{gorsel}\n\n=== EARLIER SCENES (already checked; only for the "
                  f"REPEAT rule) ===\n{onceki or '(none)'}\n\n=== SCRIPT (check these scenes; keep their index i) ===\n"
                  f"{json.dumps(parca, ensure_ascii=False)}")  # fmt: skip
         try:
