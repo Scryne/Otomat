@@ -21,7 +21,7 @@ def test_profil_hesabi_tarihin():
 
 def test_kelime_hedefi_uzun(uzun):
     assert senaryo.kelime_hedefi(200) == senaryo.UZUN_KELIME
-    alt, ust = senaryo.kelime_hedefi(60)  # havuz dar: üst sınır havuzla iner ama 2500'ün altına değil
+    alt, ust = senaryo.kelime_hedefi(30)  # havuz dar: üst sınır havuzla iner ama 2500'ün altına değil
     assert ust == 2500 and alt < ust
 
 
@@ -98,3 +98,18 @@ def test_anlati_arasi_yapisi():
 def test_oda_tonu_sessiz_ama_sifir_degil():
     x = anlatim.oda_tonu(24000, -58.0)
     assert 0 < np.abs(x).max() <= 10 ** (-58 / 20) + 1e-6
+
+
+def test_uzun_gorsel_araligi(uzun):
+    s = [{"tur": "foto", "anlatim": "x", "gorsel": f"G{i + 1}"} for i in range(40)]
+    s[20]["gorsel"] = "G10"  # G10 10 sahne önce kullanıldı: uzun belgeselde yakın tekrar
+    assert "G10" in senaryo.yakin_gorseller(s, 20, sonra=False)
+    senaryo.yapi_onar({"sahneler": s}, 60)
+    assert s[20]["gorsel"] != "G10"
+    assert senaryo.gorsel_tavani() == 4
+
+
+def test_kisa_gorsel_araligi_komsu(monkeypatch):
+    monkeypatch.setenv("OTOMAT_TREND_KANAL", "trend")
+    s = [{"gorsel": f"G{i}"} for i in range(5)]
+    assert senaryo.yakin_gorseller(s, 2) == {"G1", "G3"}

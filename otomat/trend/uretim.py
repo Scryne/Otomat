@@ -62,6 +62,12 @@ def asama_secim(d: Path, oturum: Oturum, konu: str | None) -> dict:
                            "gorsel_aramalari": [konu]}}  # fmt: skip
         _yaz(yol, secim)
         return secim
+    if PROFIL.uzun:  # uzun belgesel: büyük konu havuzu + editör + araştırma planı (belgesel.py)
+        from otomat.trend import belgesel
+
+        secim = belgesel.sec(oturum, gecmis())
+        _yaz(yol, secim)
+        return secim
     if PROFIL.konu == "havuz":  # tarih kanalı: sabit havuz + editör (tarih.py)
         from otomat.trend import tarih
 
@@ -102,7 +108,7 @@ def asama_kaynak(d: Path, secim: dict) -> dict:
     gruplar = [kaynak.commons_dosyalar(dosyalar) if dosyalar else []]
     for q in (s.get("gorsel_aramalari") or [])[: belgesel.ARAMA_EN_COK if u else 8]:
         try:
-            gruplar.append(kaynak.commons_ara(q, n=20 if u else 12))
+            gruplar.append(kaynak.commons_ara(q, n=30 if u else 12))
         except Exception:  # noqa: BLE001
             gruplar.append([])
     # çeşitlilik: makale görselleri en çok 10, her arama en çok 4; kalan yer sırayla doldurulur (uzun belgeselde
@@ -111,7 +117,7 @@ def asama_kaynak(d: Path, secim: dict) -> dict:
     gorulen, gorseller = set(), []
     for tur in range(3):
         for gi, grup in enumerate(gruplar):
-            kota = ((60 if u else 10) if gi == 0 else (6 if u else 4)) if tur == 0 else 3
+            kota = ((60 if u else 10) if gi == 0 else (8 if u else 4)) if tur == 0 else (4 if u else 3)
             alinan = 0
             for g in grup:
                 if alinan >= kota or len(gorseller) >= tavan:  # süzgeç (gorsel_suz) ilgisizleri sonra atar
@@ -190,8 +196,8 @@ def etkin_gorsel(gorseller: list[dict]) -> int:
 
 GORSEL_EN_AZ = 10  # konunun kabulü için süzgeçten geçen görsel (altında video ~5 dk'nın altına iner ya da tekrar eder)
 GORSEL_SON_CARE = 8  # hiçbir aday eşiği geçmezse en zengin havuz bu sayıdaysa yine kullanılır; altı: o gün video yok
-if PROFIL.uzun:  # 30-35 dk ~220 sahne, görsel en çok 3 kez: ~75 tekil görselin altında tekrar ve slayt hissi
-    GORSEL_EN_AZ, GORSEL_SON_CARE = 90, 70
+if PROFIL.uzun:  # 30-35 dk ~220 sahne, ~%20 stok, görsel en çok 4 kez ve 15 sahne arayla: ~55 etkin görselin altında
+    GORSEL_EN_AZ, GORSEL_SON_CARE = 60, 48  # tekrar göze batar (12-10 Pompeii süzgeçten etkin 67 ile geçti)
 
 
 def suzgec_hikayesi(aday: dict) -> str:

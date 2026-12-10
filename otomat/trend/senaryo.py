@@ -37,11 +37,26 @@ KELIME_GORSEL_BASI = 75  # süre görsel havuzuna göre: 11-27 Miss Universe 11 
 
 UZUN_KELIME = (3900, 4700)  # K-53 belgeseli: ritimli anlatım ~137 kelime/dk → ~30-35 dk
 UZUN_BOLUM = (6, 8)  # bölüm başına ~550-650 kelime (~4-5 dk); izleyici bölüm listesinden atlayabilsin
-UZUN_KELIME_GORSEL_BASI = 40  # uzun belgeselde görsel başına (havuz ~120-200; tekrar sınırı aynı)
+UZUN_KELIME_GORSEL_BASI = 70  # uzun belgeselde görsel başına (~3,5 sahne; 4 kullanım + stok)
+
+
+UZUN_GORSEL_EN_COK = 4  # 33 dk'da bir görsel en çok 4 kez, ama aralarında en az UZUN_ARALIK sahne (~2 dk)
+UZUN_ARALIK = 15  # 12-10 Pompeii: Commons'un en zengin konusunda bile süzgeçten etkin 67 görsel geçti
 
 
 def uzun() -> bool:
     return profil.aktif().uzun
+
+
+def gorsel_tavani() -> int:
+    return UZUN_GORSEL_EN_COK if uzun() else GORSEL_EN_COK
+
+
+def yakin_gorseller(sahneler: list[dict], i: int, sonra: bool = True) -> set[str]:
+    """i. sahnenin yakınındaki sahnelerin görselleri: kısa videoda yalnız komşular, uzun belgeselde ±UZUN_ARALIK."""
+    w = UZUN_ARALIK if uzun() else 1
+    son = i + w + 1 if sonra else i
+    return {str(sahneler[j].get("gorsel")) for j in range(max(0, i - w), min(len(sahneler), son)) if j != i}
 
 
 def kelime_hedefi(gorsel_sayisi: int) -> tuple[int, int]:
@@ -393,10 +408,11 @@ def _gorsel_say(sahneler: list[dict]) -> Counter:
     return Counter(str(sh.get("gorsel")) for sh in sahneler if sh.get("gorsel"))
 
 
-def _en_az_kullanilan(sahneler: list[dict], gorsel_sayisi: int, i: int, sinir: int = GORSEL_EN_COK) -> str | None:
+def _en_az_kullanilan(sahneler: list[dict], gorsel_sayisi: int, i: int, sinir: int | None = None) -> str | None:
     """i. sahne için en az kullanılmış görsel (komşu sahnelerinkinden farklı)."""
+    sinir = sinir or gorsel_tavani()
     say = _gorsel_say(sahneler)
-    komsu = {str(sahneler[j].get("gorsel")) for j in (i - 1, i + 1) if 0 <= j < len(sahneler)}
+    komsu = yakin_gorseller(sahneler, i)
     adaylar = [f"G{k}" for k in range(1, gorsel_sayisi + 1) if f"G{k}" not in komsu and say[f"G{k}"] < sinir]
     return min(adaylar, key=lambda g: (say[g], int(g[1:]))) if adaylar else None
 
@@ -455,8 +471,8 @@ def yapi_onar(senaryo: dict, gorsel_sayisi: int) -> list[str]:
     # 3. görsel en çok GORSEL_EN_COK kez ve komşu sahnede aynı görsel yok
     for i, sh in enumerate(s):
         g = sh.get("gorsel")
-        komsu = i > 0 and g and str(s[i - 1].get("gorsel")) == str(g)
-        if g and (_gorsel_say(s[: i + 1])[str(g)] > GORSEL_EN_COK or komsu):
+        komsu = i > 0 and g and str(g) in yakin_gorseller(s, i, sonra=False)
+        if g and (_gorsel_say(s[: i + 1])[str(g)] > gorsel_tavani() or komsu):
             yeni = _en_az_kullanilan(s, gorsel_sayisi, i)
             if yeni:
                 sh["gorsel"] = yeni
@@ -638,8 +654,8 @@ def yapi_kapisi(senaryo: dict, gorsel_sayisi: int, butce: int | None = None) -> 
                     "bilinmeyen ayrıntıyı anlatımdan çıkar, ona söz verme)"
                 )
     for g, n in gorsel_kullanim.items():
-        if n > GORSEL_EN_COK:  # süre havuza göre ayarlandığı için son çare 4. kullanım kalktı (11-27)
-            hata.append(f"görsel {g} {n} kez kullanılmış (en çok {GORSEL_EN_COK})")
+        if n > gorsel_tavani():  # süre havuza göre ayarlandığı için son çare 4. kullanım kalktı (11-27)
+            hata.append(f"görsel {g} {n} kez kullanılmış (en çok {gorsel_tavani()})")
     for i, sh in enumerate(s[:-1]):
         if sh.get("tur") == "kapanis":
             hata.append(f"sahne {i}: kapanis yalnız son sahne olabilir (fazlasını sil)")
@@ -674,6 +690,9 @@ KANCA_KAPANIS = 170  # kanca ~110 + kapanış ~60 kelime
 UZUN_KANCA = 180  # uzun belgeselin açılışı (~80 sn): soğuk açılış + ne anlatılacağının vaadi
 
 
+UZUN_TEKRAR = f"at most {UZUN_GORSEL_EN_COK} times and never twice within {UZUN_ARALIK} scenes"
+
+
 def uzun_sistem(sistem: str) -> str:
     """Yazar istemini uzun belgesele (K-53) çevirir: bölüm sayısı, bölüm kartı numaraları, kanca uzunluğu."""
     a, b = UZUN_BOLUM
@@ -681,6 +700,7 @@ def uzun_sistem(sistem: str) -> str:
         '7. 3-5 chapters ("bolum" scenes) after the hook.', f'7. {a}-{b} chapters ("bolum" scenes) after the hook.'
     )
     s = s.replace('no ("01".."05")', f'no ("01".."0{b}")')
+    s = s.replace("Use each image at most 3 times, never in two neighbouring scenes.", f"Use each image {UZUN_TEKRAR}.")
     s = s.replace(
         "4. Re-hook every ~90 seconds",
         "4. This is a 30-40 minute documentary: let scenes breathe, give each chapter its own small story "
@@ -1166,7 +1186,12 @@ def gorsel_eslestir(oturum: Oturum, senaryo: dict, gorsel_metni: str, gorsel_say
             f"{i}. [{sh.get('tur')}] {sh.get('anlatim', '')}" + (f" || on screen: {ekran}" if ekran else "")
         )
     mesaj = f"=== IMAGE LIST ===\n{gorsel_metni}\n\n=== SCENES ===\n" + "\n".join(satirlar)
-    y = oturum.json_sor(SISTEM_ESLE, mesaj, model=model, en_cok=8000, sicaklik=0.2, dusun=False)
+    sistem = (
+        SISTEM_ESLE.replace("at most 3 times and never in two neighbouring scenes", UZUN_TEKRAR)
+        if uzun()
+        else SISTEM_ESLE
+    )
+    y = oturum.json_sor(sistem, mesaj, model=model, en_cok=8000, sicaklik=0.2, dusun=False)
     atama = {}
     for a in (y.get("atamalar") or []) if isinstance(y, dict) else []:
         try:
@@ -1197,9 +1222,9 @@ def gorsel_eslestir(oturum: Oturum, senaryo: dict, gorsel_metni: str, gorsel_say
             continue
         metin, k_konu = kisi_baglami(sh, konu)
         if not _kisi_uygun(kisiler.get(str(g)), metin, k_konu):
-            komsu = {str(s[j].get("gorsel")) for j in (i - 1, i + 1) if 0 <= j < len(s)}
+            komsu = yakin_gorseller(s, i)
             say = _gorsel_say(s)
-            aday = [k for k in kisisiz if k not in komsu and say[k] < GORSEL_EN_COK]
+            aday = [k for k in kisisiz if k not in komsu and say[k] < gorsel_tavani()]
             if aday:
                 yeni = min(aday, key=lambda k: say[k])
                 yapilan.append(f"sahne {i}: {g} ({kisiler.get(str(g))}) adı geçmiyor → {yeni}")
@@ -1209,14 +1234,14 @@ def gorsel_eslestir(oturum: Oturum, senaryo: dict, gorsel_metni: str, gorsel_say
         g = sh.get("gorsel")
         if not g or sh.get("tur") == "harita":
             continue
-        komsu = i > 0 and str(s[i - 1].get("gorsel")) == str(g)
+        komsu = i > 0 and str(g) in yakin_gorseller(s, i, sonra=False)
         if _altyazili(sh):  # alt yazılı fotoğraf yerinde kalır; sınır diğer sahnelerden çözülür
             continue
-        if komsu or _gorsel_say(s[: i + 1])[str(g)] > GORSEL_EN_COK:
+        if komsu or _gorsel_say(s[: i + 1])[str(g)] > gorsel_tavani():
             metin, k_konu = kisi_baglami(sh, konu)
             say = _gorsel_say(s)
-            yasak = {str(s[j].get("gorsel")) for j in (i - 1, i + 1) if 0 <= j < len(s)}
-            aday = [f"G{k}" for k in range(1, gorsel_sayisi + 1) if f"G{k}" not in yasak and say[f"G{k}"] < GORSEL_EN_COK
+            yasak = yakin_gorseller(s, i)
+            aday = [f"G{k}" for k in range(1, gorsel_sayisi + 1) if f"G{k}" not in yasak and say[f"G{k}"] < gorsel_tavani()
                     and _kisi_uygun(kisiler.get(f"G{k}"), metin, k_konu)]  # fmt: skip
             yeni = min(aday, key=lambda k: (say[k], int(k[1:]))) if aday else None
             if yeni:

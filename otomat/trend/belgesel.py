@@ -23,7 +23,7 @@ from otomat.trend.llm import Oturum
 
 ILGILI_EN_COK = 10
 ARAMA_EN_COK = 34
-GORSEL_TAVAN = 260  # indirilecek ham görsel (süzgeç ~yarısını tutar)
+GORSEL_TAVAN = 340  # indirilecek ham görsel (12-10 Pompeii: süzgeç 217'nin 81'ini tuttu, ~%37)
 KAYNAK_KARAKTER = 150_000  # kaynak paketi: ana makale (W) en çok %40, kalanı ilgili makaleler (A)
 EK_MAKALE_KARAKTER = 14_000  # ilgili makale başına
 SUZGEC_PARTI = 64  # görsel süzgecine tek çağrıda giden görsel (4 kontak sayfası)
@@ -58,6 +58,57 @@ def hazirlik(oturum: Oturum, konu: str, model: str = "kimi-k3") -> dict:
     s["ilgili"] = [str(b) for b in s.get("ilgili") or [] if b][:ILGILI_EN_COK]
     s["gorsel_aramalari"] = [str(q) for q in s.get("gorsel_aramalari") or [] if q][:ARAMA_EN_COK]
     return {"secim": s}
+
+
+SISTEM_EDITOR = """You are the editor-in-chief of a long-form YouTube history documentary channel ("X Was Stranger
+Than You Think": 30-40 minute narrated documentaries about big, famous subjects, built on real archive pictures). You
+get candidate subjects and the subjects RECENTLY COVERED. Pick the ONE that will make the best next video:
+1. Search demand and recognition: a subject many people already know by name and would click on at night.
+2. A surprising side: real, little-known, true details that make it "stranger than you think".
+3. Pictures: plenty of period art, photographs, maps, artefacts and places on Wikimedia Commons.
+4. Variety: a different era, region and kind of subject than the last few videos.
+5. Advertiser-friendly: the story is not about gore or cruelty itself.
+Return ONLY JSON: {"secim": exact "konu" of the chosen candidate, "neden": one sentence}"""
+
+
+def havuz() -> list[dict]:
+    from otomat.trend import profil
+
+    return json.loads(profil.aktif().havuz.read_text(encoding="utf-8"))
+
+
+def islenenler() -> set[str]:
+    """Daha önce işlenmiş konular (iş klasörlerinin secim.json'u)."""
+    from otomat.trend import profil
+
+    out = set()
+    for y in profil.aktif().calisma.glob("*/secim.json"):
+        try:
+            s = json.loads(y.read_text(encoding="utf-8"))["secim"]
+            out |= {s.get("wiki_baslik", ""), s.get("konu", ""), s.get("hikaye", "")}
+        except (OSError, ValueError, KeyError):
+            continue
+    return out
+
+
+def sec(oturum: Oturum, gecmis: list[str], n: int = 16, tohum: int | None = None) -> dict:
+    """Havuzdan işlenmemiş `n` aday → editör konuyu seçer → `hazirlik` araştırma planını yazar."""
+    import random
+
+    islenen = islenenler() | set(gecmis)
+    kalan = [h for h in havuz() if h["konu"] not in islenen and h["wiki"] not in islenen]
+    if not kalan:
+        raise RuntimeError("belgesel havuzu bitti: kanallar/belgesel/havuz.json")
+    aday = random.Random(tohum).sample(kalan, min(n, len(kalan)))
+    y = oturum.json_sor(SISTEM_EDITOR, f"RECENTLY COVERED: {json.dumps(gecmis[-10:], ensure_ascii=False)}\n\n"
+                        f"CANDIDATES: {json.dumps([h['konu'] for h in aday], ensure_ascii=False)}",
+                        en_cok=1000, sicaklik=0.4)  # fmt: skip
+    ad = str(y.get("secim") if isinstance(y, dict) else "")
+    h = next((x for x in aday if x["konu"] == ad), aday[0])
+    s = hazirlik(oturum, h["konu"])
+    s["secim"]["konu"] = h["konu"]
+    s["editor"] = {"adaylar": [x["konu"] for x in aday], "neden": (y or {}).get("neden") if isinstance(y, dict) else ""}
+    return s
 
 
 # ------------------------------------------------------------------------------------------------ parçalı render
