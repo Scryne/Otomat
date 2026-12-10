@@ -51,6 +51,12 @@ def asama_secim(d: Path, oturum: Oturum, konu: str | None) -> dict:
     yol = d / "secim.json"
     if yol.exists():
         return _oku(yol)
+    if konu and PROFIL.uzun:  # uzun belgesel: konunun araştırma planı (ilgili makaleler, Commons aramaları)
+        from otomat.trend import belgesel
+
+        secim = belgesel.hazirlik(oturum, konu)
+        _yaz(yol, secim)
+        return secim
     if konu:
         secim = {"secim": {"hikaye": konu, "wiki_baslik": konu, "ilgili": [], "neden": "", "aci": "",
                            "gorsel_aramalari": [konu]}}  # fmt: skip
@@ -78,9 +84,12 @@ def asama_kaynak(d: Path, secim: dict) -> dict:
     from otomat.trend import kaynak
 
     s = secim["secim"]
+    u = PROFIL.uzun
+    if u:
+        from otomat.trend import belgesel
     wiki = kaynak.wiki_metin(s["wiki_baslik"])
     ilgili = []
-    for b in s.get("ilgili", [])[:3]:
+    for b in s.get("ilgili", [])[: belgesel.ILGILI_EN_COK if u else 3]:
         try:
             ilgili.append(kaynak.wiki_metin(b))
         except Exception:  # noqa: BLE001
@@ -91,19 +100,21 @@ def asama_kaynak(d: Path, secim: dict) -> dict:
     # görseller: makalelerdeki serbest dosyalar + editörün aramaları
     dosyalar = list(dict.fromkeys(wiki.dosyalar + [f for w in ilgili for f in w.dosyalar]))
     gruplar = [kaynak.commons_dosyalar(dosyalar) if dosyalar else []]
-    for q in (s.get("gorsel_aramalari") or [])[:8]:
+    for q in (s.get("gorsel_aramalari") or [])[: belgesel.ARAMA_EN_COK if u else 8]:
         try:
-            gruplar.append(kaynak.commons_ara(q, n=12))
+            gruplar.append(kaynak.commons_ara(q, n=20 if u else 12))
         except Exception:  # noqa: BLE001
             gruplar.append([])
-    # çeşitlilik: makale görselleri en çok 10, her arama en çok 4; kalan yer sırayla doldurulur
+    # çeşitlilik: makale görselleri en çok 10, her arama en çok 4; kalan yer sırayla doldurulur (uzun belgeselde
+    # makale görselleri 60, arama 6, tavan 260)
+    tavan = belgesel.GORSEL_TAVAN if u else 48
     gorulen, gorseller = set(), []
     for tur in range(3):
         for gi, grup in enumerate(gruplar):
-            kota = (10 if gi == 0 else 4) if tur == 0 else 3
+            kota = ((60 if u else 10) if gi == 0 else (6 if u else 4)) if tur == 0 else 3
             alinan = 0
             for g in grup:
-                if alinan >= kota or len(gorseller) >= 48:  # süzgeç (gorsel_suz) ilgisizleri sonra atar
+                if alinan >= kota or len(gorseller) >= tavan:  # süzgeç (gorsel_suz) ilgisizleri sonra atar
                     break
                 if g.dosya in gorulen or not kaynak.gorsel_uygun(g):
                     continue
@@ -137,7 +148,17 @@ def gorsel_suz(oturum: Oturum, hikaye: str, kay: dict, en_az: int = 6) -> dict:
     g = kay["gorseller"]
     liste = senaryo_m.gorsel_listesi([_gorsel_nesne(x) for x in g])
     try:
-        tut, gruplar = gorsel_secici.goruntuyle_sec(oturum, hikaye, liste, [Path(x["yerel"]) for x in g])
+        if PROFIL.uzun and len(g) > 64:  # uzun belgesel: 64'lük partiler (tek çağrıda 260 görsel dikkat dağıtır)
+            tut, gruplar = set(), []
+            for bas in range(0, len(g), 64):
+                parti = g[bas : bas + 64]
+                pl = senaryo_m.gorsel_listesi([_gorsel_nesne(x) for x in parti])
+                t, gr = gorsel_secici.goruntuyle_sec(oturum, hikaye, pl, [Path(x["yerel"]) for x in parti])
+                tut |= {bas + i for i in t}
+                gruplar += [[bas + i for i in grup] for grup in gr]
+                print(f"görsel süzme parti {bas // 64 + 1}: {len(parti)} → {len(t)}", flush=True)
+        else:
+            tut, gruplar = gorsel_secici.goruntuyle_sec(oturum, hikaye, liste, [Path(x["yerel"]) for x in g])
         yol = "görüntü"
     except Exception as e:  # noqa: BLE001 — görüntü modeli düşerse başlıkla
         print(f"görsel süzme (görüntü) düştü: {str(e)[:120]}", flush=True)
@@ -169,6 +190,8 @@ def etkin_gorsel(gorseller: list[dict]) -> int:
 
 GORSEL_EN_AZ = 10  # konunun kabulü için süzgeçten geçen görsel (altında video ~5 dk'nın altına iner ya da tekrar eder)
 GORSEL_SON_CARE = 8  # hiçbir aday eşiği geçmezse en zengin havuz bu sayıdaysa yine kullanılır; altı: o gün video yok
+if PROFIL.uzun:  # 30-35 dk ~220 sahne, görsel en çok 3 kez: ~75 tekil görselin altında tekrar ve slayt hissi
+    GORSEL_EN_AZ, GORSEL_SON_CARE = 90, 70
 
 
 def suzgec_hikayesi(aday: dict) -> str:
@@ -253,8 +276,15 @@ def asama_senaryo(d: Path, oturum: Oturum, secim: dict, kay: dict) -> dict:
 
     wiki = _wiki_nesne(kay["wiki"])
     haber = [_haber_nesne(h) for h in kay["haberler"]]
-    ek = [(f"https://en.wikipedia.org/wiki/{w['baslik'].replace(' ', '_')}", w["metin"][:5000]) for w in kay["ilgili"]]
-    metin, bag = senaryo.kaynak_paketi(wiki, haber, ek)
+    if PROFIL.uzun:
+        from otomat.trend import belgesel
+
+        ek_k, paket_k = belgesel.EK_MAKALE_KARAKTER, belgesel.KAYNAK_KARAKTER
+    else:
+        ek_k, paket_k = 5000, 32000
+    ek = [(f"https://en.wikipedia.org/wiki/{w['baslik'].replace(' ', '_')}", w["metin"][:ek_k]) for w in kay["ilgili"]]
+    metin, bag = senaryo.kaynak_paketi(wiki, haber, ek, en_cok_karakter=paket_k, ek_karakter=ek_k,
+                                       wiki_pay=0.4 if PROFIL.uzun else 0.8)  # fmt: skip
     gorsel = [_gorsel_nesne(g) for g in kay["gorseller"]]
     gmetin = senaryo.gorsel_listesi(gorsel)
     s = secim["secim"]
@@ -732,6 +762,19 @@ def calistir(konu: str | None = None, is_id: str | None = None, render_yap: bool
         return onar_izni(sen, sh, len(kay["gorseller"]))
 
     varlik["assets/ses/anlatim.wav"] = asama_muzik(d, sen, plan, z)
+    if PROFIL.uzun:  # uzun belgesel: bölüm bölüm inceleme ve render, Shorts yok (K-53)
+        bag = _oku(d / "senaryo_kayit.json")["kaynak_bag"] if (d / "senaryo_kayit.json").exists() else {}
+        _yaz(d / "meta.json", metadata(sen, plan, kay, bag))
+        asama_yerel(d, sen, z, oturum)
+        if not render_yap:
+            return d
+        son = asama_uzun_kurgu(d, sen, plan, varlik, kay, oturum, izin_bul)
+        print("video:", son, flush=True)
+        hikaye = secim["secim"]["hikaye"]
+        if hikaye not in (g := gecmis()):
+            _yaz(GECMIS, (g + [hikaye])[-60:])
+        asama_kapak(d, sen, kay)
+        return son
     if (d / "elestiri.json").exists():  # önceki eleştirinin düzeltmeleri her koşuda yeniden uygulanır
         from otomat.trend import elestirmen
 
@@ -775,6 +818,60 @@ def calistir(konu: str | None = None, is_id: str | None = None, render_yap: bool
         _yaz(GECMIS, (g + [hikaye])[-60:])
     asama_kapak(d, sen, kay)
     asama_kesitler(d, sen, plan, varlik, kay)
+    return son
+
+
+def asama_uzun_kurgu(d: Path, sen: dict, plan: dict, varlik: dict, kay: dict, oturum: Oturum, izin_bul) -> Path:
+    """Uzun belgesel: bölüm parçaları → parça başına eleştirmen (inceleme kareleri parça bitince silinir) → düzeltmeler
+    bütün plana → parçalar yeniden yazılır → parça render → birleştirme + tam ses → -14 LUFS (belgesel.py)."""
+    from otomat.trend import belgesel, elestirmen
+
+    ses = varlik["assets/ses/anlatim.wav"]
+    pd = d / "parcalar"
+    if (d / "elestiri.json").exists():  # önceki eleştirinin düzeltmeleri her koşuda yeniden uygulanır
+        onceki = _oku(d / "elestiri.json")["bulgular"]
+        elestirmen.duzelt(plan, onceki)
+        gorsel_onar(plan, onceki, kay["gorseller"], varlik, izin_bul)
+        parcalar = belgesel.parca_projeleri(plan, varlik, ses, pd)
+    else:
+        parcalar = belgesel.parca_projeleri(plan, varlik, ses, pd)
+        bulgular: list[dict] = []
+        for p in parcalar:
+            pp = _oku(p["proje"] / "plan.json")
+            try:
+                sayfalar = kurgu.inceleme_sayfalari(p["proje"])
+                ham = elestirmen.incele(sayfalar, sen.get("tez", ""), oturum, elestirmen.sahne_listesi(pp))
+            except Exception as e:  # noqa: BLE001 — bir parçanın incelemesi düşerse render durmaz
+                print(f"eleştirmen ({p['proje'].parent.name}) düştü: {str(e)[:160]}", flush=True)
+                ham = []
+            finally:
+                shutil.rmtree(p["proje"] / ".hyperframes" / "artifacts" / "snapshots", ignore_errors=True)
+            for b in elestirmen.sahneye_bagla(ham, pp):
+                if "t" in b:
+                    try:
+                        b["t_video"] = round(float(b["t"]) + p["bas"], 2)
+                    except (TypeError, ValueError):
+                        pass
+                bulgular.append({**b, "parca": p["proje"].parent.name})
+            print(f"eleştirmen {p['proje'].parent.name}: {len(ham)} bulgu", flush=True)
+        yapilan = elestirmen.duzelt(plan, bulgular)
+        yapilan += gorsel_onar(plan, bulgular, kay["gorseller"], varlik, izin_bul)
+        _yaz(d / "elestiri.json", {"bulgular": bulgular, "duzeltmeler": yapilan})
+        print(f"eleştirmen: {len(bulgular)} bulgu, {len(yapilan)} düzeltme", flush=True)
+        if yapilan:
+            parcalar = belgesel.parca_projeleri(plan, varlik, ses, pd)
+    _yaz(d / "parcalar.json", [{**p, "proje": str(p["proje"])} for p in parcalar])
+    for p in parcalar:
+        _yaz(p["proje"].parent / "denetim.json", kurgu.denetle(p["proje"]))
+    videolar = belgesel.parcalari_render(parcalar, guncel_render, render_damgala)
+    ham = d / "video_ham.mp4"
+    son = d / "video.mp4"
+    if not ham.exists() or any(v.stat().st_mtime > ham.stat().st_mtime for v in videolar):
+        belgesel.birlestir(videolar, Path(ses), ham)
+        son.unlink(missing_ok=True)
+    if not son.exists():
+        ses_seviyesi(ham, son)
+    print(f"belgesel: {len(videolar)} parça, {belgesel.sure_sn(son) / 60:.1f} dk", flush=True)
     return son
 
 

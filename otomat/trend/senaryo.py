@@ -35,9 +35,23 @@ KELIME_GORSEL_BASI = 75  # süre görsel havuzuna göre: 11-27 Miss Universe 11 
 #                          bir fotoğraf 9 kez döndü. Fotoğraf başına ~3 kullanım + stok ~%20 → görsel başına ~75 kelime.
 
 
+UZUN_KELIME = (3900, 4700)  # K-53 belgeseli: ritimli anlatım ~137 kelime/dk → ~30-35 dk
+UZUN_BOLUM = (6, 8)  # bölüm başına ~550-650 kelime (~4-5 dk); izleyici bölüm listesinden atlayabilsin
+UZUN_KELIME_GORSEL_BASI = 40  # uzun belgeselde görsel başına (havuz ~120-200; tekrar sınırı aynı)
+
+
+def uzun() -> bool:
+    return profil.aktif().uzun
+
+
 def kelime_hedefi(gorsel_sayisi: int) -> tuple[int, int]:
     """Toplam anlatım kelimesi (alt, üst). Üst sınır havuzla büyür (en çok KELIME_HEDEF[1]); alt sınır üstün ~%65'i.
-    Kısa ama tekrarsız video, aynı fotoğrafa dönen uzun videodan iyidir (izleyici tekrarı ilk dakikalarda görür)."""
+    Kısa ama tekrarsız video, aynı fotoğrafa dönen uzun videodan iyidir (izleyici tekrarı ilk dakikalarda görür).
+    Uzun belgeselde (K-53) hedef sabit aralıktır; havuz yetmezse üst sınır havuzla iner ama 2.500'ün altına değil
+    (konu kabulü `uretim.GORSEL_EN_AZ` havuzu zaten ölçer)."""
+    if uzun():
+        ust = max(2500, min(UZUN_KELIME[1], UZUN_KELIME_GORSEL_BASI * gorsel_sayisi))
+        return min(UZUN_KELIME[0], round(ust * 0.85)), ust
     ust = max(700, min(KELIME_HEDEF[1], KELIME_GORSEL_BASI * gorsel_sayisi))
     return max(550, round(ust * 0.65)), ust
 
@@ -286,13 +300,14 @@ delete}]}"""
 
 
 def kaynak_paketi(wiki, haberler: list, ek_metinler: list[tuple[str, str]] | None = None,
-                  en_cok_karakter: int = 32000) -> tuple[str, dict]:  # fmt: skip
+                  en_cok_karakter: int = 32000, ek_karakter: int = 6000,
+                  wiki_pay: float = 0.8) -> tuple[str, dict]:  # fmt: skip
     """Numaralı kaynak metni: W1.. Wikipedia bölümleri, N1.. haber başlıkları, A1.. ek metinler. Dönüş: (metin, kimlik→URL)."""
     parcalar, bag, n = [], {}, 0
     for i, (b, govde) in enumerate(wiki.bolumler()):
         kimlik = f"W{i + 1}"
         parca = f"[{kimlik}] Wikipedia — {wiki.baslik} — section: {b}\n{govde.strip()}\n"
-        if n + len(parca) > en_cok_karakter * 0.8:
+        if n + len(parca) > en_cok_karakter * wiki_pay:
             break
         parcalar.append(parca)
         bag[kimlik] = f"https://en.wikipedia.org/w/index.php?oldid={wiki.revid}"
@@ -303,7 +318,7 @@ def kaynak_paketi(wiki, haberler: list, ek_metinler: list[tuple[str, str]] | Non
         bag[kimlik] = f'{h.yayinci}: "{h.baslik}" ({h.zaman:%Y-%m-%d})'  # Google News bağlantısı yönlendirme, okunmaz
     for i, (url, metin) in enumerate(ek_metinler or []):
         kimlik = f"A{i + 1}"
-        parca = f"[{kimlik}] Article text ({url}):\n{metin.strip()[:6000]}\n"
+        parca = f"[{kimlik}] Article text ({url}):\n{metin.strip()[:ek_karakter]}\n"
         if n + len(parca) > en_cok_karakter:
             break
         parcalar.append(parca)
@@ -637,12 +652,13 @@ def yapi_kapisi(senaryo: dict, gorsel_sayisi: int, butce: int | None = None) -> 
     if sum(1 for sh in s if sh.get("tur") == "harita") > 2:
         hata.append("harita sahnesi 2'den fazla")
     bolum = sum(1 for sh in s if sh.get("tur") == "bolum")
-    if not 3 <= bolum <= 5:
-        hata.append(f"bölüm kartı {bolum} (3-5)")
+    b_alt, b_ust = UZUN_BOLUM if uzun() else (3, 5)
+    if not b_alt <= bolum <= b_ust:
+        hata.append(f"bölüm kartı {bolum} ({b_alt}-{b_ust})")
     for b in senaryo.get("baslik_adaylari") or []:
         if b.strip().endswith("?"):
             hata.append(f"başlık soru ile bitiyor: {b}")
-    if len(senaryo.get("kesitler") or []) < 3:
+    if not uzun() and len(senaryo.get("kesitler") or []) < 3:  # uzun belgeselde Shorts yok (K-53)
         hata.append("3 kesit yok")
     return hata
 
@@ -655,8 +671,33 @@ def _mesaj_kaynak(kaynak_metni: str, gorsel_metni: str) -> str:
 KANCA_KAPANIS = 170  # kanca ~110 + kapanış ~60 kelime
 
 
+UZUN_KANCA = 180  # uzun belgeselin açılışı (~80 sn): soğuk açılış + ne anlatılacağının vaadi
+
+
+def uzun_sistem(sistem: str) -> str:
+    """Yazar istemini uzun belgesele (K-53) çevirir: bölüm sayısı, bölüm kartı numaraları, kanca uzunluğu."""
+    a, b = UZUN_BOLUM
+    s = sistem.replace(
+        '7. 3-5 chapters ("bolum" scenes) after the hook.', f'7. {a}-{b} chapters ("bolum" scenes) after the hook.'
+    )
+    s = s.replace('no ("01".."05")', f'no ("01".."0{b}")')
+    s = s.replace(
+        "4. Re-hook every ~90 seconds",
+        "4. This is a 30-40 minute documentary: let scenes breathe, give each chapter its own small story "
+        "with a beginning, a turn and an end, and re-hook every ~2 minutes",
+    )
+    return s
+
+
 def iskelet_sistemi(ust: int = KELIME_HEDEF[1]) -> str:
     """Bölümlerin toplam kelimesi süre bütçesinden (`kelime_hedefi`); kısa videoda 3-4 bölüm."""
+    if uzun():
+        a, b_ = UZUN_BOLUM
+        b = ust - UZUN_KANCA - 120
+        s = uzun_sistem(kanala(SISTEM_ISKELET))
+        s = s.replace("chapters together ~950-1150 words", f"chapters together ~{b - 300}-{b} words")
+        s = s.replace("(3-5 chapters;", f"({a}-{b_} chapters;").replace("hook ~110 words", f"hook ~{UZUN_KANCA} words")
+        return s.replace("closing ~60 words", "closing ~120 words")
     b = ust - KANCA_KAPANIS - 30
     s = kanala(SISTEM_ISKELET).replace("chapters together ~950-1150 words", f"chapters together ~{b - 200}-{b} words")
     return s.replace("(3-5 chapters;", "(3-4 chapters;") if ust < 1000 else s
@@ -666,7 +707,7 @@ def bolum_kelimeleri(plan: dict, ust: int) -> None:
     """Model bütçeyi aşan bölüm kelimeleri verirse orantılı küçültür (yerinde; en az 120 kelime/bölüm)."""
     bolumler = [b for b in plan.get("bolumler") or [] if isinstance(b, dict)]
     toplam = sum(int(b.get("kelime") or 250) for b in bolumler)
-    butce = ust - KANCA_KAPANIS - 30
+    butce = ust - (UZUN_KANCA + 120 if uzun() else KANCA_KAPANIS) - 30
     if bolumler and toplam > butce:
         for b in bolumler:
             b["kelime"] = max(120, round(int(b.get("kelime") or 250) * butce / toplam))
@@ -701,17 +742,25 @@ def yaz(oturum: Oturum, konu: dict, kaynak_metni: str, gorsel_metni: str, model:
     sahneler: list[dict] = []
     kaynak = _mesaj_kaynak(kaynak_metni, gorsel_metni)
     plan_metni = json.dumps({k: plan.get(k) for k in ("tez", "kanca", "bolumler", "kapanis")}, ensure_ascii=False)
-    parcalar = [("HOOK (scenes before chapter 01; no chapter card)", "~110 words", plan.get("kanca", ""))]
+    u = uzun()
+    kanca_k, kapanis_k = (f"~{UZUN_KANCA} words", "~120 words") if u else ("~110 words", "~60 words")
+    parcalar = [("HOOK (scenes before chapter 01; no chapter card)", kanca_k, plan.get("kanca", ""), None)]
     for b in plan.get("bolumler") or []:
         parcalar.append((f"CHAPTER {b.get('no')}: start with ONE 'bolum' scene (no {b.get('no')}, baslik "
-                         f"\"{b.get('baslik')}\"), then its scenes", f"~{b.get('kelime', 250)} words in about {max(6, round(int(b.get('kelime', 250) or 250) / 21))} scenes", b.get("amac", "")))  # fmt: skip
+                         f"\"{b.get('baslik')}\"), then its scenes", f"~{b.get('kelime', 250)} words in about {max(6, round(int(b.get('kelime', 250) or 250) / 21))} scenes", b.get("amac", ""),
+                         b.get("kaynaklar")))  # fmt: skip
     parcalar.append(
-        ("CLOSING (last 2-3 scenes; the very last scene is 'kapanis')", "~60 words", plan.get("kapanis", ""))
+        ("CLOSING (last 2-3 scenes; the very last scene is 'kapanis')", kapanis_k, plan.get("kapanis", ""), None)
     )
-    for ad, hedef, amac in parcalar:
-        mesaj = (kaynak + f"=== PLAN ===\n{plan_metni}\n\n=== SCENES SO FAR ===\n{_ozet(sahneler) or '(none)'}\n\n"
+    sistem = uzun_sistem(kanala(SISTEM_BOLUM)) if u else kanala(SISTEM_BOLUM)
+    for ad, hedef, amac, kimlikler in parcalar:
+        # uzun belgeselde bölüm yalnız iskeletin ona verdiği kaynakları görür (paket ~100k karakter; 8 bölüm × tam paket
+        # aboneliğin payını boşa yer); kanca ve kapanış bütün paketi görür
+        k = _mesaj_kaynak(kaynak_alt(kaynak_metni, kimlikler), gorsel_metni) if u and kimlikler else kaynak
+        mesaj = (k + f"=== PLAN ===\n{plan_metni}\n\n=== SCENES SO FAR ===\n{_ozet(sahneler) or '(none)'}\n\n"
                  f"=== WRITE NOW ===\n{ad}. Target: {hedef}. Goal: {amac}")  # fmt: skip
-        y = oturum.json_sor(kanala(SISTEM_BOLUM), mesaj, model=bolum_model, en_cok=9000, sicaklik=0.75, dusun=False)
+        y = oturum.json_sor(sistem, mesaj, model=model if u else bolum_model, en_cok=12000 if u else 9000,
+                            sicaklik=0.75, dusun=False)  # fmt: skip
         yeni = y.get("sahneler") if isinstance(y, dict) else y
         sahneler += [sh for sh in (yeni or []) if isinstance(sh, dict)]
         print(f"senaryo: {ad.split(':')[0].split('(')[0].strip()} -> toplam {len(sahneler)} sahne", flush=True)
@@ -720,8 +769,24 @@ def yaz(oturum: Oturum, konu: dict, kaynak_metni: str, gorsel_metni: str, model:
     s["sahneler"] = sahneler
     s["muzik_plani"] = {"kanca": plan.get("kanca_muzik"), "bolumler": [b.get("muzik") for b in plan.get("bolumler") or []],
                         "kapanis": plan.get("kapanis_muzik")}  # fmt: skip
-    s["kesitler"] = kesit_sec(oturum, sahneler)
+    s["kesitler"] = [] if u else kesit_sec(oturum, sahneler)
     return s
+
+
+KAYNAK_BASI = re.compile(r"^\[([A-Z]\d+)\] ", re.M)
+
+
+def kaynak_alt(kaynak_metni: str, kimlikler: list | None, hep: tuple[str, ...] = ("W1",)) -> str:
+    """Kaynak paketinin yalnız verilen kimlikli parçaları (+ makalenin giriş bölümü). Kimlik tanınmazsa tam paket."""
+    parcalar = {}
+    basla = [(m.start(), m.group(1)) for m in KAYNAK_BASI.finditer(kaynak_metni)]
+    for (bas, kim), (son, _) in zip(basla, [*basla[1:], (len(kaynak_metni), "")], strict=True):
+        parcalar[kim] = kaynak_metni[bas:son]
+    istenen = [str(k).strip().strip("[]") for k in kimlikler or []]
+    secilen = [k for k in parcalar if k in istenen or k in hep]
+    if not [k for k in secilen if k not in hep]:
+        return kaynak_metni
+    return "".join(parcalar[k] for k in secilen)
 
 
 def kesit_gecerli(k: dict, sahneler: list[dict]) -> bool:
@@ -793,6 +858,75 @@ def denetle(oturum: Oturum, senaryo: dict, kaynak_metni: str, model: str = "gemi
     return list(y.get("sorunlar", [])) if isinstance(y, dict) else []
 
 
+def bolum_araliklari(sahneler: list[dict]) -> list[tuple[int, int]]:
+    """Sahne dizinleri bölüm bölüm: [kanca + ilk bölüm kartından önceki], her bölüm kartından sonrakine kadar."""
+    sinir = [i for i, sh in enumerate(sahneler) if sh.get("tur") == "bolum" and i > 0]
+    bas = [0, *sinir]
+    return [(a, b) for a, b in zip(bas, [*sinir, len(sahneler)], strict=True) if b > a]
+
+
+def denetle_uzun(oturum: Oturum, senaryo: dict, kaynak_metni: str, gorsel_metni: str = "",
+                 yalniz: set[int] | None = None) -> list[dict]:  # fmt: skip
+    """Uzun belgeselin olgu denetimi bölüm bölüm (tek çağrıda ~220 sahnelik JSON denetçinin dikkatini dağıtıyor ve
+    yanıt sınırını aşıyor). Tekrar kontrolü için önceki sahnelerin anlatımı özet olarak gider. `yalniz`: yalnız bu
+    sahne dizinlerini içeren bölümler (onarımdan sonra değişmeyen bölüm yeniden denetlenmez)."""
+    sahneler = senaryo.get("sahneler", [])
+    gorsel = (f"\n\n=== IMAGE LIST (titles of the real photos; an etiket/baslik that only describes what its photo "
+              f"shows is supported by the photo title) ===\n{gorsel_metni}") if gorsel_metni else ""  # fmt: skip
+    out: list[dict] = []
+    for a, b in bolum_araliklari(sahneler):
+        if yalniz is not None and not yalniz & set(range(a, b)):
+            continue
+        parca = {"sahneler": [{k: v for k, v in sahneler[i].items() if k != "kaynak"} | {"i": i} for i in range(a, b)]}
+        onceki = "\n".join(f"{i}. {sahneler[i].get('anlatim', '')}" for i in range(a))
+        mesaj = (f"=== SOURCE PACK ===\n{kaynak_metni}{gorsel}\n\n=== EARLIER SCENES (already checked; only for the "
+                 f"REPEAT rule) ===\n{onceki or '(none)'}\n\n=== SCRIPT (check these scenes; keep their index i) ===\n"
+                 f"{json.dumps(parca, ensure_ascii=False)}")  # fmt: skip
+        try:
+            y = oturum.json_sor(SISTEM_DENETCI, mesaj, model="gemini-4-argon", en_cok=16000, sicaklik=0.0, dusun=False)
+        except Exception as e:  # noqa: BLE001 — bir bölümün denetimi düşerse bir sonraki turda yeniden denenir
+            print(f"olgu denetimi (sahne {a}-{b - 1}) düştü: {str(e)[:120]}", flush=True)
+            out.append({"sahne": a, "alan": "denetim", "sorun": "fact-check of this chapter failed, check again",
+                        "duzeltme": "", "denetim_dustu": True})  # fmt: skip
+            continue
+        for x in (y.get("sorunlar") or []) if isinstance(y, dict) else []:
+            if isinstance(x, dict) and str(x.get("sahne", "")).isdigit() and a <= int(x["sahne"]) < b:
+                out.append(x)
+    return out
+
+
+ONARIM_GRUP = 14  # bir onarım çağrısında en çok bu kadar sorun (uzun belgeselde ilk tur 40+ sorun verebilir)
+
+
+def onar_gruplu(oturum: Oturum, senaryo: dict, sorunlar: list, kaynak_metni: str, gorsel_metni: str,
+                model: str = BOLUM_MODEL) -> tuple[dict, set[int]]:  # fmt: skip
+    """Sorunlar sahne sırasıyla gruplara bölünür, gruplar sondan başa onarılır (silinen sahne önceki dizinleri
+    kaydırmaz). Dönüş: (senaryo, değişen bölgedeki sahne dizinleri — sonraki denetim yalnız bunların bölümüne)."""
+
+    def no(x: dict) -> int:
+        i = x.get("sahne") if "sahne" in x else _sahne_no(str(x.get("kod_kurali", "")))
+        return int(str(i)) if str(i).isdigit() else -1
+
+    sirali = sorted((x for x in sorunlar if no(x) >= 0), key=no)
+    genel = [x for x in sorunlar if no(x) < 0]  # sahnesiz kod kuralı (toplam kelime, bölüm sayısı): ilk grupla
+    gruplar = [sirali[i : i + ONARIM_GRUP] for i in range(0, len(sirali), ONARIM_GRUP)] or [[]]
+    gruplar[0] = genel + gruplar[0]
+    degisen: set[int] = set()
+    for g in reversed(gruplar):
+        if not g:
+            continue
+        once = len(senaryo.get("sahneler", []))
+        senaryo = onar(oturum, senaryo, g, kaynak_metni, gorsel_metni, model=model)
+        fark = len(senaryo.get("sahneler", [])) - once
+        idx = [no(x) for x in g if no(x) >= 0]
+        if idx:
+            degisen = {i + fark if i > max(idx) else i for i in degisen}
+            degisen |= set(range(max(0, min(idx) - 1), max(idx) + 2 + max(fark, 0)))
+    if genel:
+        degisen |= set(range(len(senaryo.get("sahneler", []))))
+    return senaryo, degisen
+
+
 def _sahne_no(metin: str) -> int | None:
     m = re.search(r"sahne (\d+)", metin)
     return int(m.group(1)) if m else None
@@ -812,7 +946,8 @@ def onar(oturum: Oturum, senaryo: dict, sorunlar: list, kaynak_metni: str, gorse
              + _ozet(sahneler) + "\n\n=== SCENES IN CONTEXT (full objects) ===\n"
              + json.dumps({i: sahneler[i] for i in baglam}, ensure_ascii=False)
              + f"\n\n=== PROBLEMS ===\n{json.dumps(sorunlar, ensure_ascii=False, indent=1)}")  # fmt: skip
-    y = oturum.json_sor(kanala(SISTEM_ONARIM), mesaj, model=model, en_cok=9000, sicaklik=0.3, dusun=False)
+    sistem = uzun_sistem(kanala(SISTEM_ONARIM)) if uzun() else kanala(SISTEM_ONARIM)
+    y = oturum.json_sor(sistem, mesaj, model=model, en_cok=12000 if uzun() else 9000, sicaklik=0.3, dusun=False)
     duz = (y.get("duzeltmeler") or []) if isinstance(y, dict) else []
     yeni = list(sahneler)
     silinen = set()
@@ -919,13 +1054,18 @@ def uret(oturum: Oturum, konu: dict, kaynak_metni: str, gorsel_metni: str, gorse
             print(f"kanca: {yeni}", flush=True)
         if taslak:
             taslak.write_text(json.dumps(s, ensure_ascii=False, indent=1), encoding="utf-8")
+    u = uzun()
+    yalniz: set[int] | None = None  # uzun belgesel: yalnız onarımda değişen bölümler yeniden denetlenir
     for tur in range(tur_sayisi):
         if duz := yapi_onar(s, gorsel_sayisi):
             print(f"senaryo yapı onarımı: {len(duz)} değişiklik", flush=True)
         if son_hal:
             son_hal.write_text(json.dumps(s, ensure_ascii=False, indent=1), encoding="utf-8")
         kod = yapi_kapisi(s, gorsel_sayisi, butce) + sayi_kapisi(s, kaynak_metni)
-        olgu = denetle(oturum, s, kaynak_metni, gorsel_metni=gorsel_metni)
+        if u:
+            olgu = denetle_uzun(oturum, s, kaynak_metni, gorsel_metni, yalniz)
+        else:
+            olgu = denetle(oturum, s, kaynak_metni, gorsel_metni=gorsel_metni)
         kayit.append({"tur": tur, "kod": kod, "olgu": olgu, "sahne": len(s.get("sahneler", []))})
         if dizin:  # her tur diske: koşu kesilse de sorunlar okunabilsin
             (dizin / "senaryo_turlar.json").write_text(
@@ -934,16 +1074,27 @@ def uret(oturum: Oturum, konu: dict, kaynak_metni: str, gorsel_metni: str, gorse
         print(f"senaryo tur {tur}: {len(s.get('sahneler', []))} sahne, kod {len(kod)}, olgu {len(olgu)}", flush=True)
         if not kod and not olgu:
             return s
+        if u:
+            dusen = [o for o in olgu if o.get("denetim_dustu")]  # denetimi düşen bölüm bir sonraki turda yeniden
+            olgu = [o for o in olgu if not o.get("denetim_dustu")]
+            if kod or olgu:
+                s, yalniz = onar_gruplu(oturum, s, [{"kod_kurali": k} for k in kod] + olgu, kaynak_metni, gorsel_metni,
+                                        model="kimi-k3")  # fmt: skip
+            else:
+                yalniz = set()
+            yalniz |= {int(o["sahne"]) for o in dusen}  # onarım dizin kaydırdıysa yine o bölgede kalır (yaklaşık)
+            continue
         s = onar(oturum, s, [{"kod_kurali": k} for k in kod] + olgu, kaynak_metni, gorsel_metni)
         if any("kesit" in k for k in kod) or len(s.get("kesitler") or []) < 3:
             s["kesitler"] = kesit_sec(oturum, s["sahneler"])
-    olgu = denetle(oturum, s, kaynak_metni, gorsel_metni=gorsel_metni)
+    olgu = (denetle_uzun(oturum, s, kaynak_metni, gorsel_metni, yalniz) if u
+            else denetle(oturum, s, kaynak_metni, gorsel_metni=gorsel_metni))  # fmt: skip
     korunan = {"bolum", "kapanis"}
     cikar = {int(o["sahne"]) for o in olgu if str(o.get("sahne", "")).isdigit()}
     cikar = {i for i in cikar if 0 < i < len(s.get("sahneler", [])) and s["sahneler"][i].get("tur") not in korunan}
     if cikar:
         s["sahneler"] = [sh for i, sh in enumerate(s["sahneler"]) if i not in cikar]
-        s["kesitler"] = kesit_sec(oturum, s["sahneler"])
+        s["kesitler"] = [] if u else kesit_sec(oturum, s["sahneler"])
     yapi_onar(s, gorsel_sayisi)
     if son_hal:
         son_hal.write_text(json.dumps(s, ensure_ascii=False, indent=1), encoding="utf-8")

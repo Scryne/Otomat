@@ -380,6 +380,61 @@ def cumle_arasi(onceki: str, sonraki: str, sahne_siniri: bool = False) -> float:
     return round(max(0.14, ara + (_oynama(onceki, sonraki) - 0.5) * 0.36), 3)
 
 
+@dataclass(frozen=True)
+class Ritim:
+    """Anlatı ritmi son işlemi (araştırma 19, 12-09). Başarılı yüzsüz belgesel kanallarının anlatıcısı (çoğu sentetik)
+    tınıyla değil ritimle insan gibi duruyor: 140-150 kelime/dk ve 80 sn'de 9-11 kez ~1 sn nefes. Bizim hat 164
+    kelime/dk okuyup cümle arasını hep aynı boyda tutuyordu. Tempo pitch'i bozmadan düşer (atempo), boşluk metnin
+    yapısına göre kurulur ve dijital sessizlik yerine -58 dB oda tonu olur (kesik kesik duyulmasın)."""
+
+    tempo: float = 0.93
+    oda_db: float = -58.0
+
+
+SOZ_DEVAM = re.compile(r"(?:But|And|Then|Here's|So|Yet)\b")
+
+
+def anlati_arasi(onceki: str, sonraki: str, sinir: str = "cumle") -> float:
+    """Ritim açıkken iki cümle arası (sn). `sinir`: "cumle" (sahne içi), "sahne" (sahne geçişi), "bolum".
+    Sahne geçişi paragraf sonu gibi davranır (sahne ~20 kelime, ~9 sn: 80 sn'de ~9 uzun durak, ölçülen çıta); sahne
+    cümle ortasında bitiyorsa (virgül, iki nokta, noktalamasız) nefes kısa kalır."""
+    o = _oynama(onceki, sonraki)
+    son = onceki.rstrip()[-1:] if onceki.strip() else ""
+    n = len(onceki.split())
+    if sinir == "bolum":
+        return round(1.8 + 0.5 * o, 3)
+    if son in (",", ":", ";", "-", "—") or (son and son not in ".?!\"'”’"):
+        return round(0.28 + 0.14 * o, 3)
+    if sinir == "sahne":
+        g = 0.95 + 0.3 * o if son == "?" else 0.8 + 0.35 * o
+    elif son == "?":
+        g = 0.75 + 0.25 * o
+    elif n <= 6:
+        g = 0.62 + 0.25 * o
+    else:
+        g = 0.48 + 0.28 * o
+    if SOZ_DEVAM.match(sonraki.strip()):
+        g += 0.12
+    return round(g, 3)
+
+
+def oda_tonu(n: int, db: float = -58.0, tohum: int = 0) -> np.ndarray:
+    """Yumuşak (alçak geçiren) gürültü: boşluk dijital sıfır olunca anlatım kesik kesik duyuluyordu."""
+    r = np.random.default_rng(tohum + n).standard_normal(n).astype(np.float32)
+    r = np.convolve(r, np.ones(40, np.float32) / 40, mode="same")
+    return (r / (np.abs(r).max() + 1e-9) * 10 ** (db / 20)).astype(np.float32)
+
+
+def tempo_uygula(x: np.ndarray, tempo: float) -> np.ndarray:
+    """Perdeyi değiştirmeden tempo (ffmpeg atempo, bellekte)."""
+    if abs(tempo - 1.0) < 1e-3 or not len(x):
+        return x
+    r = subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-af",
+                        f"atempo={tempo}", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-"],
+                       input=x.astype("<f4").tobytes(), capture_output=True, check=True)  # fmt: skip
+    return np.frombuffer(r.stdout, dtype="<f4").astype(np.float32)
+
+
 def _oynama(onceki: str, sonraki: str) -> float:
     """0-1 arası, metinden türeyen (tekrarlanabilir) oynama."""
     return int(hashlib.sha1((onceki + "|" + sonraki).encode()).hexdigest()[:4], 16) / 0xFFFF
@@ -403,6 +458,7 @@ def seslendir(
     aralar: tuple[float, float, float] | None = None,
     motor: str = "chatterbox",
     tonlar: list[str] | None = None,
+    ritim: Ritim | None = None,
 ) -> tuple[Path, list[Zaman], list[dict]]:
     """bloklar: (bölüm no, anlatım). Tek WAV + blok başına zaman aralığı + parça denetim kaydı döner.
 
@@ -457,28 +513,40 @@ def seslendir(
     if yanlis := [(bi, pi) for (bi, pi), (f, _) in secim.items() if f >= 1.0]:
         raise AnlatimHatasi(f"{DENEME} denemede sayısı doğru okunmayan parça: {yanlis} (ses/denetim.json)", kayit)
     metinler = {(bi, pi): p for bi, pi, p in parcalar}
-    toplam, zamanlar, an = [], [], 0.0
+
+    def bosluk(sn: float) -> np.ndarray:
+        n = int(sn * SR)
+        return oda_tonu(n, ritim.oda_db, len(toplam)) if ritim else np.zeros(n, np.float32)
+
+    toplam: list[np.ndarray] = []
+    zamanlar, an = [], 0.0
     for bi, (bolum, _) in enumerate(bloklar):
         if bi:
             ara = ara_bolum if bolum != bloklar[bi - 1][0] else ara_blok
-            if motor in ("ming", "eleven") and bolum == bloklar[bi - 1][0]:
-                son_cumle = parcala(bloklar[bi - 1][1], 1)[-1:] or [""]
-                ilk_cumle = parcala(bloklar[bi][1], 1)[:1] or [""]
+            son_cumle = parcala(bloklar[bi - 1][1], 1)[-1:] or [""]
+            ilk_cumle = parcala(bloklar[bi][1], 1)[:1] or [""]
+            if ritim:
+                ara = anlati_arasi(son_cumle[0], ilk_cumle[0], "bolum" if bolum != bloklar[bi - 1][0] else "sahne")
+            elif motor in ("ming", "eleven") and bolum == bloklar[bi - 1][0]:
                 ara = cumle_arasi(son_cumle[0], ilk_cumle[0], sahne_siniri=True)
-            toplam.append(np.zeros(int(ara * SR), np.float32))
-            an += ara
+            toplam.append(bosluk(ara))
+            an += len(toplam[-1]) / SR
         bas = an
         pis = sorted(pi for b, pi in secim if b == bi)
         for j, pi in enumerate(pis):
             x = sessizlik_kirp(wav_oku(secim[(bi, pi)][1]))
+            if ritim:
+                x = tempo_uygula(x, ritim.tempo)
             toplam.append(x)
             an += len(x) / SR
             if j < len(pis) - 1:
                 ara_p = ara_parca
-                if motor in ("ming", "eleven"):
+                if ritim:
+                    ara_p = anlati_arasi(metinler[(bi, pi)], metinler[(bi, pis[j + 1])])
+                elif motor in ("ming", "eleven"):
                     ara_p = cumle_arasi(metinler[(bi, pi)], metinler[(bi, pis[j + 1])])
-                toplam.append(np.zeros(int(ara_p * SR), np.float32))
-                an += ara_p
+                toplam.append(bosluk(ara_p))
+                an += len(toplam[-1]) / SR
         zamanlar.append(Zaman(round(bas, 3), round(an, 3)))
     yol = dizin / "anlatim.wav"
     wav_yaz(yol, np.concatenate(toplam))
