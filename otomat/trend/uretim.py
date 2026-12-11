@@ -619,6 +619,8 @@ def asama_muzik(d: Path, sen: dict, plan: dict, z: dict) -> Path:
 
     hedef = d / "ses" / "karisim.wav"
     bolumler = muzik.bolumler(plan["sahneler"], sen.get("muzik_plani"), plan["sure"])
+    if PROFIL.uzun:  # 12-11 Pompeii: 4-5 dk'lık parçalar (ACE-Step) üretilirken sistem belleği bitti, koşu öldürüldü
+        bolumler = muzik_bol(bolumler)
     tohum = sum(map(ord, d.name)) % 1000
     parcalar = muzik.uret(bolumler, d / "muzik", tohum)
     if not hedef.exists() or any(p.stat().st_mtime > hedef.stat().st_mtime for p in parcalar):
@@ -626,6 +628,23 @@ def asama_muzik(d: Path, sen: dict, plan: dict, z: dict) -> Path:
     _yaz(d / "muzik" / "bolumler.json", bolumler)
     print("müzik: " + ", ".join(f"{b['ruh']} {b['son'] - b['bas']:.0f} sn" for b in bolumler), flush=True)
     return hedef
+
+
+MUZIK_EN_UZUN = 150.0  # sn; uzun belgeselde tek müzik parçası (aynı ruh hâlinde ardışık parçalar çapraz geçişle)
+
+
+def muzik_bol(bolumler: list[dict], en_uzun: float = MUZIK_EN_UZUN) -> list[dict]:
+    """En_uzun'u aşan müzik bölümünü eşit, aynı ruhlu alt bölümlere böler (her biri ayrı tohumla üretilir)."""
+    import math
+
+    out = []
+    for b in bolumler:
+        n = max(1, math.ceil((b["son"] - b["bas"]) / en_uzun))
+        adim = (b["son"] - b["bas"]) / n
+        for k in range(n):
+            out.append({**b, "bas": round(b["bas"] + k * adim, 3), "son": round(b["bas"] + (k + 1) * adim, 3)})
+    out[-1]["son"] = bolumler[-1]["son"]
+    return out
 
 
 def gorselleri_hazirla(d: Path, kay: dict) -> None:

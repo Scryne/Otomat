@@ -113,3 +113,12 @@ def test_kisa_gorsel_araligi_komsu(monkeypatch):
     monkeypatch.setenv("OTOMAT_TREND_KANAL", "trend")
     s = [{"gorsel": f"G{i}"} for i in range(5)]
     assert senaryo.yakin_gorseller(s, 2) == {"G1", "G3"}
+
+
+def test_muzik_bol():
+    from otomat.trend import uretim
+
+    b = uretim.muzik_bol([{"bas": 0.0, "son": 65.0, "ruh": "merak"}, {"bas": 65.0, "son": 365.0, "ruh": "dram"}])
+    assert [x["ruh"] for x in b] == ["merak", "dram", "dram"]
+    assert all(x["son"] - x["bas"] <= 150.0 + 1e-6 for x in b) and b[-1]["son"] == 365.0
+    assert all(abs(x["son"] - y["bas"]) < 1e-6 for x, y in zip(b, b[1:], strict=False))
