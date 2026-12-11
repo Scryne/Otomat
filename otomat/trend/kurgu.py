@@ -1002,6 +1002,19 @@ def bellege_gore_isci(isci: int, bos_gb: float | None) -> int:
     return max(1, min(isci, int((bos_gb - 2.5) / 1.5)))
 
 
+GECICI_SN = 35 * 1024**2  # bayt/sn video; 11-26: 7 dk (420 sn) 4 işçiyle ~14 GB geçici kare
+
+
+def gecici_alan(dizin: Path) -> float:
+    """Çok işçili render'ın geçici kare ihtiyacı (bayt): plan süresi × GECICI_SN + 3 GB pay. 12-11: sabit 20 GB eşiği,
+    belgeselin 4 dakikalık parçasını (~8 GB ister) 19 GB boş diskte tek işçiye düşürüp ~4 kat yavaşlattı."""
+    try:
+        sure = float(json.loads((dizin / "plan.json").read_text(encoding="utf-8"))["sure"])
+    except (OSError, ValueError, KeyError):
+        return 20 * 1024**3
+    return sure * GECICI_SN + 3 * 1024**3
+
+
 def render(dizin: Path, cikti: Path, kalite: str = "standard", isci: int = 4) -> Path:
     import shutil as _sh
 
@@ -1009,7 +1022,7 @@ def render(dizin: Path, cikti: Path, kalite: str = "standard", isci: int = 4) ->
 
     # 11-26: 7 dk'lık video 4 işçiyle ~14 GB geçici kare istiyor. Ön tahmin kimi zaman sığar deyip yarıda ENOSPC
     # veriyor; boş yer 20 GB'ın altındaysa doğrudan tek işçi (kareleri diske yazmadan kodlayıcıya akıtır, yavaş ama sığar)
-    if isci > 1 and _sh.disk_usage(Path.home()).free < 20 * 1024**3:
+    if isci > 1 and _sh.disk_usage(Path.home()).free < gecici_alan(dizin):
         print("render: disk dar, tek işçiyle akış", flush=True)
         isci = 1
     if (yeni := bellege_gore_isci(isci, bos := bos_bellek_gb())) < isci:

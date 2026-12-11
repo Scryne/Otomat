@@ -137,3 +137,13 @@ def test_sahne_gorsel_hedef_ve_kucuk_url():
     assert (
         sahne_gorsel.kucuk_url(g) == "https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/B_c.jpg/330px-B_c.jpg"
     )
+
+
+def test_gecici_alan_sureye_gore(tmp_path):
+    import json
+
+    from otomat.trend import kurgu
+
+    (tmp_path / "plan.json").write_text(json.dumps({"sure": 240.0}), encoding="utf-8")
+    assert 10 * 1024**3 < kurgu.gecici_alan(tmp_path) < 13 * 1024**3
+    assert kurgu.gecici_alan(tmp_path / "yok") == 20 * 1024**3
