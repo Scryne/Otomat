@@ -180,37 +180,60 @@ def parca_projeleri(plan: dict, varlik: dict[str, Path], ses: Path, dizin: Path)
     return out
 
 
+PARCA_CRF = 18  # 12-11: CRF 16 ile 33 dk 6,4 GB (26 Mb/sn); parça + ham + son kopya diski doldurdu
+
+
 def parcalari_render(parcalar: list[dict], guncel, damgala) -> list[Path]:
-    """Her parçayı render eder (güncelse atlar), kare sayısını süreyle eşler (fazla kare kırpılır, eksik son kareyle
-    uzatılır). `guncel`/`damgala`: uretim'in proje özeti işlevleri."""
+    """Her parçayı render eder, kare sayısını süreyle eşler (fazla kare kırpılır, eksik son kareyle uzatılır) ve ham
+    render'ı siler (diskte yalnız parça kalır). Parça, damgası projenin şimdiki özetini taşıyorsa yeniden yapılmaz.
+    `guncel`/`damgala`: uretim'in proje özeti işlevleri (damga `parca.proje`)."""
     out = []
     for p in parcalar:
         ham = p["proje"].parent / "parca_ham.mp4"
         hedef = p["proje"].parent / "parca.mp4"
-        if not guncel(p["proje"], ham):
-            kurgu.render(p["proje"], ham)
-            damgala(p["proje"], ham)
-            hedef.unlink(missing_ok=True)
-            shutil.rmtree(p["proje"] / ".hyperframes" / "artifacts" / "snapshots", ignore_errors=True)
-        if not hedef.exists():
-            gerek = round(p["sure"] * kurgu.FPS)
-            var = kare_sayisi(ham)
-            vf = f"tpad=stop_mode=clone:stop={max(0, gerek - var)},trim=end_frame={gerek},setpts=PTS-STARTPTS"
-            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(ham), "-an", "-vf", vf, "-r", str(kurgu.FPS),
-                            "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-pix_fmt", "yuv420p",
-                            str(hedef)], check=True)  # fmt: skip
-            print(f"parça {p['proje'].parent.name}: {var} → {gerek} kare ({p['sure']:.1f} sn)", flush=True)
+        if guncel(p["proje"], hedef):
+            out.append(hedef)
+            continue
+        hedef.unlink(missing_ok=True)
+        kurgu.render(p["proje"], ham)
+        shutil.rmtree(p["proje"] / ".hyperframes" / "artifacts" / "snapshots", ignore_errors=True)
+        gerek = round(p["sure"] * kurgu.FPS)
+        var = kare_sayisi(ham)
+        vf = f"tpad=stop_mode=clone:stop={max(0, gerek - var)},trim=end_frame={gerek},setpts=PTS-STARTPTS"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(ham), "-an", "-vf", vf, "-r", str(kurgu.FPS),
+                        "-c:v", "libx264", "-preset", "medium", "-crf", str(PARCA_CRF), "-pix_fmt", "yuv420p",
+                        str(hedef)], check=True)  # fmt: skip
+        damgala(p["proje"], hedef)
+        ham.unlink(missing_ok=True)
+        print(f"parça {p['proje'].parent.name}: {var} → {gerek} kare ({p['sure']:.1f} sn)", flush=True)
         out.append(hedef)
     return out
 
 
+def loudnorm_suzgeci(ses: Path, lufs: float = -14.0) -> str:
+    """İki geçişli loudnorm'un ikinci geçiş süzgeci; ölçüm karışım WAV'ından (videoyu iki kez okumadan)."""
+    import json
+
+    olc = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(ses), "-af",
+                          f"loudnorm=I={lufs}:TP=-1.0:LRA=11:print_format=json", "-f", "null", "-"],
+                         capture_output=True, text=True, encoding="utf-8", errors="replace")  # fmt: skip
+    j = json.loads(olc.stderr[olc.stderr.rfind("{") : olc.stderr.rfind("}") + 1])
+    return (f"loudnorm=I={lufs}:TP=-1.0:LRA=11:measured_I={j['input_i']}:measured_TP={j['input_tp']}:"
+            f"measured_LRA={j['input_lra']}:measured_thresh={j['input_thresh']}:offset={j['target_offset']}:"
+            "linear=true")  # fmt: skip
+
+
 def birlestir(parcalar: list[Path], ses: Path, hedef: Path) -> Path:
-    """Parçaların görüntüsü uç uca + tam karışım sesi (tek parça; parça sınırında AAC boşluğu olmasın)."""
+    """Parçaların görüntüsü uç uca + tam karışım sesi (-14 LUFS) tek adımda: ara ham kopya yok (12-11 disk doldu).
+    Ses tek parça bindirilir, parça sınırında AAC boşluğu olmaz."""
     liste = hedef.with_suffix(".liste.txt")
     liste.write_text("".join(f"file '{p.resolve().as_posix()}'\n" for p in parcalar), encoding="utf-8")
+    gecici = hedef.with_name(hedef.stem + ".yaziliyor.mp4")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(liste), "-i", str(ses),
-                    "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-shortest",
-                    str(hedef)], check=True)  # fmt: skip
+                    "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", loudnorm_suzgeci(ses), "-c:a", "aac",
+                    "-b:a", "192k", "-ar", "48000", "-shortest", "-movflags", "+faststart", str(gecici)],
+                   check=True)  # fmt: skip
+    gecici.replace(hedef)
     return hedef
 
 

@@ -896,13 +896,9 @@ def asama_uzun_kurgu(d: Path, sen: dict, plan: dict, varlik: dict, kay: dict, ot
     for p in parcalar:
         _yaz(p["proje"].parent / "denetim.json", kurgu.denetle(p["proje"]))
     videolar = belgesel.parcalari_render(parcalar, guncel_render, render_damgala)
-    ham = d / "video_ham.mp4"
     son = d / "video.mp4"
-    if not ham.exists() or any(v.stat().st_mtime > ham.stat().st_mtime for v in videolar):
-        belgesel.birlestir(videolar, Path(ses), ham)
-        son.unlink(missing_ok=True)
-    if not son.exists():
-        ses_seviyesi(ham, son)
+    if not son.exists() or any(v.stat().st_mtime > son.stat().st_mtime for v in videolar):
+        belgesel.birlestir(videolar, Path(ses), son)  # birleştirme + -14 LUFS tek adımda
     print(f"belgesel: {len(videolar)} parça, {belgesel.sure_sn(son) / 60:.1f} dk", flush=True)
     return son
 
