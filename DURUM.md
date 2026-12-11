@@ -172,3 +172,14 @@ videosunu uçtan uca üretti) · Ön yüz ⚪ (arayüz yok; `site/` yalnız gizl
    `sirlar/elevenlabs.json` = {"anahtar": "..."} ve `config/trend_ses.json` = {"motor": "eleven", "ses": "<voice_id>"}.
 2. ~~Niş kararı~~ (11-30: Scryne bana bıraktı; 2027-01-23 ölçümüne kadar format sabit): konular dağınık (Wu-Tang, MotoGP, Miss Universe, Riemann). Tek açık vaka (Kapwing) büyümeyi niş daraltmaya
    bağlıyor; öneri spor hikâyeleri, karar Scryne'ın.
+
+### 12-10/11: Faz 23 spike (uzun belgesel, Pompeii)
+
+- `belgesel` profili ve hattı yazıldı (Roadmap Faz 23 "Mimari"); Pompeii belgeseli uçtan uca üretildi:
+  `calisma/belgesel/2026-12-10-pompeii/video.mp4` (32:42, 1080p30, -14 LUFS), kapak `kapak/kapak.jpg`, başlık
+  "Pompeii Was Stranger Than You Think". Ölçümler Roadmap Faz 23 tablosunda.
+- Asıl boşluk görsel: satırın anlattığı şeyin görseli havuzda yoktu; sahne odaklı arama anlamsız görsel oranını
+  aranan sahnelerde %49 → %20'ye indirdi.
+- Claude: bir belgesel bir 5 saatlik pencereyi aşıyor (eleştirmen en büyük kalem); eski hesabın haftalık limiti doldu,
+  Scryne hesap değiştirdi (12-11).
+- Yayında değil: Odd Chapters kanalı yok, açıklamadaki kredi listesi sığmıyor, anlatıcıyı Scryne onaylayacak.

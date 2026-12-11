@@ -831,6 +831,35 @@ bağlar. Aradaki fazlar projeye özeldir. Kararların gerekçesi `docs/Final-Dok
   kapalı. Kanallar silinmedi; geri açma yolu satırların yanında.
 - **Uyarı:** Arthur Revives the Past (YZ ağırlıklı, 57 dk, 4M izlenmeli video) 2026-12-07'de "unsatisfying or
   off-putting content" gerekçesiyle gelirden çıkarıldı. Görsel ağırlığı gerçek arşiv/müze/harita/stok; YZ görsel azınlık.
+- **Mimari (12-10/11, `belgesel-spike` → main):** ayrı motor yok; trend motoru `belgesel` profiliyle (`profil.py`:
+  `uzun=True`, `hesap="tarih"` → Odd Chapters'ın token ve markası). Konu `kanallar/belgesel/havuz.json` (88 büyük konu,
+  Wikipedia uzunluğu ölçülü) + editör + araştırma planı (`belgesel.py`: 6-10 ilgili makale, 25-35 Commons araması).
+  Senaryo 6-8 bölüm, ~4.500 kelime, bölüm yalnız iskeletin verdiği kaynakları görür; olgu denetimi bölüm bölüm ve yalnız
+  atıf yapılan kaynaklarla; görsel en çok 4 kez, 15 sahne arayla. Senaryodan sonra `sahne_gorsel.py`: tam uyan görseli
+  olmayan sahneye satırdan Commons sorgusu + kontak sayfasında görüntüyle seçim. Anlatım Ming + ritim son işlemi
+  (`anlatim.Ritim`: tempo 0,93, metne göre nefes, -58 dB oda tonu). Müzik parçası ≤ 150 sn. Video bölüm kartlarından
+  parçalara bölünür; parça başına eleştirmen ve render, parçalar uç uca + tam ses tek adımda -14 LUFS. Shorts yok.
+- **Spike ölçümü (Pompeii, 12-10/11; `calisma/belgesel/2026-12-10-pompeii/`):**
+
+  | Ölçüt | Sonuç |
+  | --- | --- |
+  | Süre | 32:42 (1.962 sn), 220 sahne, 4.465 kelime, 8 bölüm; 1080p30, -14,0 LUFS, kara kare yok |
+  | Ritim | Pompeii deneme metninde 143 kelime/dk, orta durak 0,63 sn, 80 sn'de 13,7 uzun durak (çıta 140-150 / ~0,55 / 9-11) |
+  | Görsel havuzu | 340 ham → süzgeç 129 (etkin 103) + sahne araması 76 = 207; kullanılan tekil 156, stok klip 18 |
+  | Anlamsız görsel (eleştirmen) | Sahne aramasından önce fotoğraf sahnelerinin ~%49'u; aranan görselde %20, eski havuzda %49. Toplam P0 58 |
+  | Tekrar | En çok kullanılan görsel 5 kez (plan_kur yedeği tavanı görmüyor), eleştirmen tekrar bulgusu 39 → 24 |
+  | Süre (kesintisiz tahmin) | kaynak+süzgeç ~15 dk, senaryo ~25 dk, denetim ~8 dk, sahne görseli ~12 dk, ses ~65 dk, stok ~6 dk, müzik ~3 dk, eleştirmen ~60 dk, render ~50 dk (4 işçi) / ~2 sa (tek işçi) → ~4-5 sa |
+  | Claude | Senaryo 36 çağrı (API eşdeğeri ~$6). Bir video bir 5 saatlik pencereyi aşıyor; en büyük kalem eleştirmenin görüntülü çağrıları (9 parça × sayfa). Eski hesabın haftalık limiti bu spike'ta doldu |
+  | Disk | CRF 16 ile 6,4 GB; parça + ham + son kopya diski 0'a indirdi → CRF 18, ham parça silinir, birleştirme tek adım |
+
+- **Spike sırasında düzelen kusurlar:** limit beklemesi iki ayrı pencereyi toplayıp koşuyu düşürüyordu; tam paketli
+  denetim tur başına ~37k token × 8; 4-5 dk'lık ACE-Step parçasında sistem belleği bitti (koşu öldürüldü); Commons küçük
+  resmi standart dışı genişlikte (320) HTTP 400 → seçici boş hücreye bakıp her şeyi reddetti; sabit 20 GB disk eşiği
+  parçaları tek işçiye düşürdü.
+- **Açık (yayından önce):** (1) açıklama 4.900 karakterde kesiliyor, 150+ görsel kredisi sığmıyor → kredi sayfası
+  (GitHub Pages) + açıklamada bağlantı; (2) eleştirmen örneklemeli (Claude payı); (3) eleştirmenin P0 anlamsız görsel
+  sahnelerine notuyla ikinci arama turu; (4) plan_kur yedek ataması tavanı görsün; (5) Scryne videoyu izleyip anlatıcıyı
+  onaylar; (6) Odd Chapters kanalı + yetki (Scryne).
 
 ### Faz 21: Tarih kanalı (2026-12-06, K-51, K-52)
 - **Neden:** Scryne (12-06): "başka bir kanal açsam oraya tarih videoları… ben herşeyi sana bırakıyorum… hedefimiz para
