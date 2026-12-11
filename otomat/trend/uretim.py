@@ -764,6 +764,13 @@ def calistir(konu: str | None = None, is_id: str | None = None, render_yap: bool
         grup = senaryo_m.grup_siniri(sen, gruplar)
         _yaz(d / "senaryo.json", sen)
         print(f"görsel eşleştirme: {len(degisen)} değişiklik, grup sınırı {len(grup)} sahne", flush=True)
+    if PROFIL.uzun and not sen.get("sahne_gorsel"):  # tam uyan görseli olmayan sahnelere hedefli arama (bir kez)
+        from otomat.trend import sahne_gorsel
+
+        sahne_gorsel.uygula(oturum, d, sen, kay, secim["secim"]["hikaye"])
+        gorselleri_hazirla(d, kay)
+        sen["sahne_gorsel"] = True
+        _yaz(d / "senaryo.json", sen)
     n = sum(len(s["anlatim"].split()) for s in sen["sahneler"])
     print(f"senaryo: {len(sen['sahneler'])} sahne, {n} kelime | tez: {sen.get('tez')}", flush=True)
     z = asama_ses(d, sen)

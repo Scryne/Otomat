@@ -122,3 +122,18 @@ def test_muzik_bol():
     assert [x["ruh"] for x in b] == ["merak", "dram", "dram"]
     assert all(x["son"] - x["bas"] <= 150.0 + 1e-6 for x in b) and b[-1]["son"] == 365.0
     assert all(abs(x["son"] - y["bas"]) < 1e-6 for x, y in zip(b, b[1:], strict=False))
+
+
+def test_sahne_gorsel_hedef_ve_kucuk_url():
+    from otomat.trend import kaynak, sahne_gorsel
+
+    s = [{"tur": "foto", "gorsel_uyum": 2}, {"tur": "foto", "gorsel_uyum": 0}, {"tur": "bolum"},
+         {"tur": "foto", "klip": {"id": 1}}, {"tur": "ifade", "gorsel_uyum": 1}, {"tur": "harita"}]  # fmt: skip
+    assert sahne_gorsel.hedef_sahneler(s) == [1, 4]
+    g = kaynak.Gorsel("File:A.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/A.jpg/1920px-A.jpg",
+                      3000, 2000, "image/jpeg", "CC0", "x", "Photo", "p")  # fmt: skip
+    assert sahne_gorsel.kucuk_url(g).endswith("/330px-A.jpg")
+    g.url = "https://upload.wikimedia.org/wikipedia/commons/0/05/B_c.jpg?utm_source=x"
+    assert (
+        sahne_gorsel.kucuk_url(g) == "https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/B_c.jpg/330px-B_c.jpg"
+    )
