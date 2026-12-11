@@ -66,7 +66,7 @@ def test_abonelik_limiti_dolunca_bekler_sonra_devam_eder(monkeypatch):
     o = llm.Oturum("t")
     assert o.sor("s", "m", model="kimi-k3") == "tamam"
     assert len(kayit) == 3 and uyku == [llm.LIMIT_BEKLE, llm.LIMIT_BEKLE]
-    assert o.limit_beklenen == 2 * llm.LIMIT_BEKLE
+    assert o.limit_toplam == 2 * llm.LIMIT_BEKLE and o.limit_beklenen == 0
 
 
 def test_limit_uzun_surerse_kosu_duser(monkeypatch):

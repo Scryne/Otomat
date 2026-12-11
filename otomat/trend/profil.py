@@ -4,6 +4,9 @@
   tazelik şartı var.
 - `tarih` (K-52, 2026-12-06): sıra dışı gerçek tarih. Konu sabit havuzdan (`kanallar/tarih/havuz.json`, Wikipedia
   "Unusual articles"tan TypeSafe ile süzülmüş), haber yok, video eskimez. Gerekçe: araştırma 17 bölüm 5.
+- `belgesel` (K-53, 2026-12-08): aynı kanalda (Odd Chapters; token ve marka `tarih`in) 30-40 dk uzun belgesel, büyük
+  ve bilinen konu ("X Was Stranger Than You Think"), Shorts yok. Gerekçe: araştırma 18. `uzun` bayrağı senaryo
+  ölçülerini, görsel havuzunu ve parçalı render'ı açar (`belgesel.py`).
 
 Etkin kanal `OTOMAT_TREND_KANAL` ortam değişkeniyle seçilir (varsayılan `trend`); günlük komut dosyası ayarlar.
 """
@@ -30,6 +33,8 @@ class Profil:
     donem: str = ""  # stok video seçim istemlerine eklenen dönem kuralı (boş: yok)
     donem_gorsel: str = ""  # Commons görsel seçicisine eklenen dar dönem kuralı
     bolum_renkleri: tuple[str, ...] = ("vurgu", "kirmizi", "mavi")  # bölüm kartı bandı, sırayla (kurgu.RENK adları)
+    uzun: bool = False  # 30-40 dk belgesel (K-53): uzun senaryo, büyük görsel havuzu, Shorts yok, bölüm bölüm render
+    hesap: str = ""  # YouTube hesabı/markası başka profilinse onun kimliği (token, marka.toml); boş: kendi kimliği
 
     @property
     def calisma(self) -> Path:
@@ -41,15 +46,15 @@ class Profil:
 
     @property
     def token(self) -> Path:
-        return KOK / "sirlar" / f"token_{self.id}.json"
+        return KOK / "sirlar" / f"token_{self.hesap or self.id}.json"
 
     @property
     def token_degiskeni(self) -> str:
-        return f"YT_TOKEN_JSON_{self.id.upper()}"
+        return f"YT_TOKEN_JSON_{(self.hesap or self.id).upper()}"
 
     @property
     def marka(self) -> Path:
-        return KOK / "kanallar" / self.id / "marka.toml"
+        return KOK / "kanallar" / (self.hesap or self.id) / "marka.toml"
 
     @property
     def havuz(self) -> Path:
@@ -81,6 +86,14 @@ TARIH_DONEM_GORSEL = """PERIOD STORY: the story happens in the past. Prefer peri
 documents, paintings, maps). A modern photo of a story place is kept only if the place itself fills the frame; drop
 any photo with aircraft parts, cars, modern signs, modern machines or modern-dressed people clearly in view."""
 
+BELGESEL_GIRIS = """You are the head writer of a long-form YouTube documentary channel. Each video is a 30-40 minute
+documentary about a BIG, famous subject from history that everyone thinks they already know (a city, an empire, a
+disaster, a legendary person), told through the strange, surprising and little-known TRUE details that make it
+"stranger than you think". Faceless, narrated, built on real archive photos, paintings, maps, objects and documents.
+People watch these in the evening or fall asleep to them: the voice is calm, unhurried and immersive, a storyteller
+walking you through the past, never a lecture and never hype. Viewers must leave knowing the whole story, the people
+in it and why it turned out the way it did, and remember three or four details they will retell to a friend."""
+
 PROFILLER = {
     "trend": Profil("trend", "Why It's Everywhere", "radar", True, 48, TREND_GIRIS, "the trending thing", "#FFD60A"),
     "tarih": Profil(
@@ -97,6 +110,21 @@ PROFILLER = {
         # 12-06 Norton: dönüşümlü mavi bölüm kartı kimlikte yoktu; kırmızı ve kâğıt bandı, ikisinde mürekkep yazı
         bolum_renkleri=("vurgu", "kagit"),
     ),  # arşiv kırmızısının ekran tonu (markadaki #B3261E koyu zeminde 2,9:1 kalıyor)
+    "belgesel": Profil(
+        "belgesel",
+        "Odd Chapters",
+        "havuz",
+        False,
+        None,
+        BELGESEL_GIRIS,
+        "the documentary's subject",
+        "#E5533D",
+        TARIH_DONEM,
+        TARIH_DONEM_GORSEL,
+        bolum_renkleri=("vurgu", "kagit"),
+        uzun=True,
+        hesap="tarih",
+    ),
 }
 
 

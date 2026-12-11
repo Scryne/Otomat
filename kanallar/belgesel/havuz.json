@@ -1,0 +1,442 @@
+[
+ {
+  "konu": "Pompeii",
+  "wiki": "Pompeii",
+  "bayt": 103171
+ },
+ {
+  "konu": "The Library of Alexandria",
+  "wiki": "Library of Alexandria",
+  "bayt": 91619
+ },
+ {
+  "konu": "Cleopatra",
+  "wiki": "Cleopatra",
+  "bayt": 215663
+ },
+ {
+  "konu": "Tutankhamun",
+  "wiki": "Tutankhamun",
+  "bayt": 159717
+ },
+ {
+  "konu": "The Great Pyramid of Giza",
+  "wiki": "Great Pyramid of Giza",
+  "bayt": 147534
+ },
+ {
+  "konu": "The Colosseum",
+  "wiki": "Colosseum",
+  "bayt": 71891
+ },
+ {
+  "konu": "The Terracotta Army",
+  "wiki": "Terracotta Army",
+  "bayt": 91314
+ },
+ {
+  "konu": "Stonehenge",
+  "wiki": "Stonehenge",
+  "bayt": 156338
+ },
+ {
+  "konu": "Alexander the Great",
+  "wiki": "Alexander the Great",
+  "bayt": 226800
+ },
+ {
+  "konu": "Hannibal",
+  "wiki": "Hannibal",
+  "bayt": 99797
+ },
+ {
+  "konu": "Julius Caesar",
+  "wiki": "Julius Caesar",
+  "bayt": 147426
+ },
+ {
+  "konu": "Sparta",
+  "wiki": "Sparta",
+  "bayt": 102142
+ },
+ {
+  "konu": "The Vikings",
+  "wiki": "Vikings",
+  "bayt": 211879
+ },
+ {
+  "konu": "Petra",
+  "wiki": "Petra",
+  "bayt": 91315
+ },
+ {
+  "konu": "Machu Picchu",
+  "wiki": "Machu Picchu",
+  "bayt": 125326
+ },
+ {
+  "konu": "Tenochtitlan",
+  "wiki": "Tenochtitlan",
+  "bayt": 42531
+ },
+ {
+  "konu": "Angkor Wat",
+  "wiki": "Angkor Wat",
+  "bayt": 87380
+ },
+ {
+  "konu": "The Silk Road",
+  "wiki": "Silk Road",
+  "bayt": 124921
+ },
+ {
+  "konu": "Easter Island",
+  "wiki": "Easter Island",
+  "bayt": 167271
+ },
+ {
+  "konu": "Troy",
+  "wiki": "Troy",
+  "bayt": 92940
+ },
+ {
+  "konu": "The Rosetta Stone",
+  "wiki": "Rosetta Stone",
+  "bayt": 82592
+ },
+ {
+  "konu": "The Antikythera Mechanism",
+  "wiki": "Antikythera mechanism",
+  "bayt": 139184
+ },
+ {
+  "konu": "Hagia Sophia",
+  "wiki": "Hagia Sophia",
+  "bayt": 222090
+ },
+ {
+  "konu": "The Fall of Constantinople",
+  "wiki": "Fall of Constantinople",
+  "bayt": 115893
+ },
+ {
+  "konu": "The Black Death",
+  "wiki": "Black Death",
+  "bayt": 136861
+ },
+ {
+  "konu": "The Knights Templar",
+  "wiki": "Knights Templar",
+  "bayt": 85317
+ },
+ {
+  "konu": "Genghis Khan",
+  "wiki": "Genghis Khan",
+  "bayt": 116643
+ },
+ {
+  "konu": "Joan of Arc",
+  "wiki": "Joan of Arc",
+  "bayt": 186623
+ },
+ {
+  "konu": "The Tower of London",
+  "wiki": "Tower of London",
+  "bayt": 108780
+ },
+ {
+  "konu": "The Spanish Armada",
+  "wiki": "Spanish Armada",
+  "bayt": 103585
+ },
+ {
+  "konu": "Henry VIII",
+  "wiki": "Henry VIII",
+  "bayt": 148679
+ },
+ {
+  "konu": "Elizabeth I",
+  "wiki": "Elizabeth I",
+  "bayt": 133007
+ },
+ {
+  "konu": "Leonardo da Vinci",
+  "wiki": "Leonardo da Vinci",
+  "bayt": 140594
+ },
+ {
+  "konu": "The Mary Rose",
+  "wiki": "Mary Rose",
+  "bayt": 123037
+ },
+ {
+  "konu": "Marco Polo",
+  "wiki": "Marco Polo",
+  "bayt": 114972
+ },
+ {
+  "konu": "Suleiman the Magnificent",
+  "wiki": "Suleiman the Magnificent",
+  "bayt": 96355
+ },
+ {
+  "konu": "Magellan's Voyage",
+  "wiki": "Magellan expedition",
+  "bayt": 95588
+ },
+ {
+  "konu": "The Salem Witch Trials",
+  "wiki": "Salem witch trials",
+  "bayt": 123460
+ },
+ {
+  "konu": "Blackbeard",
+  "wiki": "Blackbeard",
+  "bayt": 82545
+ },
+ {
+  "konu": "The Palace of Versailles",
+  "wiki": "Palace of Versailles",
+  "bayt": 98486
+ },
+ {
+  "konu": "Marie Antoinette",
+  "wiki": "Marie Antoinette",
+  "bayt": 131046
+ },
+ {
+  "konu": "Napoleon",
+  "wiki": "Napoleon",
+  "bayt": 187073
+ },
+ {
+  "konu": "The Mutiny on the Bounty",
+  "wiki": "Mutiny on the Bounty",
+  "bayt": 89584
+ },
+ {
+  "konu": "Captain James Cook",
+  "wiki": "James Cook",
+  "bayt": 202200
+ },
+ {
+  "konu": "The Mayflower",
+  "wiki": "Mayflower",
+  "bayt": 59251
+ },
+ {
+  "konu": "The Great Fire of London",
+  "wiki": "Great Fire of London",
+  "bayt": 63660
+ },
+ {
+  "konu": "The Titanic",
+  "wiki": "Titanic",
+  "bayt": 201745
+ },
+ {
+  "konu": "The Lusitania",
+  "wiki": "RMS Lusitania",
+  "bayt": 125601
+ },
+ {
+  "konu": "The Hindenburg",
+  "wiki": "Hindenburg disaster",
+  "bayt": 124449
+ },
+ {
+  "konu": "The California Gold Rush",
+  "wiki": "California gold rush",
+  "bayt": 113617
+ },
+ {
+  "konu": "Lewis and Clark",
+  "wiki": "Lewis and Clark Expedition",
+  "bayt": 82545
+ },
+ {
+  "konu": "The Oregon Trail",
+  "wiki": "Oregon Trail",
+  "bayt": 153062
+ },
+ {
+  "konu": "The Panama Canal",
+  "wiki": "Panama Canal",
+  "bayt": 171764
+ },
+ {
+  "konu": "The Eiffel Tower",
+  "wiki": "Eiffel Tower",
+  "bayt": 97841
+ },
+ {
+  "konu": "The Statue of Liberty",
+  "wiki": "Statue of Liberty",
+  "bayt": 135647
+ },
+ {
+  "konu": "The Brooklyn Bridge",
+  "wiki": "Brooklyn Bridge",
+  "bayt": 277541
+ },
+ {
+  "konu": "Krakatoa",
+  "wiki": "1883 eruption of Krakatoa",
+  "bayt": 48515
+ },
+ {
+  "konu": "The Great Chicago Fire",
+  "wiki": "Great Chicago Fire",
+  "bayt": 56389
+ },
+ {
+  "konu": "Rasputin",
+  "wiki": "Grigori Rasputin",
+  "bayt": 50729
+ },
+ {
+  "konu": "The Romanovs",
+  "wiki": "House of Romanov",
+  "bayt": 86011
+ },
+ {
+  "konu": "Nikola Tesla",
+  "wiki": "Nikola Tesla",
+  "bayt": 126183
+ },
+ {
+  "konu": "Harry Houdini",
+  "wiki": "Harry Houdini",
+  "bayt": 119130
+ },
+ {
+  "konu": "Amelia Earhart",
+  "wiki": "Amelia Earhart",
+  "bayt": 155153
+ },
+ {
+  "konu": "The Franklin Expedition",
+  "wiki": "Franklin's lost expedition",
+  "bayt": 135318
+ },
+ {
+  "konu": "Shackleton's Endurance",
+  "wiki": "Imperial Trans-Antarctic Expedition",
+  "bayt": 66419
+ },
+ {
+  "konu": "Scott of the Antarctic",
+  "wiki": "Terra Nova Expedition",
+  "bayt": 74320
+ },
+ {
+  "konu": "The Great Wall of China",
+  "wiki": "Great Wall of China",
+  "bayt": 65465
+ },
+ {
+  "konu": "The Forbidden City",
+  "wiki": "Forbidden City",
+  "bayt": 71689
+ },
+ {
+  "konu": "The Taj Mahal",
+  "wiki": "Taj Mahal",
+  "bayt": 81899
+ },
+ {
+  "konu": "Alcatraz",
+  "wiki": "Alcatraz Island",
+  "bayt": 60688
+ },
+ {
+  "konu": "Al Capone",
+  "wiki": "Al Capone",
+  "bayt": 98048
+ },
+ {
+  "konu": "The Dust Bowl",
+  "wiki": "Dust Bowl",
+  "bayt": 63250
+ },
+ {
+  "konu": "The Transatlantic Telegraph Cable",
+  "wiki": "Transatlantic telegraph cable",
+  "bayt": 50790
+ },
+ {
+  "konu": "The Wright Brothers",
+  "wiki": "Wright brothers",
+  "bayt": 156311
+ },
+ {
+  "konu": "The Pony Express",
+  "wiki": "Pony Express",
+  "bayt": 89767
+ },
+ {
+  "konu": "Neuschwanstein Castle",
+  "wiki": "Neuschwanstein Castle",
+  "bayt": 61001
+ },
+ {
+  "konu": "Vesuvius and Herculaneum",
+  "wiki": "Herculaneum",
+  "bayt": 48030
+ },
+ {
+  "konu": "The Mongol Empire",
+  "wiki": "Mongol Empire",
+  "bayt": 129469
+ },
+ {
+  "konu": "The Ottoman Janissaries",
+  "wiki": "Janissary",
+  "bayt": 80145
+ },
+ {
+  "konu": "The Samurai",
+  "wiki": "Samurai",
+  "bayt": 96850
+ },
+ {
+  "konu": "The Shogun's Edo",
+  "wiki": "Edo",
+  "bayt": 54910
+ },
+ {
+  "konu": "The Inca Empire",
+  "wiki": "Inca Empire",
+  "bayt": 117608
+ },
+ {
+  "konu": "The Maya",
+  "wiki": "Maya civilization",
+  "bayt": 192768
+ },
+ {
+  "konu": "The Lost Colony of Roanoke",
+  "wiki": "Roanoke Colony",
+  "bayt": 121978
+ },
+ {
+  "konu": "The Mary Celeste",
+  "wiki": "Mary Celeste",
+  "bayt": 62817
+ },
+ {
+  "konu": "The Voynich Manuscript",
+  "wiki": "Voynich manuscript",
+  "bayt": 156021
+ },
+ {
+  "konu": "The Dead Sea Scrolls",
+  "wiki": "Dead Sea Scrolls",
+  "bayt": 145491
+ },
+ {
+  "konu": "The Sutton Hoo Ship Burial",
+  "wiki": "Sutton Hoo",
+  "bayt": 105967
+ }
+]

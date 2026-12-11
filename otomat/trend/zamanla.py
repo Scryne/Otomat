@@ -41,6 +41,22 @@ def anlatici() -> tuple[str, str]:
     return MOTOR, KONUSMACI
 
 
+def ritim_ayari():
+    """Anlatı ritmi son işlemi (`anlatim.Ritim`, araştırma 19). `config/trend_ses.json` {"ritim": true/false,
+    "tempo": 0.93}; yazılmamışsa uzun belgeselde (K-53) açık, öbür kanallarda kapalı."""
+    import json
+
+    from otomat.film.anlatim import Ritim
+    from otomat.trend import profil
+
+    try:
+        a = json.loads(SES_AYAR.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        a = {}
+    acik = a.get("ritim", profil.aktif().uzun)
+    return Ritim(tempo=float(a.get("tempo", 0.93))) if acik else None
+
+
 TON_TABAN = "Natural, engaging documentary storyteller, conversational and confident."
 ARALAR = (0.22, 0.38, 0.85)  # parça, sahne, bölüm arası sessizlik (film: 0.30 / 0.65 / 1.40)
 ONCE = 0.12  # görüntü sesten biraz önce keser (J-kesme hissi)
@@ -130,7 +146,8 @@ def seslendir_ve_zamanla(sahneler: list[dict], dizin: Path, ses: str | None = No
         bloklar.append((bolum, sh["anlatim"]))
     tonlar = [ton_talimati(sh) for sh in sahneler]
     motor, varsayilan = anlatici()
-    wav, araliklar, denetim = seslendir(bloklar, ses or varsayilan, dizin, aralar=ARALAR, motor=motor, tonlar=tonlar)
+    wav, araliklar, denetim = seslendir(bloklar, ses or varsayilan, dizin, aralar=ARALAR, motor=motor, tonlar=tonlar,
+                                        ritim=ritim_ayari())  # fmt: skip
     toplam_ses = len(wav_oku(wav)) / SR
     wk = whisper_kelimeleri(wav)
     out = []

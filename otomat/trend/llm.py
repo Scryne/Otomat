@@ -51,7 +51,8 @@ class Oturum:
     def __init__(self, ad: str = ""):
         self.kimlik = f"otomat-{ad or 'trend'}-{uuid.uuid4().hex[:12]}"
         self.kullanim: list[dict] = []
-        self.limit_beklenen = 0.0  # sn; bu oturumda limit için beklenen toplam
+        self.limit_beklenen = 0.0  # sn; şu anki bekleme döneminde (başarılı çağrıda sıfırlanır)
+        self.limit_toplam = 0.0  # sn; oturum boyunca limit için beklenen toplam (rapor)
 
     def sor(self, sistem: str, mesaj: str, model: str = VARSAYILAN, en_cok: int = 8000, sicaklik: float = 0.7,
             deneme: int = 3, dusun: bool = True) -> str:  # fmt: skip
@@ -102,13 +103,17 @@ class Oturum:
         while True:
             try:
                 r = self._claude(govde, sure=max(toplam_sure, 300))
-                break
+                self.limit_beklenen = (
+                    0.0  # tavan tek bekleme dönemi içindir (12-10 belgesel: iki ayrı 5 sa penceresinin
+                )
+                break  # beklemesi toplanıp koşu sıfırlanmadan 1 dk önce düştü)
             except AbonelikLimiti as e:
                 if self.limit_beklenen >= LIMIT_BEKLE_EN_COK:
                     raise LLMHatasi(f"Claude limiti {self.limit_beklenen / 3600:.1f} sa sonra da dolu: {e}") from None
                 print(f"llm: Claude abonelik limiti dolu, {LIMIT_BEKLE // 60} dk bekleniyor ({e})", flush=True)
                 time.sleep(LIMIT_BEKLE)
                 self.limit_beklenen += LIMIT_BEKLE
+                self.limit_toplam += LIMIT_BEKLE
         u = r["usage"]
         self.kullanim.append({"model": r["model"], "girdi": u["input_tokens"], "cikti": u["output_tokens"],
                               "usd": u["usd"]})  # fmt: skip
