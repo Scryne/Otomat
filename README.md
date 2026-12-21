@@ -1,14 +1,10 @@
 # Otomat
 
-Sıfır sermayeyle YouTube içeriği üreten ve yayınlayan hat. Bugün yayındaki tek kol **One Ticket Back**: haftada bir
-8-11 dakikalık, anlatıcılı, animasyonlu tarih filmi ("What if you joined the Klondike Gold Rush in 1897?", tek kişinin
-ya da olayın gerçek hikâyesi) ve her filmden üç dikey kesit.
+Sıfır sermayeyle YouTube içeriği üreten ve yayınlayan hat. Etkin tek kol **3D şehir gelişimi** (Faz 24, hazırlık): bir şehrin
+yüzyıllar içindeki büyümesi, açık bina verisiyle Blender'da. Kod `spikes/sehir/`, gerekçe `docs/arastirma/20-3d-sehir.md`.
 
-Her film kaynaklıdır: senaryo Wikipedia'nın sabit revizyonundan yazılır, her cümle kaynakla satır satır karşılaştırılır,
-bitmiş anlatım Whisper'la geri dökülüp metinle ve sayılarla eşleştirilir.
-
-Shorts kanalları durdu: Lanternbug Tales (Orbit, K-33, 2026-10-18) ve Inkwell Oddities Stories (Earth, K-35,
-2026-10-23). Shorts motoru, profilleri ve testleri duruyor; geri açma tarifi `.github/workflows/gunluk.yml` başında.
+Önceki kollar (film, Shorts, spor, trend, tarih belgeseli) 2026-12-22'de durdu (K-54); kodları ve testleri duruyor. Aşağısı onları
+anlatır.
 
 ## Nasıl çalışır
 

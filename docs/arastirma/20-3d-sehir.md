@@ -1,0 +1,29 @@
+# 20 — 3D şehir gelişimi (2026-12-22)
+
+Tetik (Scryne, 12-22): "denediğimiz şeyler tutmuyor, daha farklı şeyler lazım" → "YouTube üzerinden devam edelim; three.js,
+Blender, mimarlık, lüks ev tasarımı" → "herşeyi sana bırakıyorum… önceki videolarla ilgili herşeyi unut" → "global kanal olacak".
+
+## Yöntem
+YouTube Data API, son 90 gün, 10 tür × 2 sorgu × 2 sıralama (izlenme + tarih). Tarih sıralaması batan kanalları da gösterir
+(araştırma 18 yalnız kazananlara bakmıştı). 1.244 kanal, 2025-06 sonrası açılan 744'ünün son 30 videosu ölçüldü.
+
+## Bulgular
+- **3D şehir gelişimi:** CityEons (Ekim 2026) 9 video, 6,9M izlenme, medyan 236K; TimeLoop medyan 65K; Urbavision 47K. Uzun video
+  (8-12 dk), anlatıcı yok, yıl sayacı + ekran yazısı.
+- **Anlatımlı 3D "nasıl çalışır":** Exploded Works medyan 103K; Keystone TV 8,6K.
+- **Lüks ev:** rastgele genç kanallarda uzun video medyanı ≥1K olan 0/4. Tutanlar çoğunlukla Shorts, Hindistan kitlesi.
+- **Fizik simülasyonu:** izleniyor, ağırlık Shorts.
+- **Risk, kalabalık:** 114 kanaldan 24'ünün medyanı ≥10K. Ekim'de açılan ~20 kanaldan 8'i 10K'yı geçti, Kasım-Aralık'ta açılan
+  ~35 kanaldan hiçbiri (bir kısmı çok yeni; elle sayım). Talep sürüyor: Torino 2 haftada 332K, Lahey 4 günde 96K.
+
+## Ayrışma
+Rakipler şehre uzaktan bakıyor. Biz: bina bazında kayıtlı yapım yılı, ünlü yapıya yakın plan (inşası), olayın kendisi (yangın).
+
+## Veri (Chicago)
+City of Chicago Building Footprints (yıl + kat), OSM (su, yol, park, yükseklik, building:part; ODbL atıf). Modele giren 71.925
+binanın %72'sinde yıl kayıtlı; kalanı komşudan örneklenir. Yüksekliğe göre imkânsız yıllar düzeltilir. Yıkılmış binalar
+temsilîdir; videoda "Undated and vanished buildings are modelled" yazar. 1833 kıyısı ve yangın sınırı yaklaşıktır.
+
+## Üretim ölçümü
+Blender 5.3.1 EEVEE, RTX 4060 Laptop, 1080p, 24 örnek. İki paralel süreç VRAM yüzünden tek süreçten yavaş (0,3 kare/sn).
+Binaları doğuş yılına göre 29 parçaya bölüp yalnız değişeni güncellemek kareyi ~1 sn'ye indirdi.
