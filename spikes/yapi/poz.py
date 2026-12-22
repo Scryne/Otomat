@@ -11,6 +11,8 @@ KAZ=[(0,(.10,-.98,.16),(-.12,-.24,.90),(0,.02,-.15),44,4,0),(.55,(.10,-1.06,-.10
 KAZMA=[(0,(.0,-.95,.35),(-.02,-.28,.90),(0,.02,-.11),40,0,0),(.75,(-.22,-.05,1.98),(-.05,-.42,1.22),(0,.05,-.03),0,-10,0),
  (1.0,(-.20,.05,1.98),(-.05,-.42,1.26),(0,.06,-.03),-4,-11,0),(1.35,(.0,-1.02,.02),(-.02,-.36,.74),(0,-.02,-.20),54,2,0),
  (1.55,(.0,-1.02,.0),(-.02,-.36,.74),(0,-.02,-.21),55,2,0),(2.0,(.0,-.90,.12),(-.02,-.26,.80),(0,.0,-.18),50,0,0),(2.6,(.0,-.95,.35),(-.02,-.28,.90),(0,.02,-.11),40,0,0)]
+MATKAP=[(0,(-.02,-.42,2.42),(0,-.40,1.32),(0,.0,-.04),-6,0,0),(.5,(-.02,-.42,2.47),(0,-.40,1.37),(0,.0,-.02),-7,2,0),(1.,(-.02,-.42,2.42),(0,-.40,1.32),(0,.0,-.04),-6,0,0)]
+ELSIZ=('tut','dur','egil','otur')
 def ara(L,t):
     t=t%L[-1][0]
     for a,b in zip(L,L[1:]):
@@ -35,14 +37,14 @@ def cerceve(x,y):
     x=x.normalized(); y=(y-x*y.dot(x)).normalized(); z=x.cross(y); return M((x,y,z)).transposed()
 def yerel(b,R):
     r=b.matrix_local.to_3x3(); return (r.inverted()@R@r).to_quaternion()
-def kur(ad,yer,yon,hareket,faz=0.,hiz=1.,kareler=range(1,481),fps=24,boy=1.):
+def kur(ad,yer,yon,hareket,faz=0.,hiz=1.,kareler=range(1,481),fps=24,boy=1.,eller=None):
     with bpy.data.libraries.load(K+"/karakter.blend") as (g,h): h.collections=["isci_"+ad]
     c=h.collections[0]; bpy.context.scene.collection.children.link(c)
     A=[o for o in c.objects if o.type=="ARMATURE"][0]; kok=bos("kok_"+ad); kok.location=yer; kok.rotation_quaternion=Q((0,0,1),yon); kok.scale=(boy,)*3
     A.parent=kok; A.location=(0,0,0); B=A.data.bones; P=A.pose.bones
     for p in P: p.rotation_mode="QUATERNION"
     # ayaklar
-    ay={"l":(V((.17,-.30,0)),.18),"r":(V((-.19,.20,0)),-.45)} if hareket!="tut" else {"l":(V((.13,-.06,0)),.2),"r":(V((-.13,.06,0)),-.3)}
+    ay={"l":(V((.17,-.30,0)),.18),"r":(V((-.19,.20,0)),-.45)} if hareket not in ELSIZ else {"l":(V((.15,-.52,0)),.15),"r":(V((-.15,-.46,0)),-.15)} if hareket=="otur" else {"l":(V((.13,-.06,0)),.2),"r":(V((-.13,.06,0)),-.3)}
     for y,(p,d) in ay.items():
         h_=B["foot_"+y].head_local; e=bos("ayak_"+y,kok); e.location=V((p.x,p.y,h_.z)); e.rotation_quaternion=(M.Rotation(d,3,"Z")@B["foot_"+y].matrix_local.to_3x3()).to_quaternion()
         d_=bos("diz_"+y,kok); d_.location=(p.x*1.6,-1.6,.6)
@@ -60,14 +62,16 @@ def kur(ad,yer,yon,hareket,faz=0.,hiz=1.,kareler=range(1,481),fps=24,boy=1.):
         # avuç yönü: başparmak tarafından bağımsız, parmak ucu bükülme yönü
         uc=B["middle_03_"+y].tail_local-B["middle_01_"+y].head_local; n=F.col[2]; s=1 if uc.dot(n)>0 else -1
         el[y]+=(s,)
-        if hareket!="tut" or y=="l":
+        if hareket not in ELSIZ or (hareket=="tut" and y=="l") or (eller and y in eller):
             for pr in("index","middle","ring","pinky"):
                 for i,a in ((1,48),(2,62),(3,45)):
                     b=P[f"{pr}_0{i}_{y}"]; b.rotation_quaternion=yerel(B[b.name],M.Rotation(math.radians(a)*s,3,F.col[0]))
             for i,a in ((1,20),(2,30),(3,30)):
                 b=P[f"thumb_0{i}_{y}"]; b.rotation_quaternion=yerel(B[b.name],M.Rotation(math.radians(a)*s,3,F.col[0]))
-    alet=model({"kaz":"rusted_spade_01","kazma":"picke_dirty_01","tut":"wooden_lantern_01"}[hareket]); alet.parent=kok; alet.rotation_mode="QUATERNION"
-    LL={"kaz":KAZ,"kazma":KAZMA}.get(hareket); eski={}; kay=None; asim=0
+    if hareket in("dur","egil","otur"): alet=bos("yok",kok)
+    elif hareket=="matkap": alet=bos("matkap",kok); bpy.ops.mesh.primitive_cylinder_add(radius=.016,depth=1.25,location=(0,0,-.02)); q=bpy.context.object; q.parent=alet; q.data.materials.append(bpy.data.materials.get("rusty_metal_02") or bpy.data.materials.new("m"))
+    else: alet=model({"kaz":"rusted_spade_01","kazma":"picke_dirty_01","tut":"wooden_lantern_01"}[hareket]); alet.parent=kok; alet.rotation_mode="QUATERNION"
+    LL={"kaz":KAZ,"kazma":KAZMA,"matkap":MATKAP}.get(hareket); eski={}; kay=None; asim=0
     def yaz(o,yol,deg,f):
         if yol=="rotation_quaternion":
             n=(o.id_data.name,o.name); 
@@ -78,6 +82,9 @@ def kur(ad,yer,yon,hareket,faz=0.,hiz=1.,kareler=range(1,481),fps=24,boy=1.):
         t=f/fps*hiz+faz; nef=math.sin(t*1.9)
         if LL: Pu,H,pel,eg,bur,yuv=ara(LL,t)
         else: Pu,H,pel,eg,bur,yuv=None,None,V((.012*math.sin(t*.7),0,-.015)),3+nef,6*math.sin(t*.45),0
+        if hareket=="dur": bur*=.6
+        if hareket=="egil": q_=.5+.5*math.sin(t*1.3); pel=V((0,.10,-.20-.03*q_)); eg=54+7*q_; bur=5*math.sin(t*.8)
+        if hareket=="otur": pel=V((0,.02,-.46)); eg=6+nef*.6; bur=2*math.sin(t*.3)
         Rp=M.Rotation(math.radians(bur*.35),3,"Z")@M.Rotation(math.radians(eg*.45),3,"X")
         W=M.Translation(pel)@M.Translation(B["pelvis"].head_local)@Rp.to_4x4()@M.Translation(-B["pelvis"].head_local)
         p=P["pelvis"]; yaz(p,"location",B["pelvis"].matrix_local.to_3x3().inverted()@pel,f); yaz(p,"rotation_quaternion",yerel(B["pelvis"],Rp),f)
@@ -89,11 +96,12 @@ def kur(ad,yer,yon,hareket,faz=0.,hiz=1.,kareler=range(1,481),fps=24,boy=1.):
             # alet: +Z sapa (H) doğru; yüzey normali yukarı bakar, atışta yuvarlanır
             yan=ek.cross(V((0,0,1))).normalized(); R=M.Rotation(math.radians(yuv),3,ek)@cerceve(yan,ek.cross(yan)).to_3x3()
             Z=M((R.col[0],-R.col[1] if False else ek.cross(R.col[0]),ek)).transposed()
-            if hareket=="kaz": yaz(alet,"location",Pu+ek*.5,f)
+            if hareket in("kaz","matkap"): yaz(alet,"location",Pu+ek*.5,f)
             else:
                 Z=Z@M.Rotation(math.pi,3,"X")@M.Rotation(math.pi/2,3,"Z"); yaz(alet,"location",Pu+ek*.72,f)
             yaz(alet,"rotation_quaternion",Z.to_quaternion(),f)
             tut={"r":H-ek*.07,"l":H-ek*(.56 if hareket=="kaz" else .42)}
+        elif hareket!="tut": tut={k:v[0] for k,v in (eller or {}).items()}; ek=V((1,0,0))
         else:
             L=V((.36+.01*math.sin(t*.7),-.42,1.34+.01*nef)); ek=V((.55,-.8,0)).normalized()
             yaz(alet,"location",L-V((0,0,.50)),f); yaz(alet,"rotation_quaternion",Q((1,0,0),.05*math.sin(t*2.1))@Q((0,0,1),math.atan2(ek.y,ek.x)),f)
@@ -102,7 +110,11 @@ def kur(ad,yer,yon,hareket,faz=0.,hiz=1.,kareler=range(1,481),fps=24,boy=1.):
             omuz=W@B["upperarm_"+y].head_local
             yaz(d,"location",omuz+W.to_3x3()@V((.45 if y=="l" else -.45,.8,-.45)),f)
             if y not in tut:
-                yaz(e,"location",V((-.27,-.06,.86)),f); g=V((0,-.15,-1)); hed=cerceve(V((0,-1,0)),g); yaz(e,"rotation_quaternion",(hed@F.inverted()@Rh).to_quaternion(),f); continue
+                sg=1 if y=="l" else -1
+                if hareket=="egil": hp=V((sg*.13,-.30,.80)); g=V((-sg*.9,-.2,-.1)); ux=V((0,-.2,1))
+                elif hareket=="otur": hp=V((sg*.17,-.34,.60)); g=V((0,-1,-.2)); ux=V((-sg,0,0))
+                else: hp=V((sg*.27,-.06+.02*math.sin(t*.6+sg),.86)); g=V((0,-.15,-1)); ux=V((0,-1,0))
+                yaz(e,"location",hp,f); hed=cerceve(ux,g); yaz(e,"rotation_quaternion",(hed@F.inverted()@Rh).to_quaternion(),f); continue
             G=tut[y]
             if LL and y=="l":  # sol el, kolun yetiştiği en uzak noktaya kadar sapta kayar
                 u_=.56 if hareket=="kaz" else .42
@@ -111,7 +123,7 @@ def kur(ad,yer,yon,hareket,faz=0.,hiz=1.,kareler=range(1,481),fps=24,boy=1.):
             asim=max(asim,(G-omuz).length); g=(G-omuz); g=(g-ek*g.dot(ek)).normalized()
             # avuç sapa bakar: parmaklar g'ye dik gelir, avuç normali g yönünde
             eks=ek if (y=="l") else ek
-            if not LL: eks=-ek
+            if not LL: ek=V((1,0,0)) if hareket!='tut' else ek; eks=-ek
             en=None
             for us in(eks,-eks):
                 nz=g*s; fy=nz.cross(us); aday=cerceve(us,fy)

@@ -40,16 +40,19 @@ KIYAFET={ # ad: (ten, yaş, kas, kilo, boy, [(tür, ad, renk, kir)], saç)
  "b":("young_caucasian_male",.5,.85,.45,.5,[("clothes","toigo_wool_pants",(.10,.085,.07),.7),("clothes","toigo_ankle_boots_male",(.045,.03,.02),.6)],"short01"),
  "c":("middleage_african_male",.55,.8,.5,.52,[("clothes","toigo_basic_tucked_t-shirt",(.35,.30,.23),.75),("clothes","toigo_wool_pants",(.06,.065,.075),.6),("clothes","toigo_ankle_boots_male",(.05,.032,.02),.6)],"short04"),
  "d":("old_caucasian_male",.8,.6,.55,.5,[("clothes","elvs_male_shirt_untucked_bd1",(.17,.075,.055),.6),("clothes","toigo_wool_pants",(.085,.07,.05),.6),("clothes","toigo_ankle_boots_male",(.04,.028,.02),.6),("clothes","fedora01",(.07,.055,.04),.5)],None),
+ "e":("young_caucasian_male2",.56,.6,.5,.55,[("clothes","toigo_male_suit_3",(.055,.052,.055),.25),("clothes","toigo_ankle_boots_male",(.03,.022,.018),.4),("clothes","wdg_scruffy_beard",None,0)],"short02"),
+ "g":("old_caucasian_male",.82,.5,.55,.52,[("clothes","toigo_male_double-breasted_suit",(.09,.085,.08),.15),("clothes","toigo_ankle_boots_male",(.03,.022,.018),.3),("clothes","wdg_scruffy_beard",(.30,.29,.28),0)],"short01"),
+ "f":("young_caucasian_female",.56,.5,.45,.5,[("clothes","toigo_fisherman_sweater",(.10,.028,.035),.1),("clothes","toigo_long_full_skirt",(.075,.022,.028),.1),("clothes","toigo_ankle_boots_female",(.03,.02,.02),.2)],"rehmanpolanski_hair_bun_brown"),
 }
 for i,(ad,(ten,yas,kas,kilo,boy,kiy,sac)) in enumerate(KIYAFET.items()):
-    md=TS.get_default_macro_info_dict(); md.update(gender=1.0,age=yas,muscle=kas,weight=kilo,height=boy,proportions=.6)
+    md=TS.get_default_macro_info_dict(); md.update(gender=0.0 if 'female' in ten else 1.0,age=yas,muscle=kas,weight=kilo,height=boy,proportions=.6)
     r="african" if "african" in ten else "caucasian"; md["race"]={k:float(k==r) for k in ("asian","caucasian","african")}
     once=set(bpy.data.objects)
     h=HS.create_human(macro_detail_dict=md,feet_on_ground=True); h.name="isci_"+ad
     arm=HS.add_builtin_rig(h,"game_engine"); arm.name="iskelet_"+ad
     HS.set_character_skin(os.path.join(D,"skins",ten,[f for f in os.listdir(os.path.join(D,"skins",ten)) if f.endswith(".mhmat")][0]),h,skin_type="MAKESKIN")
     for t,x,renk,kir in kiy:
-        try: o=HS.add_mhclo_asset(mh(t,x),h,asset_type="Clothes",subdiv_levels=0); boya(o,renk,kir)
+        try: o=HS.add_mhclo_asset(mh(t,x),h,asset_type="Clothes",subdiv_levels=0); renk and boya(o,renk,kir); (lambda q:(setattr(q,'strength',.014),setattr(q,'mid_level',0)))(o.modifiers.new('d','DISPLACE')) if 'sweater' in x else 0
         except Exception as e: print("KIYAFET HATA",x,type(e).__name__,e)
     for t,x in ([("hair",sac)] if sac else [])+[("eyes","low-poly"),("eyebrows","eyebrow001")]:
         try: HS.add_mhclo_asset(mh(t,x),h,asset_type=t.capitalize(),subdiv_levels=0)
@@ -63,12 +66,12 @@ for i,(ad,(ten,yas,kas,kilo,boy,kiy,sac)) in enumerate(KIYAFET.items()):
 bpy.ops.file.pack_all()
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(K,"karakter.blend"),compress=True)
 # deneme karesi
-for i,a in enumerate(KIYAFET): bpy.data.objects["iskelet_"+a].location.x=i*1.1-1.65
+for i,a in enumerate(KIYAFET): bpy.data.objects["iskelet_"+a].location.x=i*1.05-3.1
 s=bpy.context.scene; s.render.engine="CYCLES"; s.cycles.samples=48; s.cycles.use_denoising=True
 p=bpy.context.preferences.addons["cycles"].preferences; p.compute_device_type="OPTIX"; p.get_devices()
 for d in p.devices: d.use=d.type=="OPTIX"
 s.cycles.device="GPU"; s.render.resolution_x,s.render.resolution_y=1280,720
-c=bpy.data.objects.new("k",bpy.data.cameras.new("k")); s.collection.objects.link(c); s.camera=c; c.location=(0,-5.2,1.3); c.rotation_euler=(1.5,0,0); c.data.lens=40
+c=bpy.data.objects.new("k",bpy.data.cameras.new("k")); s.collection.objects.link(c); s.camera=c; c.location=(0,-8.2,1.2); c.rotation_euler=(1.5,0,0); c.data.lens=40
 for loc,e,r in (((-3,-3,3),250,(1,.7,.4)),((3,2,2.5),200,(.5,.75,1)),((0,-5,2),60,(1,.9,.8))):
     L=bpy.data.lights.new("l","AREA"); L.energy=e; L.color=r; L.size=1; o=bpy.data.objects.new("l",L); o.location=loc; s.collection.objects.link(o)
     import mathutils; o.rotation_euler=(mathutils.Vector((0,0,1))-o.location).to_track_quat("-Z","Y").to_euler()
