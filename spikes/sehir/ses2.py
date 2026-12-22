@@ -6,12 +6,12 @@ O="cinematic orchestral documentary score, high production quality, wide stereo,
 B=[("a",0,14.5,"grand majestic opening, full orchestra swell, soaring strings and horns, awe, then dissolving into shimmer, "+O,90,1.05),
 ("b",12.5,46,"quiet wilderness at dawn, solo wooden flute, soft low strings, sparse piano, open air, gentle, "+O,72,.72),
 ("c",44.5,103,"hopeful pioneer theme, fiddle and acoustic strings, light hand percussion, steadily building momentum, "+O,104,.9),
-("d",101.5,121,"urgent dark tension, pounding low drums, brass swells, fast string ostinato, disaster, "+O,124,1.08),
+("d",100.3,121,"urgent dark tension, pounding low drums, brass swells, fast string ostinato, disaster, "+O,124,1.08),
 ("e",118.5,161,"solemn cello melody turning to resolve, warm strings, slow rising hope, rebuilding, "+O,80,.82),
-("f",159.5,224,"industrious gilded age theme, driving pizzicato strings, rhythmic percussion, proud brass melody, "+O,116,.95),
-("g",222.5,275,"elegant roaring twenties mood, muted trumpet and orchestra, brushed drums, sophisticated, bright, "+O,108,.92),
-("h",273.5,347,"nostalgic mid century theme, vibraphone, warm strings, clarinet, relaxed forward motion, "+O,96,.85),
-("i",345.5,380,"epic construction build, relentless staccato strings, big drums, rising brass, climbing to a huge climax, "+O,120,1.1),
+("f",155.2,224,"industrious gilded age theme, driving pizzicato strings, rhythmic percussion, proud brass melody, "+O,116,.95),
+("g",218.6,275,"elegant roaring twenties mood, muted trumpet and orchestra, brushed drums, sophisticated, bright, "+O,108,.92),
+("h",271.0,347,"nostalgic mid century theme, vibraphone, warm strings, clarinet, relaxed forward motion, "+O,96,.85),
+("i",344.2,380,"epic construction build, relentless staccato strings, big drums, rising brass, climbing to a huge climax, "+O,120,1.1),
 ("j",378,439,"modern uplifting orchestral electronic hybrid, pulsing synth arpeggio, strings, optimistic, spacious, "+O,112,.92),
 ("k",437,486,"serene warm finale, piano and lush strings, reflective, city lights at night, gentle resolving ending, "+O,76,.88)]
 json.dump({"isler":[dict(istem=p,bpm=b,sure=round(t1-t0+4),tohum=40+i,hedef=str(K/f"{a}.wav")) for i,(a,t0,t1,p,b,_) in enumerate(B)]},open(K/"is.json","w"))
@@ -21,6 +21,7 @@ def oku(p): return np.frombuffer(subprocess.run(["ffmpeg","-v","error","-i",str(
 top=np.zeros((N,2),np.float32)
 for a,t0,t1,_,_,kz in B:
     x=oku(K/f"{a}.wav"); g=np.abs(x).max(1); b=int(np.argmax(g>.01)); x=x[b:]; n=min(int((t1-t0)*SR),len(x),N-int(t0*SR)); x=x[:n]; bl=SR//2; e=np.sqrt(np.array([(x[i:i+bl]**2).mean() for i in range(0,n,bl)])); r_=np.sqrt((x**2).mean())
+    ek_=np.convolve(np.pad(np.repeat(e,1),6,"edge"),np.hanning(15)[1:-1]/np.hanning(15).sum(),"valid")[:len(e)]; kz_=np.clip((r_/(ek_+1e-6))**.5,.7,2.); x=x*np.interp(np.arange(n),np.arange(len(e))*bl+bl/2,kz_)[:,None].astype("f4") # yavaş düzey dengesi
     print(a,"sn",round(n/SR,1),"istenen",round(t1-t0,1),"rms",round(float(r_),3),"en sessiz yarım sn oranı",round(float(np.sort(e)[len(e)//20]/r_),2))
     t=np.arange(n)/SR; z=np.clip(t/(.05 if t0==0 else 1.5),0,1)*np.clip((n/SR-t)/(4 if t1==SURE else 1.8),0,1); i=int(t0*SR); top[i:i+n]+=x/(r_+1e-9)*.11*kz*np.sin(z[:,None]*np.pi/2)
 g=np.random.default_rng(3)

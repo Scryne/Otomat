@@ -41,10 +41,10 @@ def malz(ad):
 def degis(a,L): x=a.n("ShaderNodeValue"); x.outputs[0].default_value=0; L.append(x); return x.outputs[0]
 def gorsel(ad): i=bpy.data.images.load(KOK+ad); i.colorspace_settings.name="Non-Color"; return i
 IA,IB,IC=gorsel("maskA.png"),gorsel("maskB.png"),gorsel("maskC.png")
-def maske(a,im):
+def maske(a,im,ip="Linear"):
     g=a.n("ShaderNodeNewGeometry"); x=a.n("ShaderNodeSeparateXYZ"); a.b(x.inputs[0],g.outputs["Position"]); c=a.n("ShaderNodeCombineXYZ")
     a.b(c.inputs[0],a.m("DIVIDE",a.m("ADD",x.outputs[0],850.),1600.)); a.b(c.inputs[1],a.m("DIVIDE",a.m("ADD",x.outputs[1],800.),1600.))
-    t=a.n("ShaderNodeTexImage",image=im,extension="EXTEND",interpolation="Linear"); a.b(t.inputs[0],c.outputs[0]); s=a.n("ShaderNodeSeparateColor"); a.b(s.inputs[0],t.outputs[0]); return s.outputs,g.outputs["Position"],x.outputs
+    t=a.n("ShaderNodeTexImage",image=im,extension="EXTEND",interpolation=ip); a.b(t.inputs[0],c.outputs[0]); s=a.n("ShaderNodeSeparateColor"); a.b(s.inputs[0],t.outputs[0]); return s.outputs,g.outputs["Position"],x.outputs
 def ates(a,B,ft,pos): # yangın cephesi ışıması ve yanık
     yb=a.m("GREATER_THAN",B[2],.012); d=a.m("SUBTRACT",ft,B[2]); on=a.m("MULTIPLY",a.step(d,0.,.006),a.m("SUBTRACT",1.,a.step(d,.012,.05)))
     n=a.gur(pos,.55,4); ak=a.m("MULTIPLY",a.m("MULTIPLY",on,yb),a.step(n,.46,.2)); ko=a.m("MULTIPLY",a.m("MULTIPLY",a.step(d,.03,.03),a.m("SUBTRACT",1.,a.step(d,.05,.24))),a.m("MULTIPLY",yb,a.step(a.gur(pos,1.9,3),.55,.12))); ak=a.m("ADD",ak,a.m("MULTIPLY",ko,.16)); return ak,a.m("MULTIPLY",a.step(d,.01,.05),yb)
@@ -63,7 +63,7 @@ yolr=a.mix(mod,(.29,.235,.165),(.055,.057,.062)); z=a.mix(sehir,cay,kent); z=a.m
 prk=a.m("MULTIPLY",a.m("MULTIPLY",Aa[2],a.m("SUBTRACT",1.,Aa[1])),a.step(yy,1868.,25.)); z=a.mix(prk,z,a.mix(n2,(.035,.075,.018),(.085,.14,.04)))
 z=a.mix(a.m("MULTIPLY",a.m("MULTIPLY",a.step(Cc[0],.12,.3),a.step(a.m("SUBTRACT",yy,yer),2.,6.)),a.step(yy,1851.,3.)),z,(.075,.058,.045))
 z=a.mix(a.m("MULTIPLY",hr,.75),z,(.035,.038,.045)); dm=a.m("MULTIPLY",dv,a.m("GREATER_THAN",Bb[1],.02)); z=a.mix(a.m("MULTIPLY",dm,.85),z,(.80,.33,.03))
-ak,yk=ates(a,Bb,ft,pos); iz=a.m("MULTIPLY",yk,a.m("SUBTRACT",1.,a.step(yy,1872.5,5.))); z=a.mix(a.m("MULTIPLY",iz,.88),z,(.018,.015,.013))
+BbY,_,_=maske(a,IB,"Closest"); ak,yk=ates(a,BbY,ft,pos); iz=a.m("MULTIPLY",yk,a.m("SUBTRACT",1.,a.step(yy,1872.5,5.))); z=a.mix(a.m("MULTIPLY",iz,.88),z,(.018,.015,.013))
 a.b(p.inputs["Base Color"],z); p.inputs["Roughness"].default_value=.95; sk=a.m("MULTIPLY",a.m("MULTIPLY",a.m("MULTIPLY",gc,a.step(yy,1885.,20.)),a.m("MULTIPLY",Aa[1],sehir)),a.m("MULTIPLY_ADD",a.step(a.gur(pos,2.6,2),.5,.2),1.1,.12)); a.b(p.inputs["Emission Color"],a.mix(a.m("GREATER_THAN",sk,.001),(1.,.16,.012),(1.,.52,.18))); a.b(p.inputs["Emission Strength"],a.m("ADD",a.m("MULTIPLY",ak,3.2),a.m("MULTIPLY",sk,.55)))
 w=a.n("ShaderNodeBsdfPrincipled"); a.b(w.inputs["Base Color"],a.mix(n1,(.010,.050,.062),(.018,.078,.085))); w.inputs["Roughness"].default_value=.16; bu=a.n("ShaderNodeBump"); bu.inputs["Strength"].default_value=.10; bu.inputs["Distance"].default_value=.4
 wv=a.gur(pos,.7,5); a.b(bu.inputs["Height"],wv); a.b(w.inputs["Normal"],bu.outputs[0]); mx=a.n("ShaderNodeMixShader"); a.b(mx.inputs[0],suM); a.b(mx.inputs[1],p.outputs[0]); a.b(mx.inputs[2],w.outputs[0]); pus(a,o,mx.outputs[0])
@@ -91,7 +91,7 @@ mo=esk(2.5); fr=lambda v,l:a.m("FRACT",a.m("DIVIDE",v,l)); ara=lambda v,l,h:a.m(
 c1=a.m("MULTIPLY",ara(fr(u,2.9),.28,.72),ara(fr(zm,3.7),.24,.76)); c2=a.m("MULTIPLY",ara(fr(u,1.6),.10,.92),ara(fr(zm,3.9),.20,.97)); cam=a.m("ADD",a.m("MULTIPLY",c1,a.m("SUBTRACT",1.,mo)),a.m("MULTIPLY",c2,mo)); cam=a.m("MULTIPLY",cam,a.m("SUBTRACT",1.,cati))
 renk=a.mix(cam,duv,a.mix(mo,(.035,.04,.045),(.055,.075,.085))); ct=a.mix(a.gur(pos,.8,2),a.mix(sd,(.12,.115,.11),(.33,.31,.29)),(.17,.16,.15)); ct=a.mix(a.m("MULTIPLY",a.m("SUBTRACT",1.,esk(.5)),.7),ct,R0); renk=a.mix(cati,renk,ct)
 dip=a.n("ShaderNodeMapRange"); a.b(dip.inputs[0],zm); dip.inputs[2].default_value=26; dip.inputs[3].default_value=.55; renk=a.mix(1.,renk,a.mix(dip.outputs[0],(0.,0.,0.),(1.,1.,1.)),"MULTIPLY")
-ak,yk=ates(a,Bb,ft,pos); renk=a.mix(a.m("MULTIPLY",yk,a.m("LESS_THAN",yy,1872.6)),renk,(.012,.01,.009)); hr=degis(a,HA); gc=degis(a,GE); kyy=a.at("ky").outputs["Fac"]
+BbY,_,_=maske(a,IB,"Closest"); ak,yk=ates(a,BbY,ft,pos); renk=a.mix(a.m("MULTIPLY",yk,a.m("LESS_THAN",yy,1872.6)),renk,(.012,.01,.009)); hr=degis(a,HA); gc=degis(a,GE); kyy=a.at("ky").outputs["Fac"]
 yr=a.n("ShaderNodeValToRGB"); el=yr.color_ramp.elements; YR=[(1870,(.30,.012,.02)),(1895,(.62,.07,.02)),(1920,(.80,.30,.02)),(1945,(.62,.62,.10)),(1970,(.05,.50,.30)),(1995,(.02,.30,.66)),(2024,(.36,.12,.72))]
 while len(el)>1: el.remove(el[-1])
 el[0].position=0; el[0].color=(*YR[0][1],1)
@@ -143,17 +143,19 @@ for (i,j),K in KATLAR.items():
 for (i,j) in ((0,1),(1,1)):
     x,y=cx+(i-1)*W,cy; b=108*KH
     for q in range(7): cep.ek((x-2.6+q*.3,y-2.6+q*.3,b+q*12),(x+2.6-q*.3,y+2.6-q*.3,b+q*12+12),200+q,6 if q%2 else 7)
+yrenk=lambda y:tuple(float(np.interp(y,[q[0] for q in YR],[q[1][i] for q in YR])) for i in range(3))
 def sm(ad,renkler,rough,metal,emi=None):
     m,a,o,p,yy,ft=malz(ad); k=a.at("kl").outputs["Fac"]; r=None
     for e,c in renkler: r=a.mix(a.m("GREATER_THAN",k,e-.5),r or c,c)
-    a.b(p.inputs["Base Color"],r); p.inputs["Metallic"].default_value=metal; cm=a.m("COMPARE",k,2.,.1); gc=degis(a,GE); gg=a.n("ShaderNodeNewGeometry"); vs=a.n("ShaderNodeVectorMath",operation="SCALE"); a.b(vs.inputs[0],gg.outputs["Position"]); vs.inputs["Scale"].default_value=2.443; vf=a.n("ShaderNodeVectorMath",operation="FLOOR"); a.b(vf.inputs[0],vs.outputs[0]); wn=a.n("ShaderNodeTexWhiteNoise"); a.b(wn.inputs[0],vf.outputs[0]); a.b(p.inputs["Emission Color"],(1.,.66,.34,1.)); a.b(p.inputs["Emission Strength"],a.m("MULTIPLY",a.m("MULTIPLY",gc,cm),a.m("MULTIPLY",a.m("GREATER_THAN",wn.outputs[0],.68),.55))); a.b(p.inputs["Roughness"],a.m("SUBTRACT",rough,a.m("MULTIPLY",cm,rough-.12))); pus(a,o,p.outputs[0]); return m
+    a.b(p.inputs["Base Color"],a.mix(a.m("MULTIPLY",degis(a,HA),a.m("LESS_THAN",k,5.5)),r,yrenk(1973))); p.inputs["Metallic"].default_value=metal; cm=a.m("COMPARE",k,2.,.1); gc=degis(a,GE); gg=a.n("ShaderNodeNewGeometry"); vs=a.n("ShaderNodeVectorMath",operation="SCALE"); a.b(vs.inputs[0],gg.outputs["Position"]); vs.inputs["Scale"].default_value=2.443; vf=a.n("ShaderNodeVectorMath",operation="FLOOR"); a.b(vf.inputs[0],vs.outputs[0]); wn=a.n("ShaderNodeTexWhiteNoise"); a.b(wn.inputs[0],vf.outputs[0]); a.b(p.inputs["Emission Color"],(1.,.66,.34,1.)); a.b(p.inputs["Emission Strength"],a.m("MULTIPLY",a.m("MULTIPLY",gc,cm),a.m("MULTIPLY",a.m("GREATER_THAN",wn.outputs[0],.68),.55))); a.b(p.inputs["Roughness"],a.m("SUBTRACT",rough,a.m("MULTIPLY",cm,rough-.12))); pus(a,o,p.outputs[0]); return m
 celO,celV,celT=celik.bit("celik",sm("celik",[(0,(.42,.13,.055)),(1,(.40,.38,.35))],.6,.15)); cepO,cepV,cepT=cep.bit("cephe",sm("cephe",[(2,(.075,.055,.035)),(3,(.012,.012,.013)),(4,(.022,.022,.024)),(5,(.05,.05,.05)),(6,(.8,.8,.8)),(7,(.6,.04,.03))],.42,.5))
 print("sears kutu",len(celik.v),len(cep.v))
-EK=np.load(KOK+"ek.npz"); EV=EK["v"]; ne=len(EV)
-m,a,o,p,yy,ft=malz("ek"); r_=a.at("renk"); a.b(p.inputs["Base Color"],a.mix(a.m("MULTIPLY",degis(a,HA),.8),r_.outputs["Color"],(.09,.09,.095))); p.inputs["Roughness"].default_value=.7; pus(a,o,p.outputs[0]); ME=m
+EK=dict(np.load(KOK+"ek.npz")); EV=EK["v"]; _m=(EK["y0"]>1896)&(EK["y0"]<1897); _c=EV[:,:,:2].mean(1); EK["y0"]=EK["y0"]+np.where(_m,.95*np.mod(np.arctan2(_c[:,1]+22,_c[:,0]-8)/6.28318-.62,1),0).astype("f4"); ne=len(EV)
+m,a,o,p,yy,ft=malz("ek"); r_=a.at("renk"); a.b(p.inputs["Base Color"],a.mix(a.m("MULTIPLY",degis(a,HA),a.m("ADD",.8,a.m("MULTIPLY",a.at("hv").outputs["Fac"],.2))),r_.outputs["Color"],a.mix(a.at("hv").outputs["Fac"],(.09,.09,.095),a.at("hr").outputs["Color"]))); p.inputs["Roughness"].default_value=.7; pus(a,o,p.outputs[0]); ME=m
 def kutular(ad,v,renk): 
     n=len(v); f=(KF[None]+np.arange(n)[:,None,None]*8).astype("i4").ravel(); ob=kur(ad,(v.reshape(-1,3)*S).astype("f4"),f,np.full(n*6,4),{},None,ME); q=ob.data.attributes.new("renk","FLOAT_COLOR","FACE"); q.data.foreach_set("color",np.repeat(np.c_[renk,np.ones(n)],6,0).astype("f4").ravel()); return ob
-ekO=kutular("ek",EV,EK["renk"])
+ekO=kutular("ek",EV,EK["renk"]); _y=np.floor(EK["y0"]); _y=np.where((_y>=1965)&(_y<=1969),1969,_y); _z=EV[:,:,2].max(1); _hv=np.isin(_y,[u for u in np.unique(_y) if _z[_y==u].max()>40]).astype("f4"); _hr=np.array([[*yrenk(max(q,1870)),1.] for q in _y],"f4")
+q=ekO.data.attributes.new("hv","FLOAT","FACE"); q.data.foreach_set("value",np.repeat(_hv,6)); q=ekO.data.attributes.new("hr","FLOAT_COLOR","FACE"); q.data.foreach_set("color",np.repeat(_hr,6,0).ravel())
 def tekne(tip):
     v=[];r=[]
     def k(w,d_,z0,z1,c,x=0,y=0,t=1.,tx=None): 
@@ -221,7 +223,7 @@ kc=bpy.data.cameras.new("kam"); kam=bpy.data.objects.new("kam",kc); sc.collectio
 EH=EV[:,:,2]; EKH=EH.min(1)>3; eson=[None]
 es=lambda x:np.clip(x,0,1); yum=lambda x:(lambda t:t*t*(3-2*t))(es(x))
 DB=D["zb"]; DH,D0,D1,DT=D["h"],D["y0"],D["y1"],D["top"]>0; YAN=None
-bm=np.array(IB.pixels[:],"f4").reshape(2048,2048,-1)[:,:,2]; bi=np.clip(((D["v"][:,1]+8000)*.128).astype(int),0,2047); bj=np.clip(((D["v"][:,0]+8500)*.128).astype(int),0,2047); YAN=bm[bi,bj]; YAN[D1!=np.clip(D1,1871.5,1872)]=0
+bm=np.array(IB.pixels[:],"f4").reshape(2048,2048,-1)[:,:,2]; bi=np.clip(((D["v"][:,1]+8000)*.128).astype(int),0,2047); bj=np.clip(((D["v"][:,0]+8500)*.128).astype(int),0,2047); YAN=bm[bi,bj]; YAN[D1!=np.clip(D1,1871.5,1872)]=0; YIK=1871.86+.68*np.mod(np.abs(np.sin(D0.astype("f8")*7919.7+D1.astype("f8")*31.3))*43758.5453,1)
 ND=900; DN=np.load(KOK+"agac.npz"); rd=np.random.default_rng(9); bg_=np.array(IB.pixels[:],"f4").reshape(2048,2048,-1)[:,:,1]; yv,yu=np.nonzero((bm>.02)&(bg_<.02)); sc_=rd.integers(0,len(yv),ND); PX=(yu[sc_]+.5)/.128-8500; PY=(yv[sc_]+.5)/.128-8000; PB=bm[yv[sc_],yu[sc_]]; PG=rd.random(ND)
 m,a,o,p,yy,ft=malz("duman"); m.surface_render_method="BLENDED"; ua,ub,al_=a.at("ku").outputs["Fac"],a.at("kv").outputs["Fac"],a.at("al").outputs["Fac"]
 cv=a.n("ShaderNodeCombineXYZ"); a.b(cv.inputs[0],ua); a.b(cv.inputs[1],ub); a.b(cv.inputs[2],a.m("MULTIPLY",a.at("sd").outputs["Fac"],40.)); rr=a.m("SQRT",a.m("ADD",a.m("POWER",a.m("ABSOLUTE",ua),2.),a.m("POWER",a.m("ABSOLUTE",ub),2.))); nn=a.gur(cv.outputs[0],1.5,5)
@@ -246,7 +248,7 @@ for K in KARE:
     y,ft=K["yil"],K["ates"]
     if son.get("y")!=(y,ft):
         dur=1.2+DH/120; s=yum((y-D0)/dur); d=yum((D1+.7-y)/.7); 
-        if y<1872.6: d=np.where(YAN>.012,(1-.93*yum((ft-YAN-.02)/.06))*(1-yum((y-1871.85)/.6)),d); s=np.where(YAN>.012,np.where(ft>0,1,s)*(D0<1871.7),s)
+        if y<1872.6: d=np.where(YAN>.012,(1-.93*yum((ft-YAN-.02)/.06))*(y<YIK),d); s=np.where(YAN>.012,np.where(ft>0,1,s)*(D0<1871.7),s)
         q=s*d; co[:,2]=np.where(q<=.004,-3,np.where(DT,np.maximum(DH*q,.6),DB*q)*S); 
         for P_ in PARCA:
             z_=co[P_[1],2]
@@ -268,7 +270,7 @@ for K in KARE:
     ge=K.get("gece",0); duman_kur(ft,np.array(K["kam"],float),K["hedef"]); kar=lambda a,b:tuple(x+(y_-x)*ge for x,y_ in zip(a,b))
     ik=K.get('isik',0)
     for e in PE: e.inputs[0].default_value=kar((.60,.68,.78,1),(.16,.20,.34,1)); e.inputs[1].default_value=.70-(.60-(-.012)*ik)*ge; e.inputs[0].default_value=tuple(q*(1-ik)+w_*ik for q,w_ in zip(e.inputs[0].default_value,(.60,.68,.78,1))) if ik else e.inputs[0].default_value
-    bg.inputs[1].default_value=.70-(.662-.05*ik)*ge; sl.specular_factor=1-ge; sl.energy=6.6-(6.35 if K.get("isik",0)>0 else 5.4)*ge; sl.color=kar(K.get("gr",(1,.88,.72)),(.45,.58,1))
+    bg.inputs[1].default_value=.70-(.662-.05*ik)*ge; sl.specular_factor=(1-ge)*K.get("par",1); sl.energy=6.6-(6.35 if K.get("isik",0)>0 else 5.4)*ge; sl.color=kar(K.get("gr",(1,.88,.72)),(.45,.58,1))
     for ob,b_,fz in IS:
         q_=(ft-b_+.02)/.10; g_=max(0,1-abs(q_-.5)*2) if ft>0 else 0; ob.data.energy=9e4*g_*(.85+.15*math.sin(K["no"]*.9+fz)); ob.hide_render=bool(g_<=0)
     for n in Y: n.outputs[0].default_value=y

@@ -14,7 +14,7 @@ def yum(v,w=61): c=np.hanning(w+2)[1:-1]; c/=c.sum(); return np.convolve(np.pad(
 hx,hy=yum(e(lambda k:ll(k[1],k[2])[0])),yum(e(lambda k:ll(k[1],k[2])[1])); hz,az,uz,eg,mm=[yum(e(lambda k,i=i:k[i])) for i in (3,4,5,6,7)]
 A,E=np.radians(az),np.radians(eg); kx,ky,kz=hx+uz*np.sin(A)*np.cos(E),hy+uz*np.cos(A)*np.cos(E),hz+uz*np.sin(E)
 yil=egri(t,*zip(*YIL)); I=lambda T_,V_:np.interp(t,T_,V_); yy=lambda x:x*x*(3-2*x)
-ates=I([103,111.5,117.2],[.001,.60,1.03]); ates[t<103]=0; ates[t>117.2]=1.3
+ates=I([103,111.5,117.2,119.6],[.001,.60,1.03,1.3]); ates[t<103]=0; par=yy(I([315.5,318.5,324.5,327.5],[1,0,0,1]))
 gece=yy(I([99.5,103,116.6,120],[0,1,1,0])); son=yy(I([470,476],[0,1])); gece=np.maximum(gece,son*.97); isik=son
 harita=yy(I([438,440.5,452,454],[0,1,1,0])); dolgu=yy(I([453,455,467,469.5],[0,1,1,0]))
 kt=I([347,366],[0,116]); ct=I([349.5,368],[0,112]); an=I([371,375],[0,8]); ga=az+I([0,SURE],[8,8])+18*np.sin(t/47); gy=54-6*np.cos(t/31)
@@ -23,5 +23,5 @@ for i in range(len(t)):
     q=t[i]<9.5
     s=((120,120,9) if yil[i]>1974 else (0,0,0)) if q else (0,0,0) if t[i]<347 else (kt[i],ct[i],an[i])
     a=ates[i] if t[i]>12.5 else (1.3 if yil[i]>1872.6 else 0)
-    L.append(dict(no=i,t=round(float(t[i]),4),yil=float(yil[i]),ates=float(a),gece=float(gece[i]),isik=float(isik[i]),harita=float(harita[i]),dolgu=float(dolgu[i]),kam=[float(kx[i]),float(ky[i]),float(kz[i])],hedef=[float(hx[i]),float(hy[i]),float(hz[i])],mm=float(mm[i]),ga=float(ga[i]),gy=float(gy[i]),sears=[float(x) for x in s]))
+    L.append(dict(no=i,t=round(float(t[i]),4),yil=float(yil[i]),ates=float(a),gece=float(gece[i]),isik=float(isik[i]),harita=float(harita[i]),dolgu=float(dolgu[i]),kam=[float(kx[i]),float(ky[i]),float(kz[i])],hedef=[float(hx[i]),float(hy[i]),float(hz[i])],mm=float(mm[i]),par=round(float(par[i]),4),ga=float(ga[i]),gy=float(gy[i]),sears=[float(x) for x in s]))
 json.dump(L,open("calisma/sehir/film2.json","w")); json.dump(L[::3*FPS]+[L[-1]],open("calisma/sehir/on2.json","w")); print(len(L),"kare",len(L[::72]))

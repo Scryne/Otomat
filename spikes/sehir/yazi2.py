@@ -1,7 +1,7 @@
 # kareler + renk + yazı/etiket katmanı -> ffmpeg. yazi2.py kareler cikti.mp4 [ses.wav] | yazi2.py kareler --ornek n1,n2 kontak.jpg
 import json,sys,subprocess,math,os,functools,numpy as np
 from multiprocessing import Pool
-from PIL import Image,ImageDraw,ImageFont,ImageFilter,ImageEnhance
+from PIL import Image,ImageDraw,ImageFont,ImageFilter,ImageEnhance,ImageChops
 F="otomat/varliklar/fontlar/"; L=json.load(open("calisma/sehir/film2.json")); FPS=24; W,H=1920,1080; KX=111320*math.cos(math.radians(41.882))
 f=functools.lru_cache(None)(lambda a,b:ImageFont.truetype(F+a,b)); BB,BS,BM,BR="BarlowCondensed-Bold.ttf","BarlowCondensed-SemiBold.ttf","Barlow-Medium.ttf","Barlow-Regular.ttf"; AM=(255,184,77)
 NF=[(1833,350),(1840,4470),(1850,29963),(1860,112172),(1870,298977),(1880,503185),(1890,1099850),(1900,1698575),(1910,2185283),(1920,2701705),(1930,3376438),(1940,3396808),(1950,3620962),(1960,3550404),(1970,3366957),(1980,3005072),(1990,2783726),(2000,2896016),(2010,2695598),(2020,2746388),(2027,2746388)]
@@ -16,7 +16,7 @@ OLAY=[(13.2,19.2,"A RIVER MEETS A LAKE","Potawatomi country. By 1790, Jean Bapti
 (230.4,237.4,"WRIGLEY BUILDING, 1921","White terra cotta, 130 m (425 ft) tall"),(239,246.4,"TRIBUNE TOWER, 1925","141 m (462 ft), with a crown inspired by Rouen Cathedral"),(248.6,254.8,"BUCKINGHAM FOUNTAIN, 1927","Grant Park stands largely on land taken from the lake"),(257,262.6,"MERCHANDISE MART, 1930","The largest building in the world when it opens"),(264.6,271.6,"BOARD OF TRADE, 1930","184 m (605 ft). Chicago's tallest building until 1965"),
 (275.6,283,"A CENTURY OF PROGRESS, 1933","The city's second world's fair draws 48 million visitors in two years"),(295.6,303.6,"PEAK POPULATION, 1950","3.6 million people, a number Chicago has never reached again"),(314.6,323.4,"MARINA CITY, 1963","Two 65-story towers, the tallest apartment buildings in the world when finished"),(331,341.4,"JOHN HANCOCK CENTER, 1969","100 stories, 344 m (1,128 ft). The X-braces are part of the structure"),
 (347.6,364.6,"SEARS TOWER","Nine steel tubes, bundled into one. First beam: June 1971"),(369.4,377.4,"THE TALLEST BUILDING ON EARTH","It holds the title for nearly 25 years. Today: Willis Tower"),(384.4,391.4,"THE FLOOD BELOW, 1992","The river breaks into an old tunnel. 250 million gallons fill downtown basements"),(396.8,403,"MILLENNIUM PARK, 2004","A 24.5-acre park (9.9 ha) opens at the edge of downtown"),
-(404.6,411.8,"TRUMP TOWER, 2009","423 m (1,388 ft) with its spire"),(415,422.6,"ST. REGIS CHICAGO, 2020","365 m (1,198 ft). The tallest building in the world designed by a woman"),(429,436.8,"CHICAGO TODAY","From fewer than 100 people to 2.7 million in under 200 years"),(455,466.6,"LAND MADE SINCE 1833","Fill, including rubble from the 1871 fire, moved the shore east (1833 line approximate)"),(475.4,483.6,"WHICH CITY SHOULD GROW NEXT?","Tell us in the comments")]
+(404.6,411.8,"TRUMP TOWER, 2009","423 m (1,388 ft) with its spire"),(417.6,425.2,"ST. REGIS CHICAGO, 2020","365 m (1,198 ft). The tallest building in the world designed by a woman"),(429,436.8,"CHICAGO TODAY","From fewer than 100 people to 2.7 million in under 200 years"),(455,466.6,"LAND MADE SINCE 1833","Fill, including rubble from the 1871 fire, moved the shore east (1833 line approximate)"),(475.4,483.6,"WHICH CITY SHOULD GROW NEXT?","Tell us in the comments")]
 DON=[(1780,"POTAWATOMI COUNTRY"),(1803,"FRONTIER POST"),(1833,"FRONTIER TOWN"),(1848,"BOOM TOWN"),(1871.77,"THE GREAT FIRE"),(1871.81,"REBUILDING"),(1885,"THE FIRST SKYSCRAPERS"),(1909,"THE CITY PLANNED"),(1920,"THE ROARING TWENTIES"),(1930,"THE DEPRESSION YEARS"),(1941,"WAR AND POSTWAR"),(1958,"THE MODERN CITY"),(1974,"AGE OF THE SUPERTALLS"),(2000,"THE GLOBAL CITY")]
 # ad, enlem, boylam, tepe yüksekliği, ilk yıl, son yıl, öncelik (küçük = önemli), en çok uzaklık
 E=[("CHICAGO RIVER",41.8886,-87.6215,3,1700,1838,4,2600),("LAKE MICHIGAN",41.8800,-87.6090,3,1700,1870,3,4200),("LAKE MICHIGAN",41.8800,-87.5990,3,1925,3000,6,4200),("DU SABLE'S FARM",41.8897,-87.6232,9,1788,1801,1,2500),("KINZIE HOUSE",41.8897,-87.6232,9,1804,1833,3,1600),("FORT DEARBORN",41.88765,-87.62455,16,1803.8,1812.6,1,2500),("FORT DEARBORN",41.88765,-87.62455,16,1816.8,1855,1,2300),("WOLF POINT",41.8872,-87.6378,8,1822,1862,3,2300),
@@ -40,16 +40,16 @@ def etiket_plani(): # etiketlerin kare başına saydamlığı: çakışma çöz�
         for j,e in enumerate(E):
             if not e[4]<=y<=e[5]: continue
             q=izdus(K,e[1],e[2],e[3])
-            if q is None or q[2]>e[7]*1.62: continue
-            X,Y=q[0],q[1]-58; g=gen[j]
-            if X-g/2<30 or X+g/2>W-30 or Y<62 or Y>H-268 or (X+g/2>W-470 and Y<230): continue
-            if q[2]>e[7]*1.45 and j not in acik: continue
-            if 346<t<369 and (abs(X-izdus(K,41.8789,-87.6358,200)[0])<230 or e[6]>3): continue
+            if q is None or q[2]>e[7]*2.5: continue
+            X,Y=q[0],q[1]-54; g=gen[j]
+            if X-g/2<30 or X+g/2>W-30 or Y<62 or Y>H-262 or (X+g/2>W-470 and Y<230): continue
+            if q[2]>e[7]*2.3 and j not in acik: continue
+            if 346<t<379 and (abs(X-izdus(K,41.8789,-87.6358,200)[0])<230 or e[6]>3): continue
             aday.append((e[6]-(1.5 if j in acik else 0),q[2],j,(X-g/2,Y-34,X+g/2,Y+12),q[0],q[1]))
         yer=[]; yeni=set()
         for p,d_,j,k,qx,qy in sorted(aday):
-            if len(yer)>=9: break
-            if any(k[0]<r[2]+10 and k[2]>r[0]-10 and k[1]<r[3]+8 and k[3]>r[1]-8 for r in yer) or any(k[0]-6<a<k[2]+6 and k[1]-60<b<k[3]+4 for a,b in ((0,0),)): continue
+            if len(yer)>=11: break
+            if any(k[0]<r[2]+4 and k[2]>r[0]-4 and k[1]<r[3]+8 and k[3]>r[1]-8 for r in yer) or any(k[0]-6<a<k[2]+6 and k[1]-60<b<k[3]+4 for a,b in ((0,0),)): continue
             yer+= [k]; yeni.add(j)
         acik=yeni
         for j in yeni: A[i:i+4,j]=1
@@ -66,10 +66,18 @@ def yaz(im,xy,s,fo,a,capa="ls",renk=(255,255,255),ar=0,golge=1.):
     else: d.text((x,y),s,255,font=fo,anchor="ls")
     im.paste((0,0,0),b,k.filter(ImageFilter.GaussianBlur(max(3,hh*.09))).point(lambda v:int(min(255,v*1.5)*a*golge))); im.paste(renk,b,k.point(lambda v:int(v*a)))
 RK=[(1870,(226,72,58)),(1895,(238,126,78)),(1920,(243,178,96)),(1945,(222,212,132)),(1970,(108,204,166)),(1995,(104,172,228)),(2024,(156,138,226))]
+def _lut(): # gündüz rengi: S eğrisi + sıcak ışık, serin gölge; gece oranında azalır
+    x=np.linspace(0,1,256); e=x+.34*(x-.40)*x*(1-x)*4*.62; w=e**1.15; return [np.clip(e*(1+k*w)+g_*(1-e)**3*e*4,0,1)*255 for k,g_ in ((.070,-.04),(.008,-.01),(-.105,.04))]
+LUT=_lut(); ID=np.arange(256.)
 def kare(a):
     d,i=a; K=L[i]; t=i/FPS; y=K["yil"]; im=Image.open(f"{d}/{i:05d}.jpg").convert("RGB")
     if im.width!=W: im=im.resize((W,H),Image.BICUBIC)
-    g=K["gece"]; im=ImageEnhance.Color(ImageEnhance.Contrast(im).enhance(1.17-.07*g)).enhance(1.24); im=ImageEnhance.Brightness(im).enhance(1.06); im.paste((6,9,16),(0,0),GOL); im.paste((6,9,16),(0,0),UST)
+    g=K["gece"]
+    if g>.02: # ışık hâlesi: parlak yerlerin iki ölçekte bulanığı, ekran karışımı
+        x=np.asarray(im.resize((W//2,H//2),Image.BILINEAR),np.float32)/255; pr=x*np.clip((x.max(2,keepdims=True)-.34)/.4,0,1); q=Image.fromarray((pr*255).astype(np.uint8)); b1=np.asarray(q.filter(ImageFilter.GaussianBlur(4)),np.float32); b2=np.asarray(q.resize((W//8,H//8),Image.BILINEAR).filter(ImageFilter.GaussianBlur(7)).resize((W//2,H//2),Image.BICUBIC),np.float32)
+        im=ImageChops.screen(im,Image.fromarray(np.clip((b1*.55+b2*(1.1 if t>400 else .6))*g*np.array([1.05,.95,.82],np.float32),0,255).astype(np.uint8)).resize((W,H),Image.BICUBIC))
+    if K["harita"]<1: qk=(1-g)*(1-K["harita"]*.7); im=im.point([int(round(v)) for c in LUT for v in ID*(1-qk)+c*qk])
+    im=ImageEnhance.Color(ImageEnhance.Contrast(im).enhance(1.17-.07*g)).enhance(1.24); im=ImageEnhance.Brightness(im).enhance(1.06); im.paste((6,9,16),(0,0),GOL); im.paste((6,9,16),(0,0),UST)
     ust=pen(t,.4,5.4,.6); alt=yum((t-6.2)/.5)*(1-yum((t-484.2)/1))
     yaz(im,(W/2,262),"CHICAGO",f(BB,240),ust,"m",ar=28); yaz(im,(W/2,340),"230 YEARS, BUILDING BY BUILDING",f(BS,48),ust,"m",ar=6)
     if K["harita"]>.01: im.paste((6,9,16),(0,0),GOL.point(lambda v:int(v*.9*min(1,K["harita"]))))
