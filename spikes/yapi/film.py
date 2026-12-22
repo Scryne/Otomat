@@ -81,6 +81,10 @@ def yatak():
 @sahne
 def batis():
     bk(KUL=2.2); T.SUKES=(T.XS-1.3,T.XG+1.3); T.oda(isci=[],esyali=False); T.ust(); fon(); z=T.ZT
+    for o in bpy.data.objects:
+        if o.name.split(".")[0]=="yatak":   # yatak yüzeyi odanın içinden geçmesin
+            for v in o.data.vertices:
+                if T.XS-1.2<v.co.x<T.XG+1.2 and v.co.y<T.DER+.4: v.co.z-=2.5
     e=dunya_ata([(0,-10.4),(.44,-8.36),(1,-8.36)],("kiyi",),8.36)
     T.kamera([(0,(-6,-34,-4.5),(-1,0,-9.0),30),(.44,(-3,-30,-7.5),(0,0,-10.6),30),(1,(1,-17,-10.4),(.5,0,-12.0),30)])
     su_kutu(T.XS+.02,T.XG-.02,z-2.6,[(0,T.TAV-.02),(.50,T.TAV-.02),(.86,z-.25),(1,z-.6)])
@@ -88,7 +92,16 @@ def batis():
 @sahne
 def kazi():
     bk(KUL=6.4); T.SUKES=(T.XS-1.3,T.XG+1.3); T.oda(); T.ust(); fon(); z=T.ZT
-    d=[(0,-6.6),(.12,-6.6),(.20,-6.0),(.36,-5.9),(.44,-5.1),(.60,-5.0),(.68,-4.1),(.84,-4.0),(.92,-3.1),(1,-3.0)]; e=dunya_ata(d,("kiyi",))
+    d=[(0,-6.6),(.12,-6.6),(.20,-6.0),(.36,-5.9),(.44,-5.1),(.60,-5.0),(.68,-4.1),(.84,-4.0),(.92,-3.1),(1,-3.0)]
+    for o in bpy.data.objects:
+        if o.name.split(".")[0]=="yatak":   # yatak yüzeyi odanın içinden geçmesin
+            for v in o.data.vertices:
+                if T.XS-1.2<v.co.x<T.XG+1.2 and v.co.y<T.DER+.4: v.co.z-=6
+        if o.type=="MESH" and o.name.split(".")[0]=="dolgu":   # yan dolgu odanın içine taşmasın
+            for v in o.data.vertices:
+                w=o.matrix_world@v.co
+                if T.XS-.35<w.x<T.XG+.35: v.co.x+=(T.XS-.35 if w.x<0 else T.XG+.35)-w.x
+    e=dunya_ata(d,("kiyi",))
     # taş sıraları sırayla belirir
     L=sorted({round(o.location.z,2) for o in bpy.data.objects if o.data and o.name.startswith("k") and o.data.name.startswith("k") and o.data.materials and o.data.materials[0]==T.TAS and o.location.z>-2.4})
     for o in list(bpy.data.objects):
@@ -293,12 +306,12 @@ def kutu():
 def kizak():
     k=tersane(lambda t:120*soz(t/.98)**1.75); m=T.duz("kopuk",(.80,.86,.88),.6); L=T.R
     t0=SN*.40
-    for n_,b0,b1,vz in((5200,.03,.13,1.),(900,.14,.42,.55)):   # ön kenar suya girince iki yana ve ileri sıçrama
+    for n_,b0,b1,vz in((60000,.010,.040,1.),(16000,.03,.075,.6)):   # ön kenar suya girince iki yana ve ileri sıçrama
         P=[];Q=[];TT=[]
         for _ in range(n_):
             q=L.random(); y=L.uniform(-16,16); yan=L.random()<.45; y=math.copysign(15.8,y) if yan else y
-            P.append((232-q*44-(0 if not yan else -L.uniform(0,22)),y,-.2)); TT.append(t0+q*SN*.44+L.random()*.35); g=(1-.55*q)*vz
-            Q.append((L.uniform(-8,-2)*g if not yan else L.uniform(-3,1),(math.copysign(1,y)*L.uniform(1.5,7)*g if yan else L.uniform(-1.5,1.5)),L.uniform(1.5,9.5)*g))
+            tq=.47+q*.33; P.append((274.4-120*soz(tq/.98)**1.75+(L.uniform(-.8,0) if not yan else L.uniform(0,max(.5,min(26,q*40)))),y,-.2)); TT.append(tq*SN+L.random()*.10); g=(1-.55*q)*vz
+            vk=120*1.75/.98*soz(tq/.98)**.75/SN; Q.append((-vk*L.uniform(.92,1.25) if not yan else L.uniform(-3,1),(math.copysign(1,y)*L.uniform(1.5,7)*g if yan else L.uniform(-1.5,1.5)),L.uniform(1.5,9.5)*g))
         T.sacma(P,Q,TT,[L.uniform(b0,b1) for _ in P],m,taban=-1.)
     T.kamera([(0,(236,-62,13),(292,0,4),30),(1,(182,-74,17),(208,0,1.5),30)],f=22,el=.08)
 @sahne
@@ -417,7 +430,7 @@ def kilit(ustac,altac,buhar=None):
     for zz,xx in((.9,1.21),): T.silindir((xx-.12,.30,zz),(xx+.02,.30,zz),.03,D,16); bpy.ops.mesh.primitive_torus_add(major_radius=.09,minor_radius=.012,location=(xx-.14,.30,zz),rotation=(0,1.57,0)); bpy.context.object.data.materials.append(T.duz("vana",(.45,.05,.03),.5))
     T.cila(); return KP
 def buhar(t0,t1):
-    m=saydam("buhar",(.80,.86,.92),.035,.55); r=T.R; P=[(1.05,.30,.9)]*9000; T.sacma(P,[(r.uniform(-1.9,-.4),r.uniform(-.40,.45),r.uniform(-.40,.60)) for _ in P],[SN*t0+r.random()*SN*(t1-t0) for _ in P],[r.uniform(.002,.011) for _ in P],m,g=-.15,omur=.9)
+    m=saydam("buhar",(.62,.68,.74),.22,.42); r=T.R; P=[(1.05,.30,.9)]*25000; T.sacma(P,[(r.uniform(-1.9,-.4),r.uniform(-.40,.45),r.uniform(-.40,.60)) for _ in P],[SN*t0+r.random()*SN*(t1-t0) for _ in P],[r.uniform(.0010,.0032) for _ in P],m,g=-.15,omur=.9)
 @sahne
 def kilit1():
     kilit([(0,105),(1,105)],[(0,0),(1,0)]); T.kamera([(0,(.9,-2.6,4.6),(0,.2,2.2),34),(1,(.4,-3.6,3.3),(0,.2,1.5),32)],f=8,el=.01)

@@ -156,7 +156,7 @@ def saft(x=6.4,y=3.0):
             bpy.ops.mesh.primitive_uv_sphere_add(radius=.024,location=(x+.99*math.cos(a*.2244),y+.99*math.sin(a*.2244),z+.10),segments=10,ring_count=6) if z<ZT+1 else 0
             bpy.context.object.data.materials.append(DEMIR) if z<ZT+1 else 0
     m=duz("havuz",(.02,.028,.03),.05); bpy.ops.mesh.primitive_plane_add(size=5,location=(x-.2,y-.4,ZT-.16)); bpy.context.object.data.materials.append(m)
-SUKES=None; OLC=0
+SUKES=None; OLC=0; YAKIN=("oda_ny","oda_bk","karar","sonda","vurgun1","emily","mum","kum","yangin1","kilit3")   # yüz ve doku yakın planı: 2K doku
 def su():
     """kesit önünde yarı saydam su yüzü (derinlikle koyulaşır), arkada karanlık su, üstte dalgalı yüzey."""
     def renk(m,al):
@@ -326,9 +326,9 @@ def oda(isci=None,lamba=None,nem=.017,esyali=True,saftli=True):
     if nem: hava(); bpy.data.materials["nem"].node_tree.nodes["Volume Scatter"].inputs["Density"].default_value=nem
     return C
 def ciz(kod,yuzde=100,ornek=28,kareler=None,on=False,bulanik=True,poz_=.35):
-    import time
-    poz.cycles(S,ornek); c=S.cycles; c.max_bounces=5; c.diffuse_bounces=3; c.volume_bounces=0; c.transparent_max_bounces=8; c.use_adaptive_sampling=True; c.adaptive_threshold=.04; c.sample_clamp_indirect=3; c.caustics_reflective=c.caustics_refractive=False
-    r=S.render; r.resolution_x,r.resolution_y=1920,1080; r.resolution_percentage=yuzde; S.view_settings.view_transform="AgX"; S.view_settings.look="AgX - Medium High Contrast"; S.view_settings.exposure=poz_; r.image_settings.file_format="JPEG"; r.image_settings.quality=95; r.use_motion_blur=bulanik and (not on or OLC); r.motion_blur_shutter=.4
+    import time,ctypes; ctypes.windll.kernel32.SetPriorityClass(ctypes.c_void_p(-1),0x4000)   # düşük öncelik: makine kullanılırken yavaşlatmasın
+    poz.cycles(S,ornek); c=S.cycles; c.max_bounces=3; c.diffuse_bounces=2; c.volume_bounces=0; c.transparent_max_bounces=8; c.use_adaptive_sampling=True; c.adaptive_threshold=.04; c.sample_clamp_indirect=3; c.caustics_reflective=c.caustics_refractive=False
+    r=S.render; r.use_simplify=True; r.simplify_subdivision_render=6; c.texture_limit_render="2048" if kod in YAKIN else "1024"; r.resolution_x,r.resolution_y=1920,1080; r.resolution_percentage=yuzde; S.view_settings.view_transform="AgX"; S.view_settings.look="AgX - Medium High Contrast"; S.view_settings.exposure=poz_; r.image_settings.file_format="JPEG"; r.image_settings.quality=95; r.use_motion_blur=bulanik and (not on or OLC); r.motion_blur_shutter=.4
     for f in kareler or range(1,SON+1):
         y=f"{K}/cikti/{'on2' if on else 'film'}/{kod}{'_' if on else '/'}{f:04d}.jpg"
         if not on and os.path.exists(y): continue

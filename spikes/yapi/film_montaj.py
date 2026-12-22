@@ -7,7 +7,9 @@ B={k:(round(sinir(i)*FPS),round(sinir(i+1)*FPS)) for i,k in enumerate(I)}; SON=B
 at=lambda k,o=0.:(B[k][0]+o*(B[k][1]-B[k][0]))/FPS
 def oku(p,sr=SR): return np.frombuffer(subprocess.run(["ffmpeg","-v","error","-i",str(p),"-f","f32le","-ac","1","-ar",str(sr),"-"],capture_output=True,check=True).stdout,np.float32).copy()
 def bant(x,a,b):
-    F=np.fft.rfft(x); f=np.fft.rfftfreq(len(x),1/SR); F*=1/(1+(f/b)**4)*(1-1/(1+(f/max(a,1))**4)); return np.fft.irfft(F,len(x))
+    m=len(x); h=2**14 if m>2**14 else 2**9
+    h=-(-m//h)*h   # hızlı FFT uzunluğu
+    F=np.fft.rfft(x,h); f=np.fft.rfftfreq(h,1/SR); F*=1/(1+(f/b)**4)*(1-1/(1+(f/max(a,1))**4)); return np.fft.irfft(F,h)[:m]
 nr=lambda x:x/max(1e-9,np.abs(x).max()); egri=lambda *p:np.interp(t,[a for a,_ in p],[b for _,b in p])
 def pay(L,g=.5):
     """L: {kod: düzey}; sahnelerde açık, sınırlarda g sn yumuşak."""
@@ -69,7 +71,7 @@ def muzik():
     for j,(kod,ad,bas,g) in enumerate(P):
         a=at(kod); b=at(P[j+1][0]) if j+1<len(P) else T; x=oku(K/f"../../modeller/muzik/{ad}.mp3")[int(bas*SR):]; ge=2.5; i0=max(0,int((a-(ge/2 if j else 0))*SR)); i1=min(n,int((b+ge/2)*SR)); m=i1-i0
         while len(x)<m: h=int(3*SR); w=np.linspace(0,1,h); x=np.concatenate([x[:-h],x[-h:]*(1-w)+x[:h]*w,x[h:]])
-        x=x[:m]; r=np.sqrt(np.mean(x**2)); e=np.clip(np.minimum(np.arange(m)/(ge*SR) if j else np.arange(m)/(1.2*SR),(m-np.arange(m))/(ge*SR)),0,1); top[i0:i1]+=x/r*.052*g*np.sin(e*np.pi/2)
+        x=x[:m]; r=np.sqrt(np.mean(x**2)); e=np.clip(np.minimum(np.arange(m)/(ge*SR) if j else np.arange(m)/(1.2*SR),(m-np.arange(m))/(ge*SR)),0,1); top[i0:i1]+=x/r*.045*g*np.sin(e*np.pi/2)
     return top
 def ses():
     a=oku(K/"ses_film/anlatim.wav"); a=a/np.sqrt(np.mean(a[np.abs(a)>.02]**2))*.13; anl=np.zeros(n); anl[:min(n,len(a))]=a[:n]; olaylar(); od=olay.copy()
