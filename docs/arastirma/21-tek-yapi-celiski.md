@@ -26,4 +26,13 @@ Kod `spikes/yapi/`; Blender Cycles + OptiX. İşçiler MPFB (gövde ve kıyafet)
 
 ### Üretim ölçümü
 `calisma/yapi/cikti/keson_ornek.mp4`: 23 sn, 1080p24, 552 kare, 40 örnek, hareket bulanıklığı. Siyah kare ve donma yok. Anlatım, karışım içinde
-Whisper'la kelimesi kelimesine çözüldü. Scryne'ın izlemesi bekleniyor; tam filme ancak beğenirse girilir.
+Whisper'la kelimesi kelimesine çözüldü. Scryne beğendi, tam filme girildi (aşağıda).
+
+## Tam film: "This Room Under a River Had No Floor. Why Didn't It Flood?"
+Scryne örneği beğendi (12-22). `calisma/yapi/cikti/keson_film.mp4`: 7:05, 46 sahne, 1080p24, 10.196 kare, 735 MB. Yayın paketi `calisma/yapi/yayin/`
+(başlık, açıklama, 14 bölüm, 9 dil, iki kapak); kod `spikes/yapi/`.
+- **Denetim (`denetle.sh`, `hareket.py`, `yazi_bak.py`, `ses_olc.py`):** siyah kare ve donma yok; -15,1 LUFS, tepe -1,4 dBFS; 46 anlatım bloğu
+  Whisper'la çözüldü, tek sapma "caisson" → "Kaesong" (telaffuz yakın). İşaretlenen kare sıçramaları kesme, patlama ışığı ve kabarcık başlangıcı.
+- **Yeniden çizilen 12 sahne:** kızak, batış, kazı, kilit, denge, patlama, yangın (3), damar, pencere, final.
+- **Maliyet:** iki işçiyle ~1,7 sn/kare; ilk çizim ~5 saat, düzeltmeler ~2 saat (RTX 4060 Laptop, ekran kartı paylaşımlı).
+- **Kalan:** Scryne'ın izlemesi, global kanalın açılması, dikey kesitler.
