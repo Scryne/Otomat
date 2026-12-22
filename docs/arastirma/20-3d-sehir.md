@@ -36,3 +36,12 @@ Binaları doğuş yılına göre 29 parçaya bölüp yalnız değişeni güncell
   çok sayıda kamera durağı, kapanışta özet harita (dolgu alanları).
 - **Bizde eksik:** tek yapı etiketi, 7 olay yazısı; köprü, "L" hattı, tekne yok; ünlü yapılar düz kutu; ilk yıllar boş.
 - **Karar:** örnek kıyası geçmedi (belirgin biçimde iyi değil). Tam videodan önce bu eksikler kapanır, kıyas yinelenir.
+
+## Chicago tam film ve ikinci kıyas (2026-12-22)
+`calisma/sehir/cikti/chicago_tam.mp4`: 486 sn, 1080p24, 11.664 kare, -15,1 LUFS, tepe -1,3 dBFS; siyah kare yalnız kapanışta, donma ve
+sessizlik yok. 38 olay yazısı, 50'den fazla yapı ve semt etiketi. Render ~2 sa 10 dk (kare ~0,55 sn; yangında ~1,1 sn), müzik ~5 dk, kodlama ~6 dk.
+İlk tam çizimde bulunup düzeltilenler: su parlaması lekesi, yangın maskesi kenarında sahte alev çizgisi, yıkıntıların tek karede kaybolması,
+L'nin bir anda belirmesi, yıl haritasında ünlü kulelerin gri kalması, müzik bölümlerinin erken bitip boşluk bırakması.
+- **Kıyas (gözle, aynı dönem kareleri):** yakın plan, inşaat, olay sahnesi, yıl haritası ve gece finalinde öndeyiz; ışık artık denk.
+  CityEons hâlâ daha sık dokulu ve daha çok etiketli (bizde kare başına ortalama 2,8, onlarda çoğu zaman 5-10).
+- **Karar:** yayına aday. Müziğin kulağa nasıl geldiği ölçülemedi, Scryne dinleyecek. İzleyici tepkisi ancak yayınla ölçülür.

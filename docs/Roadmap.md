@@ -48,6 +48,9 @@ bağlar. Aradaki fazlar projeye özeldir. Kararların gerekçesi `docs/Final-Dok
 - **Kanıt ve ölçüm:** `docs/arastirma/20-3d-sehir.md`. Kod (spike): `spikes/sehir/`; çıktı `calisma/sehir/`.
 - **Bırakma kuralı:** ilk 6 tam videonun hiçbiri 28 günde 10.000 izlenmeyi geçmezse biçim yeniden açılır.
 
+**Durum 2026-12-22 sabah:** 8 dk 6 sn'lik Chicago filmi bitti ve denetlendi, ikinci kıyas yazıldı (araştırma 20): yayına aday. Başlık, bölümler,
+9 dil ve iki kapak adayı hazır. Kalan: Scryne'ın izleyip dinlemesi, global kanalın açılması, hattın `otomat/sehir` altına testli taşınması, ikinci şehir.
+
 ### Faz 1: İskelet ve sağlık
 - **İşler:** `uv init` paket yapısı (`otomat/` altında `veri`, `anlati`, `gorsel`, `ses`, `yayin`, `haydut`, `rapor`);
   ruff + pytest; `.github/workflows/ci.yml` (lint, test, duman: tek videoluk kuru koşu, yüklemesiz);
