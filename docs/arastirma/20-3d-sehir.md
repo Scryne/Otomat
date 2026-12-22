@@ -27,3 +27,12 @@ temsilîdir; videoda "Undated and vanished buildings are modelled" yazar. 1833 k
 ## Üretim ölçümü
 Blender 5.3.1 EEVEE, RTX 4060 Laptop, 1080p, 24 örnek. İki paralel süreç VRAM yüzünden tek süreçten yavaş (0,3 kare/sn).
 Binaları doğuş yılına göre 29 parçaya bölüp yalnız değişeni güncellemek kareyi ~1 sn'ye indirdi.
+
+## Chicago örneği ve CityEons kıyası (2026-12-22)
+Örnek: 76 sn, 1080p30, -14,1 LUFS, `calisma/sehir/cikti/chicago_ornek.mp4`. Kıyas: CityEons "New York" (3,6M izlenme), 0:00-1:20 ve
+5:30-8:50 aralığından alınan karelerle, gözle.
+- **Bizde güçlü:** olayın kendisi (gece yangını), yapı inşasına yakın plan (Sears: çelik, sonra cephe), temiz ve okunur ekran.
+- **Onlarda güçlü:** bilgi yoğunluğu (karede çoğu zaman 5-10 yapı/semt etiketi, dönem adı, yönetim), köprü, iskele, gemi, sık orman,
+  çok sayıda kamera durağı, kapanışta özet harita (dolgu alanları).
+- **Bizde eksik:** tek yapı etiketi, 7 olay yazısı; köprü, "L" hattı, tekne yok; ünlü yapılar düz kutu; ilk yıllar boş.
+- **Karar:** örnek kıyası geçmedi (belirgin biçimde iyi değil). Tam videodan önce bu eksikler kapanır, kıyas yinelenir.

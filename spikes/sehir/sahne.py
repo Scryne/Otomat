@@ -88,7 +88,7 @@ mo=esk(2.5); fr=lambda v,l:a.m("FRACT",a.m("DIVIDE",v,l)); ara=lambda v,l,h:a.m(
 c1=a.m("MULTIPLY",ara(fr(u,2.9),.28,.72),ara(fr(zm,3.7),.24,.76)); c2=a.m("MULTIPLY",ara(fr(u,1.6),.10,.92),ara(fr(zm,3.9),.20,.97)); cam=a.m("ADD",a.m("MULTIPLY",c1,a.m("SUBTRACT",1.,mo)),a.m("MULTIPLY",c2,mo)); cam=a.m("MULTIPLY",cam,a.m("SUBTRACT",1.,cati))
 renk=a.mix(cam,duv,a.mix(mo,(.035,.04,.045),(.05,.085,.11))); ct=a.mix(a.gur(pos,.8,2),a.mix(sd,(.12,.115,.11),(.33,.31,.29)),(.17,.16,.15)); ct=a.mix(a.m("MULTIPLY",a.m("SUBTRACT",1.,esk(.5)),.7),ct,R0); renk=a.mix(cati,renk,ct)
 dip=a.n("ShaderNodeMapRange"); a.b(dip.inputs[0],zm); dip.inputs[2].default_value=26; dip.inputs[3].default_value=.55; renk=a.mix(1.,renk,a.mix(dip.outputs[0],(0.,0.,0.),(1.,1.,1.)),"MULTIPLY")
-ak,yk=ates(a,Bb,ft,pos); renk=a.mix(a.m("MULTIPLY",yk,a.m("LESS_THAN",yy,1872.)),renk,(.012,.01,.009)); a.b(p.inputs["Base Color"],renk)
+ak,yk=ates(a,Bb,ft,pos); renk=a.mix(a.m("MULTIPLY",yk,a.m("LESS_THAN",yy,1872.6)),renk,(.012,.01,.009)); a.b(p.inputs["Base Color"],renk)
 a.b(p.inputs["Roughness"],a.m("SUBTRACT",.88,a.m("MULTIPLY",cam,.66))); a.b(p.inputs["Metallic"],a.m("MULTIPLY",a.m("MULTIPLY",cam,mo),.55)); a.b(p.inputs["Emission Color"],(1.,.17,.014,1.)); a.b(p.inputs["Emission Strength"],a.m("MULTIPLY",ak,5.)); pus(a,o,p.outputs[0]); MB=m
 co=np.zeros((nv,3),"f4"); co[:,:2]=D["v"]*S; D={k:D[k] for k in D.files}; _o=D["y1"]>2900
 _k=np.where(_o,np.searchsorted(np.quantile(D["y0"][_o],np.linspace(0,1,19)[1:-1]),D["y0"]),30+np.searchsorted(np.quantile(D["y1"][~_o],np.linspace(0,1,13)[1:-1]),D["y1"]))
@@ -180,7 +180,7 @@ for K in KARE:
     y,ft=K["yil"],K["ates"]
     if son.get("y")!=(y,ft):
         dur=1.2+DH/120; s=yum((y-D0)/dur); d=yum((D1+.7-y)/.7); 
-        if y<1872.6: d=np.where(YAN>.012,1-.93*yum((ft-YAN-.02)/.06),d); s=np.where(YAN>.012,np.where(ft>0,1,s)*(D0<1871.7),s)
+        if y<1872.6: d=np.where(YAN>.012,(1-.93*yum((ft-YAN-.02)/.06))*(1-yum((y-1871.85)/.6)),d); s=np.where(YAN>.012,np.where(ft>0,1,s)*(D0<1871.7),s)
         q=s*d; co[:,2]=np.where(q<=.004,-3,np.where(DT,np.maximum(DH*q,.6),DB*q)*S); 
         for P_ in PARCA:
             z_=co[P_[1],2]
