@@ -6,7 +6,7 @@ from temel import V,M,R,noise,FPS
 K=T.K; ARG=sys.argv[sys.argv.index("--")+1:]; KOD=ARG[0]
 Z=json.load(open(K+("/zaman.json" if os.path.exists(K+"/zaman.json") else "/zaman_taslak.json"),encoding="utf-8")); I=[z["kod"] for z in Z]
 def sinir(i): return 0. if i<=0 else Z[-1]["son"]+3.0 if i>=len(Z) else (Z[i-1]["son"]+Z[i]["bas"])/2
-i=I.index(KOD); BAS,BIT=sinir(i),sinir(i+1); N=round(BIT*FPS)-round(BAS*FPS); SN=N/FPS
+i=I.index(KOD if KOD!="kapak" else "bugun"); BAS,BIT=sinir(i),sinir(i+1); N=round(BIT*FPS)-round(BAS*FPS); SN=N/FPS
 soz=lambda q:max(0,min(1,q))   # 0..1
 ETIKET=[]   # (metin, dünya noktası, 0..1 baş, 0..1 son, renk, hiza)
 def etiket(m,p,a=0.,b=1.,renk="b",hiza="lm"): ETIKET.append((m,tuple(p),a,b,renk,hiza))
@@ -194,7 +194,7 @@ def yangin_ekle(cx,cz,anah,cy=.0):
         for f,w in((1,0),(N,N/FPS*.55)): z.inputs["W"].default_value=w; z.inputs["W"].keyframe_insert("default_value",frame=f)
         a=n.new("ShaderNodeMath"); a.operation="SUBTRACT"
         for k,r in anah: a.inputs[0].default_value=r; a.inputs[0].keyframe_insert("default_value",frame=1+k*(N-1))
-        l.new(u.outputs["Value"],a.inputs[1]); c=n.new("ShaderNodeMath"); c.operation="MULTIPLY_ADD"; l.new(z.outputs["Fac"],c.inputs[0]); c.inputs[1].default_value=3.9; mn=n.new("ShaderNodeMath"); mn.operation="MINIMUM"; mn.inputs[1].default_value=.42; l.new(a.outputs[0],mn.inputs[0]); l.new(mn.outputs[0],c.inputs[2]); e=n.new("ShaderNodeMapRange"); e.inputs[1].default_value=1.75; e.inputs[2].default_value=2.9; e.inputs[4].default_value=1; l.new(c.outputs[0],e.inputs[0])
+        l.new(u.outputs["Value"],a.inputs[1]); c=n.new("ShaderNodeMath"); c.operation="MULTIPLY_ADD"; l.new(z.outputs["Fac"],c.inputs[0]); c.inputs[1].default_value=3.9; mn=n.new("ShaderNodeMath"); mn.operation="MINIMUM"; mn.inputs[1].default_value=.42; l.new(a.outputs[0],mn.inputs[0]); l.new(mn.outputs[0],c.inputs[2]); e=n.new("ShaderNodeMapRange"); e.inputs[1].default_value=2.05; e.inputs[2].default_value=3.25; e.inputs[4].default_value=1; l.new(c.outputs[0],e.inputs[0])
         r=n.new("ShaderNodeValToRGB"); p=r.color_ramp.elements; p[0].color=(0,0,0,1); p[1].color=(1,.27,.018,1); o=p.new(.5); o.color=(.50,.035,.001,1); l.new(e.outputs[0],r.inputs[0]); l.new(r.outputs[0],b.inputs["Emission Color"]); nx=n.new("ShaderNodeSeparateXYZ"); l.new(g.outputs["True Normal"],nx.inputs[0]); lt=n.new("ShaderNodeMath"); lt.operation="LESS_THAN"; lt.inputs[1].default_value=-.5; l.new(nx.outputs[1],lt.inputs[0]); ks=n.new("ShaderNodeMath"); ks.operation="LESS_THAN"; ks.inputs[1].default_value=.12; py=n.new("ShaderNodeSeparateXYZ"); l.new(g.outputs["Position"],py.inputs[0]); l.new(py.outputs[1],ks.inputs[0]); cp=n.new("ShaderNodeMath"); cp.operation="MULTIPLY"; l.new(lt.outputs[0],cp.inputs[0]); l.new(ks.outputs[0],cp.inputs[1]); gc=n.new("ShaderNodeMath"); gc.operation="MULTIPLY"; gc.inputs[1].default_value=1.45; l.new(cp.outputs[0],gc.inputs[0]); l.new(gc.outputs[0],b.inputs["Emission Strength"])   # yalnız kesit yüzünde görünür
 @sahne
 def yangin1():
@@ -212,7 +212,7 @@ def yangin2():
     for x_,y_ in((-3.62,1.12),(-3.1,1.35),(-2.55,1.05),(-1.15,1.52),(-.7,1.2),(-1.75,1.7),(-2.2,2.3),(-5.3,2.02),(-3.9,2.2)): bpy.ops.mesh.primitive_uv_sphere_add(radius=.034,location=(x_,y_,t+.012)); bpy.context.object.data.materials.append(kz); T.isik((x_,y_,t-.07),5,(1,.36,.08),.03,titre=.6)
     T.isik((-2.2,1.3,z+1.0),20,(1,.60,.32),.4)
     d=bpy.data.materials["nem"].node_tree.nodes["Volume Scatter"].inputs["Density"]; d.default_value=.045
-    T.kesmeler([(0,[(0,(-1.6,-2.6,z+1.2),(-2.4,2.2,z+2.1),26),(1,(-2.4,-2.2,z+1.2),(-2.8,2.2,z+2.2),26)],None),(.50,[(0,(1.5,-9.8,t+1.5),(-1,0,t+1.4),29),(1,(-.5,-12.5,t+.9),(-1,0,t+.8),29)],None)])
+    T.kesmeler([(0,[(0,(-1.6,-2.3,z+1.2),(-2.4,2.2,z+1.95),28),(1,(-2.4,-1.9,z+1.2),(-2.8,2.2,z+2.05),28)],None),(.50,[(0,(1.5,-9.8,t+1.5),(-1,0,t+1.4),29),(1,(-.5,-12.5,t+.9),(-1,0,t+.8),29)],None)])
 @sahne
 def yangin3():
     bk(); T.oda(isci=[]); T.ust(); fon(); z=T.ZT; t=T.TAV; yangin_ekle(-2.0,t+1.0,[(0,2.5),(.50,2.3),(.92,-3.5),(1,-4)])
@@ -462,18 +462,18 @@ def mum():
 @sahne
 def denge():
     bk(); T.oda(isci=[a for a in T.ISCI if a[1] in(-10.4,-5.4)]); fon(); z=T.ZT; x=T.XS
-    su_kutu(x+.02,T.XG-.02,z-1.0,[(0,z-.9),(.30,z-.9),(.50,z+.42),(.60,z+.42),(.72,z-.9),(1,z-.9)]); r=T.R; m=T.duz("kabar",(.75,.93,1),.2,0,.8); P=[(x-.25-r.random()**2*.9,-.12+r.uniform(-.05,.05),z-.45) for _ in range(420)]
-    T.sacma(P,[(-r.uniform(.1,.7),r.uniform(-.03,.02),r.uniform(2.6,4.6)) for _ in P],[SN*.72+r.random()*2.4 for _ in P],[r.uniform(.02,.075) for _ in P],m,g=0,omur=2.6)
+    su_kutu(x+.02,T.XG-.02,z-1.0,[(0,z-.9),(.30,z-.9),(.50,z+.42),(.60,z+.42),(.72,z-.9),(1,z-.9)]); r=T.R; m=saydam("kabar",(.72,.92,1),.10,.85,.95); P=[(x-.25-r.random()**2*.9,-.12+r.uniform(-.05,.05),z-.45) for _ in range(2600)]
+    T.sacma(P,[(-r.uniform(.1,.7),r.uniform(-.03,.02),r.uniform(2.6,4.6)) for _ in P],[SN*.72+r.random()*2.4 for _ in P],[.008+.036*r.random()**2 for _ in P],m,g=0,omur=2.6)
     T.kamera([(0,(x+4.2,-6.6,z+1.5),(x+1.6,.5,z+.9),29),(.6,(x+3.4,-6.4,z+1.3),(x+1.2,.5,z+.8),29),(1,(x+1.4,-13,z+4.2),(x+.2,0,z+3.6),29)]); etiket("TOO LITTLE",(x+2.4,0,z-1.2),.36,.62,"b","lm"); etiket("TOO MUCH",(x+2.4,0,z-1.2),.76,1,"a","lm")
 # ================= 7 püskürme
 @sahne
 def patlama1():
     T.ayar("bk",N); T.nehir_genis(**SABAH); T.kiyilar(isikli=.02); T.boru_ada(T.KX,0,.16); r=T.R; x=T.KX-20; t0=SN*.20; gr=T.duz("camursu",(.30,.29,.27),.8); by=T.duz("kopuk",(.72,.76,.78),.7)
-    for n_,m,b0,b1,yay in((30000,by,.05,.36,.075),(12000,gr,.05,.34,.12),(420,gr,.35,1.0,.15)):
+    for n_,m,b0,b1,yay in((150000,by,.03,.13,.085),(70000,gr,.03,.14,.13),(260,gr,.25,.60,.15)):
         P=[(x+r.uniform(-1.6,1.6),r.uniform(-1.6,1.6),-1) for _ in range(n_)]; Q=[]
         for _ in P: v=54*r.random()**.30; a=r.uniform(0,6.283); k=yay*v*r.random()**.6; Q.append((k*math.cos(a)-.8,k*math.sin(a),v))
         T.sacma(P,Q,[t0+r.random()**1.4*SN*.42 for _ in P],[r.uniform(b0,b1) for _ in P],m,taban=-3)
-    e=poz.bos("sis"); q=T.duman(e,(x,0,40),16,16,.42,(.62,.63,.63)); q.scale=(9,9,.5)
+    e=poz.bos("sis"); q=T.duman(e,(x,0,40),16,16,1.3,(.62,.63,.63)); q.scale=(9,9,.5)
     for a,s,z in((0,(.01,.01,.01),0),(.20,(.01,.01,.01),0),(.42,(9,9,62),58),(.75,(17,17,72),64),(1,(26,26,62),52)): q.scale=s; q.location=(x,0,z); q.keyframe_insert("scale",frame=1+a*(N-1)); q.keyframe_insert("location",frame=1+a*(N-1))
     T.kamera([(0,(40,-190,16),(T.KX-22,0,16),36),(.2,(42,-192,15),(T.KX-22,0,18),35),(.5,(36,-205,12),(T.KX-22,0,66),26),(1,(28,-215,12),(T.KX-22,0,70),26)],f=22,el=.12); etiket("500 ft  /  150 m",(T.KX-52,0,146),.55,1,"a","rm")
 # ================= 8 kum
@@ -532,7 +532,7 @@ def sise():
     for i in range(210):
         o=bpy.data.objects.new("al",A.data); T.COL.objects.link(o); a=r.uniform(0,6.283); q=.50*r.random()**.5; y,zz=q*math.cos(a),1.5+q*math.sin(a); x=X-2.5+r.random()*7; v=.55*(1.15-q); e_=[r.uniform(0,6) for _ in range(3)]
         for f in(1,N): o.location=(x+v*(f/FPS-SN*.8),y,zz); o.rotation_euler=[c+f/FPS*.3 for c in e_]; o.keyframe_insert("location",frame=f); o.keyframe_insert("rotation_euler",frame=f)
-    kb=T.cam("kanb",(1,.93,.90),1.12)
+    kb=saydam("kanb",(1,.84,.78),.14,1.0,.96)
     for i in range(46):
         bpy.ops.mesh.primitive_uv_sphere_add(radius=1,segments=40,ring_count=24); o=bpy.context.object; bpy.ops.object.shade_smooth(); o.data.materials.append(kb); a=r.uniform(0,6.283); q=.42*r.random()**.5; s=r.uniform(.035,.15); x=X-.9+r.random()*3.6; t0=.60+.30*r.random()
         for f,k_ in((0,0),(t0,0),(min(.995,t0+.12),.8),(1,1)): o.scale=(max(.0001,s*k_),)*3; o.keyframe_insert("scale",frame=1+f*(N-1))
@@ -578,7 +578,7 @@ def pencere():
     k,A,al=poz.kur("e",(-.36,.42,0),math.pi,"otur",0,1,kareler=kr,boy=1.02,eller={"r":(V((-.03,-.50,1.10)),V((1,0,0)))}); k.parent=e
     try: s=poz.model("Rockingchair_01"); s.parent=e; s.location=(-.36,.30,0); s.rotation_euler=(0,0,math.pi)
     except Exception as h_: print("YOK",h_)
-    i=T.isik((-1.9,.25,1.35),42,(1,.62,.34),.05,titre=.15); i.parent=e; i=T.isik((2.6,-1.8,2.2),46,(1,.62,.34),.1); i.parent=e
+    i=T.isik((-1.9,.25,1.35),95,(1,.62,.34),.05,titre=.15); i.parent=e; i=T.isik((2.6,-1.8,2.2),170,(1,.62,.34),.1); i.parent=e
     T.kamera([(0,L((1.55,-2.5,1.75)),L((-.35,1.0,1.18)),27),(1,L((.75,-1.35,1.55)),L((-.28,1.6,1.32)),30)],odak=L((-.3,.6,1.2)),f=6,el=.012)
 @sahne
 def emily():
@@ -618,14 +618,20 @@ def son():
     for i in range(130):
         s=1 if i%2 else -1; y=s*r.uniform(6.5,11.5); x=r.uniform(-520,520)-s*13*SN/2
         for dx,ad in((2.3*s,"far"),(-2.3*s,"stop")):
-            o=bpy.data.objects.new("araba",ME[ad]); T.COL.objects.link(o)
+            o=bpy.data.objects.new("araba",ME[ad]); o.visible_glossy=False; T.COL.objects.link(o)
             for f in range(1,N+1,12): xx=x+dx+s*13*f/FPS; o.location=(xx,y,td(xx)+.9); o.keyframe_insert("location",frame=f)
     bpy.ops.mesh.primitive_uv_sphere_add(radius=.42,segments=10,ring_count=6); q=bpy.context.object; dm=q.data; dm.materials.append(dz); bpy.data.objects.remove(q)
     for y in(-12.6,12.6):
-        for i in range(-34,35): x=i*T.KX/34.5; o=bpy.data.objects.new("lam",dm); o.location=(x,y,T.halat(x)+.5); T.COL.objects.link(o)
+        for i in range(-34,35): x=i*T.KX/34.5; o=bpy.data.objects.new("lam",dm); o.visible_glossy=False; o.location=(x,y,T.halat(x)+.5); T.COL.objects.link(o)
     for s in(-1,1):
-        for yy in(-30,30): T.alan((s*T.KX,yy,6),(s*T.KX,0,70),17000,10,(1,.80,.56))
-    T.kamera([(0,(-T.KX+30,-62,3.2),(-T.KX,0,22),24),(.40,(-T.KX+70,-120,16),(-T.KX+20,0,38),26),(1,(120,-420,74),(-40,0,40),28)],f=22,el=.1)
+        for yy in(-75,75): T.alan((s*T.KX,yy,3),(s*T.KX,0,66),60000,14,(1,.66,.36)).visible_glossy=False
+        T.alan((s*(T.KX-70),-20,8),(s*T.KX,0,62),34000,12,(1,.66,.36)).visible_glossy=False
+    T.kamera([(0,(-T.KX+30,-62,3.2),(-T.KX,0,22),24),(.40,(-T.KX+70,-120,16),(-T.KX+20,0,38),26),(1,(-14,-500,46),(0,0,50),26)],f=22,el=.1)
+@sahne
+def kapak():
+    """kapak kareleri: on:0,.5,1 → üç açı."""
+    bk(); T.oda(); T.ust(); fon(); z=T.ZT; t=T.TAV
+    T.kesmeler([(0,[(0,(-2.5,-9.5,z+1.2),(-1.2,0,z+3.6),17),(.2,(-2.5,-9.5,z+1.2),(-1.2,0,z+3.6),17)],None),(.4,[(0,(-4.5,-12,z+2.2),(-1.5,0,z+4.6),20),(1,(-4.5,-12,z+2.2),(-1.5,0,z+4.6),20)],None),(.8,[(0,(-1.5,-15,z+3.5),(-1.0,0,z+5.6),22),(1,(-1.5,-15,z+3.5),(-1.0,0,z+5.6),22)],None)])
 if __name__=="__main__":
     F[KOD](); y=int(ARG[1]) if len(ARG)>1 else 100; o=int(ARG[2]) if len(ARG)>2 else 28; on=[a[3:] for a in ARG if a.startswith("on:")]; T.OLC="olc" in ARG
     kr=[max(1,round(float(x)*N)) for x in on[0].split(",")] if on else None

@@ -1,0 +1,324 @@
+[
+ {
+  "kod": "inis",
+  "bolum": 0,
+  "metin": "In the spring of 1872, men were digging in a room seventy-eight feet below New York's East River.",
+  "bas": 0.0,
+  "son": 6.4
+ },
+ {
+  "kod": "oda_ny",
+  "bolum": 0,
+  "metin": "It had walls. It had a ceiling. It had lamps. But it did not have a floor.",
+  "bas": 7.129,
+  "son": 12.944
+ },
+ {
+  "kod": "oda_ny_yakin",
+  "bolum": 0,
+  "metin": "Under their boots was the bare riverbed, and nothing was sealed against the water.",
+  "bas": 13.494,
+  "son": 18.012
+ },
+ {
+  "kod": "kesit_ny",
+  "bolum": 0,
+  "metin": "So why didn't the river drown them?",
+  "bas": 18.302,
+  "son": 20.13
+ },
+ {
+  "kod": "nehir",
+  "bolum": 1,
+  "metin": "In 1869, New York and Brooklyn were still separate cities, with a crowded river between them. The only way across was by ferry.",
+  "bas": 21.53,
+  "son": 30.19
+ },
+ {
+  "kod": "kopru_hayal",
+  "bolum": 1,
+  "metin": "The plan was a bridge longer than any suspension bridge on Earth, hanging from two stone towers. Each one would rise more than two hundred and seventy feet above the water.",
+  "bas": 30.536,
+  "son": 40.88
+ },
+ {
+  "kod": "kopru_yuk",
+  "bolum": 1,
+  "metin": "But a tower that heavy cannot stand on mud. Someone had to dig down through the river bottom, until the ground was hard enough to hold it.",
+  "bas": 41.144,
+  "son": 48.934
+ },
+ {
+  "kod": "yatak",
+  "bolum": 1,
+  "metin": "How do you dig a hole at the bottom of a river?",
+  "bas": 49.688,
+  "son": 52.179
+ },
+ {
+  "kod": "bardak1",
+  "bolum": 2,
+  "metin": "The answer fits in a kitchen sink. Take a glass, turn it upside down, and push it straight into the water.",
+  "bas": 53.579,
+  "son": 60.39
+ },
+ {
+  "kod": "bardak2",
+  "bolum": 2,
+  "metin": "The glass does not fill. The air inside has nowhere to go, so the water stays out. The glass has no floor, and the inside is still dry.",
+  "bas": 61.212,
+  "son": 70.718
+ },
+ {
+  "kod": "bardak3",
+  "bolum": 2,
+  "metin": "Almost dry. Push deeper, and the river presses harder. The air is squeezed, and the water creeps up inside.",
+  "bas": 71.449,
+  "son": 78.937
+ },
+ {
+  "kod": "bardak4",
+  "bolum": 2,
+  "metin": "But now pump in more air, until it pushes back exactly as hard as the water. The water sinks to the rim, and there it stops.",
+  "bas": 79.207,
+  "son": 86.693
+ },
+ {
+  "kod": "bardak5",
+  "bolum": 2,
+  "metin": "That is the whole secret. The floor of the room was made of air.",
+  "bas": 87.386,
+  "son": 91.156
+ },
+ {
+  "kod": "kutu",
+  "bolum": 3,
+  "metin": "So the engineers built a glass out of wood. It was a box with no bottom, a hundred and sixty-eight feet long and a hundred and two feet wide. They called it a caisson.",
+  "bas": 92.556,
+  "son": 103.449
+ },
+ {
+  "kod": "kizak",
+  "bolum": 3,
+  "metin": "In March of 1870 it slid into the river like a ship. It weighed six million pounds, and it floated.",
+  "bas": 104.059,
+  "son": 110.848
+ },
+ {
+  "kod": "tas_diz",
+  "bolum": 3,
+  "metin": "Then they did something that sounds like madness. They started building the tower on top of it.",
+  "bas": 111.253,
+  "son": 116.681
+ },
+ {
+  "kod": "batis",
+  "bolum": 3,
+  "metin": "Every block of stone pushed the box down, until its iron edge touched the riverbed. Then the pumps drove the water out, and the men went in.",
+  "bas": 117.308,
+  "son": 126.345
+ },
+ {
+  "kod": "kazi",
+  "bolum": 3,
+  "metin": "They dug the ground from under the edges, and the box sank a little. Above them, masons added more stone, and it sank again. The tower was driving its own foundation into the Earth.",
+  "bas": 126.732,
+  "son": 138.209
+ },
+ {
+  "kod": "kilit1",
+  "bolum": 4,
+  "metin": "But if air is what holds the river back, how do you open a door?",
+  "bas": 139.609,
+  "son": 143.46
+ },
+ {
+  "kod": "kilit2",
+  "bolum": 4,
+  "metin": "You never open just one. The men climbed into a small iron chamber with two hatches, and shut the one above them.",
+  "bas": 144.604,
+  "son": 151.732
+ },
+ {
+  "kod": "kilit3",
+  "bolum": 4,
+  "metin": "Then a valve let the compressed air hiss in. The pressure rose, their ears ached, and the air turned hot. Only when both sides were equal would the lower hatch drop open.",
+  "bas": 152.255,
+  "son": 163.504
+ },
+ {
+  "kod": "oda_bk",
+  "bolum": 5,
+  "metin": "This is what they found. The air was thick and wet, and close to eighty degrees. Men worked stripped to the waist, by the light of gas jets and candles.",
+  "bas": 164.904,
+  "son": 175.174
+ },
+ {
+  "kod": "mum",
+  "bolum": 5,
+  "metin": "Even fire behaved strangely. In that dense air, you could blow out a candle, and the flame would come back.",
+  "bas": 175.847,
+  "son": 182.709
+ },
+ {
+  "kod": "kaya",
+  "bolum": 5,
+  "metin": "Under the Brooklyn side they hit boulders, some of them ten feet long. The box sank less than six inches a week. In the end, they used explosives, inside the room, next to the men.",
+  "bas": 183.374,
+  "son": 195.496
+ },
+ {
+  "kod": "saft1",
+  "bolum": 6,
+  "metin": "And every shovel of dirt had to leave. That needed a hole in the roof, big enough for an iron bucket. A hole that was never closed.",
+  "bas": 196.896,
+  "son": 205.008
+ },
+ {
+  "kod": "saft2",
+  "bolum": 6,
+  "metin": "It was a shaft, open at both ends, and it was full of water. Its lower end stood in a pool, dug below the floor of the room.",
+  "bas": 205.61,
+  "son": 213.669
+ },
+ {
+  "kod": "saft3",
+  "bolum": 6,
+  "metin": "The air in the room pressed down on that pool, and held the column of water up inside the shaft. So the bucket could drop through the water, bite into the mud, and rise again, all day long.",
+  "bas": 214.37,
+  "son": 225.604
+ },
+ {
+  "kod": "denge",
+  "bolum": 6,
+  "metin": "Everything depended on that balance. Too little air, and the river came in. Too much, and the air got out.",
+  "bas": 226.61,
+  "son": 233.493
+ },
+ {
+  "kod": "patlama1",
+  "bolum": 7,
+  "metin": "One Sunday morning in Brooklyn, it got out. The air burst from under the edge, and threw a column of water, mud and stones into the sky. Witnesses said it rose five hundred feet.",
+  "bas": 234.893,
+  "son": 246.686
+ },
+ {
+  "kod": "patlama2",
+  "bolum": 7,
+  "metin": "In seconds the pressure was gone, and the whole weight of the tower dropped onto the box. The timber held. And because it was Sunday, nobody was inside.",
+  "bas": 247.274,
+  "son": 256.625
+ },
+ {
+  "kod": "yangin1",
+  "bolum": 7,
+  "metin": "Then, in December of 1870, a candle was held too close to the ceiling. Compressed air drove the flame up into the timbers, where nobody could see it.",
+  "bas": 257.131,
+  "son": 267.174
+ },
+ {
+  "kod": "yangin2",
+  "bolum": 7,
+  "metin": "They drilled holes and found glowing coals. They sprayed water, and it kept burning. The room that had been built to keep the river out had only one hope left.",
+  "bas": 267.61,
+  "son": 277.511
+ },
+ {
+  "kod": "yangin3",
+  "bolum": 7,
+  "metin": "They let the river in. The box stayed flooded for more than two days, and the fire finally died.",
+  "bas": 278.215,
+  "son": 284.275
+ },
+ {
+  "kod": "ny_kutu",
+  "bolum": 8,
+  "metin": "The New York side was worse. The solid ground was much deeper. So the second box got a thicker roof, and a skin of iron against fire.",
+  "bas": 285.675,
+  "son": 294.223
+ },
+ {
+  "kod": "kum",
+  "bolum": 8,
+  "metin": "Here the ground was mostly sand, and the air itself did the lifting. Men shoveled sand around a pipe, opened a valve, and the pressure shot it up to the surface.",
+  "bas": 294.885,
+  "son": 304.879
+ },
+ {
+  "kod": "derin",
+  "bolum": 8,
+  "metin": "The room went down faster. And with every foot, the air had to push harder. At seventy-eight feet, it was more than three times as dense as the air you are breathing now.",
+  "bas": 305.712,
+  "son": 315.556
+ },
+ {
+  "kod": "vurgun1",
+  "bolum": 9,
+  "metin": "Inside, the men felt fine. It was after they climbed out that it began. Pain in the knees. Then the stomach. Some could not move their legs.",
+  "bas": 316.956,
+  "son": 327.357
+ },
+ {
+  "kod": "sise",
+  "bolum": 9,
+  "metin": "Think of a bottle of soda. While it is closed, you see nothing. Open it, and the gas rushes out in bubbles. The same thing was happening in their blood.",
+  "bas": 327.913,
+  "son": 337.778
+ },
+ {
+  "kod": "vurgun2",
+  "bolum": 9,
+  "metin": "The answer was to come up slowly. But nobody knew how slowly. The company doctor treated a hundred and ten cases. In the spring of 1872, three men died within weeks.",
+  "bas": 338.399,
+  "son": 350.091
+ },
+ {
+  "kod": "sonda",
+  "bolum": 10,
+  "metin": "The chief engineer was Washington Roebling. He had planned to dig until he reached solid rock. But the rock was still far below, and he believed that reaching it could cost a hundred lives.",
+  "bas": 351.491,
+  "son": 362.663
+ },
+ {
+  "kod": "karar",
+  "bolum": 10,
+  "metin": "The sand and gravel under their boots was packed so hard that they could barely dig it. On the eighteenth of May, he made the decision of his life. He stopped digging.",
+  "bas": 363.428,
+  "son": 373.481
+ },
+ {
+  "kod": "beton",
+  "bolum": 10,
+  "metin": "Then the room was filled with concrete, little by little, until there was no room left.",
+  "bas": 374.116,
+  "son": 379.295
+ },
+ {
+  "kod": "pencere",
+  "bolum": 11,
+  "metin": "Roebling paid for it himself. The bends broke his health, and he never led the work on site again. For years he followed the bridge from his window, through a telescope.",
+  "bas": 380.695,
+  "son": 391.485
+ },
+ {
+  "kod": "emily",
+  "bolum": 11,
+  "metin": "His wife, Emily, learned the engineering, carried his instructions, and answered the questions. When the bridge opened in 1883, she was the first to ride across.",
+  "bas": 392.02,
+  "son": 402.988
+ },
+ {
+  "kod": "bugun",
+  "bolum": 12,
+  "metin": "The New York tower still does not stand on rock. It stands on sand, and on a wooden box, exactly where the men stopped digging.",
+  "bas": 404.388,
+  "son": 412.304
+ },
+ {
+  "kod": "son",
+  "bolum": 12,
+  "metin": "More than a hundred thousand vehicles cross above it every day. And under the river, under the stone, is a room that was once held open by nothing but air.",
+  "bas": 412.965,
+  "son": 421.841
+ }
+]

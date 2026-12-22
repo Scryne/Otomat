@@ -1,5 +1,5 @@
 """Bütün sahneler → cikti/keson_film.mp4. python film_montaj.py [ses|onizle]
-ses: yalnız ses; onizle: eksik karelerde on2 önizlemesi kullanır. Kareler cikti/film/<kod>/, etiketler cikti/etiket/<kod>.json."""
+ses: yalnız ses; parca N M: N. dilim; birlestir M: dilimler + ses → keson_film.mp4. Kareler cikti/film/<kod>/, etiketler cikti/etiket/<kod>.json."""
 import json,subprocess,sys,wave,re; import numpy as np; from pathlib import Path; from PIL import Image,ImageDraw,ImageFont,ImageFilter
 K=Path(__file__).parent; SR=48000; FPS=24; Z=json.loads((K/"zaman.json").read_text(encoding="utf-8")); I=[z["kod"] for z in Z]; MOD=sys.argv[1] if len(sys.argv)>1 else ""
 SONT=Z[-1]["son"]+3.; sinir=lambda i:0. if i<=0 else SONT if i>=len(Z) else (Z[i-1]["son"]+Z[i]["bas"])/2
@@ -79,11 +79,16 @@ def ses():
     kis=1-.42*np.clip(bant(np.abs(anl),.0001,3)*14,0,1); m=anl+(ortam()+od[:n]+muzik())*kis; m*=np.interp(t,[0,.12,T-1.5,T],[0,1,1,0]); m=np.tanh(m*1.05)
     with wave.open(str(K/"cikti/film_ses.wav"),"wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(m,-1,1)*32767).astype(np.int16).tobytes())
 YZ=K/"../../otomat/varliklar/fontlar"; yf=lambda a,b:ImageFont.truetype(str(YZ/a),b)
-F1,F2,F3,F4=yf("Barlow-Medium.ttf",30),yf("BarlowCondensed-Bold.ttf",120),yf("Barlow-Regular.ttf",34),yf("BarlowCondensed-SemiBold.ttf",46); F5=yf("BarlowCondensed-Bold.ttf",92)
+F1,F2,F3,F4=yf("Barlow-Medium.ttf",30),yf("BarlowCondensed-Bold.ttf",120),yf("Barlow-Medium.ttf",42),yf("BarlowCondensed-SemiBold.ttf",60); F5=yf("BarlowCondensed-Bold.ttf",112)
 KEH,BEY=(255,196,120),(255,248,236)
 gor=lambda q,a,b,g=.4:max(0,min(1,(q-a)/g,(b-q)/g))
-def yaz(d,xy,m,f,al,renk=BEY,an="ls"):
-    x,y=xy; g=int(170*al); [d.text((x+a,y+b),m,font=f,fill=(0,0,0,g//2),anchor=an) for a,b in((2,2),(-1,1),(1,-1))]; d.text((x,y),m,font=f,fill=(*renk,int(255*al)),anchor=an)
+def yaz(O,xy,m,f,al,renk=BEY,an="ls"):
+    """yazı + arkasında yumuşak koyu hâle (parlak gökte de okunur); kadraj dışına taşmaz."""
+    x,y=xy; d=ImageDraw.Draw(O); b=d.textbbox((x,y),m,font=f,anchor=an)
+    if b[0]<-60 or b[1]<-60 or b[2]>1980 or b[3]>1140: return   # gösterdiği yer kadraj dışında
+    x+=max(0,48-b[0])-max(0,b[2]-1872); y+=max(0,48-b[1])-max(0,b[3]-1032); b=d.textbbox((x,y),m,font=f,anchor=an); p=34; k=(int(b[0])-p,int(b[1])-p,int(b[2])+p,int(b[3])+p); h=Image.new("L",(k[2]-k[0],k[3]-k[1]),0)
+    ImageDraw.Draw(h).text((x-k[0],y-k[1]),m,font=f,fill=255,anchor=an,stroke_width=5,stroke_fill=255); h=np.asarray(h.filter(ImageFilter.GaussianBlur(9)),np.float32)*1.15*al; h=Image.fromarray(np.clip(h,0,205*al).astype(np.uint8)); z=Image.new("RGBA",h.size,(8,10,14,0)); z.putalpha(h); O.alpha_composite(z,(max(0,k[0]),max(0,k[1])))
+    d=ImageDraw.Draw(O); d.text((x,y),m,font=f,fill=(*renk,int(255*al)),anchor=an)
 YER=json.loads((K/"yazilar.json").read_text(encoding="utf-8"))   # kod: [[üst, alt, baş 0..1, son 0..1]...] sol alt köşe
 def kare(kod,i,N):
     p=K/f"cikti/film/{kod}/{i:04d}.jpg"
@@ -91,23 +96,31 @@ def kare(kod,i,N):
     if MOD!="onizle": raise SystemExit(f"KARE YOK {p}")
     L=sorted((K/"cikti/on2").glob(f"{kod}_*.jpg")); L=[x for x in L if re.fullmatch(kod+r"_\d{4}\.jpg",x.name)]
     return Image.open(min(L,key=lambda x:abs(int(x.stem[-4:])-i))).convert("RGB").resize((1920,1080)) if L else Image.new("RGB",(1920,1080),(20,24,30))
-def goruntu(cikis,crf="17"):
-    p=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","rgb24","-s","1920x1080","-r","24","-i","-","-i",str(K/"cikti/film_ses.wav"),"-af","loudnorm=I=-14:TP=-1.5:LRA=9","-ar","48000","-c:v","libx264","-crf",crf,"-preset","medium" if crf=="17" else "ultrafast","-pix_fmt","yuv420p","-c:a","aac","-b:a","256k","-movflags","+faststart","-t",str(T),str(cikis)],stdin=subprocess.PIPE)
-    for k,(a,b) in B.items():
-        N=b-a; E=K/f"cikti/etiket/{k}.json"; E=json.loads(E.read_text()) if E.exists() else dict(L=[])
-        for i in range(1,N+1):
-            q=(i-1)/FPS; D=N/FPS; im=kare(k,i,N); x=np.asarray(im,np.float32); kk=np.clip(np.asarray(im.resize((240,135)),np.float32)-175,0,None)
-            if kk.max()>0: x=x+np.asarray(Image.fromarray(kk.astype(np.uint8)).filter(ImageFilter.GaussianBlur(5)).resize((1920,1080),3),np.float32)*.8
-            g=min(1,(a+i)/12,(SON-a-i)/30) if a==0 or b==SON else 1; im=Image.fromarray(np.clip(x*max(0,g),0,255).astype(np.uint8)); O=Image.new("RGBA",im.size); d=ImageDraw.Draw(O); var=0
-            for e in E["L"]:
-                al=gor(q,e["a"]*D+(0.001 if e["a"]==0 else 0),e["b"]*D+(.4 if e["b"]>=1 else 0))
-                if al>0 and i<=len(e["yer"]): yaz(d,e["yer"][i-1],e["m"],F4,al,KEH if e["r"]=="a" else BEY,e["h"]); var=1
-            for u,alt,s0,s1 in YER.get(k,[]):
-                al=gor(q,s0*D,s1*D+(.4 if s1>=1 else 0))
-                if al>0: yaz(d,(96,936),u,F5 if len(u)<12 else F4,al,KEH); alt and yaz(d,(96,984),alt,F3,al); var=1
-            if var: im.paste(O,(0,0),O)
-            p.stdin.write(im.tobytes())
+ETK={k:(json.loads((K/f"cikti/etiket/{k}.json").read_text()) if (K/f"cikti/etiket/{k}.json").exists() else dict(L=[])) for k in B}
+def cerceve(k,i):
+    """sahnenin i. karesi: parlama, açılış/kapanış, etiket ve yazılar."""
+    a,b=B[k]; N=b-a; q=(i-1)/FPS; D=N/FPS; im=kare(k,i,N); x=np.asarray(im,np.float32); kk=np.clip(np.asarray(im.resize((240,135)),np.float32)-175,0,None)
+    if kk.max()>0: x=x+np.asarray(Image.fromarray(kk.astype(np.uint8)).filter(ImageFilter.GaussianBlur(5)).resize((1920,1080),3),np.float32)*.8
+    g=min(1,(a+i)/12,(SON-a-i)/30) if a==0 or b==SON else 1; im=Image.fromarray(np.clip(x*max(0,g),0,255).astype(np.uint8)); O=Image.new("RGBA",im.size); d=ImageDraw.Draw(O); var=0
+    for e in ETK[k]["L"]:
+        al=gor(q,e["a"]*D+(0.001 if e["a"]==0 else 0),e["b"]*D+(.4 if e["b"]>=1 else 0))
+        if al>0 and i<=len(e["yer"]): yaz(O,e["yer"][i-1],e["m"],F4,al,KEH if e["r"]=="a" else BEY,e["h"]); var=1
+    for u,alt,s0,s1 in YER.get(k,[]):
+        al=gor(q,s0*D,s1*D+(.4 if s1>=1 else 0))
+        if al>0: yaz(O,(96,930),u,F5 if len(u)<12 else F4,al,KEH); alt and yaz(O,(96,988),alt,F3,al); var=1
+    if var: im.paste(O,(0,0),O)
+    return im
+def parca(n,m,hizli):
+    """filmin n/m'inci dilimi, sessiz; kareler sabit hızda."""
+    H=[(k,i) for k,(a,b) in B.items() for i in range(1,b-a+1)]; H=H[len(H)*n//m:len(H)*(n+1)//m]
+    p=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","rgb24","-s","1920x1080","-r","24","-i","-","-threads","4","-c:v","libx264","-crf","28" if hizli else "17","-preset","ultrafast" if hizli else "medium","-pix_fmt","yuv420p",str(K/f"cikti/parca_{n}.mp4")],stdin=subprocess.PIPE)
+    for k,i in H: p.stdin.write(cerceve(k,i).tobytes())
     p.stdin.close(); return p.wait()
+def birlestir(m,cikis):
+    (K/"cikti/parca.txt").write_text("".join(f"file 'parca_{n}.mp4'\n" for n in range(m)))
+    return subprocess.run(["ffmpeg","-v","error","-y","-f","concat","-i",str(K/"cikti/parca.txt"),"-i",str(K/"cikti/film_ses.wav"),"-map","0:v","-map","1:a","-c:v","copy","-af","loudnorm=I=-14:TP=-1.5:LRA=9","-ar","48000","-c:a","aac","-b:a","256k","-movflags","+faststart","-t",str(T),str(cikis)]).returncode
 if __name__=="__main__":
-    print("süre",round(T,2),"kare",SON); ses()
-    if MOD!="ses": sys.exit(goruntu(K/("cikti/onizleme.mp4" if MOD=="onizle" else "cikti/keson_film.mp4"),"28" if MOD=="onizle" else "17"))
+    print("süre",round(T,2),"kare",SON)
+    if MOD=="ses": ses()
+    elif MOD=="parca": sys.exit(parca(int(sys.argv[2]),int(sys.argv[3]),0))
+    elif MOD=="birlestir": sys.exit(birlestir(int(sys.argv[2]),K/"cikti/keson_film.mp4"))
