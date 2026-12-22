@@ -11,7 +11,7 @@ Durum sütunu session-start hook'u tarafından otomatik okunur — format bozulm
 
 | Faz | Adı | Durum | Bitti Kriteri |
 | --- | --- | --- | --- |
-| 24 | 3D şehir gelişimi (global kanal) | 🔄 Devam Ediyor | Chicago örneği (76 sn) uçtan uca üretildi, kareleri ve olguları denetlendi, CityEons'la yan yana kıyaslandı; geçerse ilk tam video (8-10 dk), hat `otomat/sehir` altında testli; global kanal açıldı ve yetkilendi; ilk 6 videonun sayılarıyla karar yazıldı |
+| 24 | 3D şehir gelişimi (global kanal) | 🔄 Devam Ediyor | Chicago örneği (76 sn) uçtan uca üretildi, kareleri ve olguları denetlendi, CityEons'la yan yana kıyaslandı; geçerse ilk tam video (8-10 dk), hat `otomat/sehir` altında testli; global kanal açıldı ve yetkilendi; ilk 6 videonun sayılarıyla karar yazıldı · **12-22 yön:** Scryne Chicago filmini izlenir bulmadı, yayınlanmadı; yeni biçim tek yapı + tek çelişkili soru + anlatıcı (araştırma 21), Brooklyn kesonu örneği (23 sn) onay bekliyor |
 | 1 | İskelet ve sağlık | ✅ Tamamlandı | Private repo `Scryne/Otomat`; CI (ruff + pytest + duman koşusu) yeşil; `.github/dependabot.yml` (uv); `config/modeller.toml`; Actions runner'da qwen3:4b + Kokoro + render süresi ölçülmüş ve yazılmış |
 | 2 | Veri ve olgu motoru | ✅ Tamamlandı | USGS, World Bank, Eurostat adaptörleri; her biri ≥ 20 farklı olgu paketi üretir (kaynak URL, zaman, hash); sözleşme testleri kayıtlı gerçek yanıtla; tekrar engeli çalışıyor |
 | 3 | Görsel motor | ✅ Tamamlandı | Nokta harita, koroplet, sıralı çubuk şablonları; 1080×1920, bölgesel zoom, atıf köşesi; her şablondan 3 gerçek-veri videosu kare kare kontrol edildi; görsel kimlik `DESIGN.md`'de |
